@@ -9,7 +9,7 @@
   "Raid and Abyss 101-110 data are legacy-2020.",
   "Ogre Hunt (Ogre of Hubris, added 2026-08-27) is from the 8/27 update notes, GameDaily (2026-08-24), one Vortex Gaming guide (2026-08-29) and one YouTube video (2026-08-27). Element, boss stats and breakpoints are not published in any source read.",
   "Nov 2026 hunt update: Hell and Otherworld teams, mechanics, drop sets and the 85% Crit rule from Game8 Japan's hunt pages (2026-10-19) and its PvE one-shot page (2026-11-24), plus e7baron's Otherworld guides (2026-06-01, heroes only). Each is one guide, so teams are marked single-guide. Older stage 13 teams stay, shown as older guides.",
-  "Expedition: five bosses from Game8 Japan's Expedition pages (2026-10-19) and PvE team page (2026-11-24). Each is one guide, so teams are single-guide. Hero names ルリ and two limited heroes aren't in the bundled hero data and are left out of the teams, with a note."
+  "Expedition: five bosses from Game8 Japan's Expedition pages (2026-10-19) and PvE team page (2026-11-24). Each is one guide, so teams are single-guide. ルリ in the Japanese guides is Tamarinne. A few limited heroes whose Japanese names couldn't be matched are left out."
  ],
  "hunts": [
   {
@@ -1547,6 +1547,35 @@
     }
    ],
    "teams": [
+    {
+     "name": "Stable auto farm",
+     "heroes": [
+      {
+       "name": "Brieg",
+       "role": "tank, front"
+      },
+      {
+       "name": "Vildred",
+       "role": "AoE DPS"
+      },
+      {
+       "name": "Tamarinne",
+       "role": "healer"
+      },
+      {
+       "name": "Mercedes",
+       "role": "AoE DPS, back"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/338796",
+     "date": "2026-10-19",
+     "confidence": "single-guide",
+     "notes": "Mostly free and easy-to-get heroes."
+    },
     {
      "name": "Otherworld one-shot",
      "heroes": [
@@ -3858,7 +3887,7 @@
   ]
  },
  "expedition": {
-  "note": "Expedition bosses, mechanics and teams from Game8 Japan (boss pages 2026-10-19, auto teams 2026-11-24, how-to page 2026-05-25), with the older BWIKI guide (2023) and GameSkinny guide for the rotation. Japanese hero names matched to herodata.json; heroes not in the data are named in each team's note.",
+  "note": "Expedition bosses, mechanics and teams from Game8 Japan (boss pages 2026-10-19, auto teams 2026-11-24, how-to page 2026-05-25), with the older BWIKI guide (2023) and GameSkinny guide for the rotation. Japanese hero names matched to herodata.json.",
   "howItWorks": [
    {
     "text": "Opens once you clear Wyvern, Golem, Banshee or Azimanak at Hell.",
@@ -4043,6 +4072,10 @@
         "role": "debuffer, CR push"
        },
        {
+        "name": "Tamarinne",
+        "role": "healer"
+       },
+       {
         "name": "Commander Lorina",
         "role": "DPS, back",
         "alternatives": [
@@ -4053,7 +4086,7 @@
       "source": "https://game8.jp/epic-seven/363671",
       "date": "2026-10-19",
       "confidence": "single-guide",
-      "notes": "The guide's last slot is a 5-star Fire Soul Weaver called ルリ in Japanese, who isn't in E7 Forge's hero data yet; fill it with a Soul Weaver who has high Defense, HP and 100% Effect Resistance."
+      "notes": "Built from heroes everyone can get."
      }
     ]
    },
@@ -4294,6 +4327,10 @@
         "role": "tank, front, Aurius"
        },
        {
+        "name": "Tamarinne",
+        "role": "healer, Touch of Rekos"
+       },
+       {
         "name": "Mercedes",
         "role": "AoE DPS, Magic for Friends"
        },
@@ -4309,7 +4346,7 @@
       "source": "https://game8.jp/epic-seven/366750",
       "date": "2026-10-19",
       "confidence": "single-guide",
-      "notes": "The guide's last slot is a 5-star Fire Soul Weaver called ルリ in Japanese, who isn't in E7 Forge's hero data yet; fill it with a Soul Weaver who has high Defense, HP and 100% Effect Resistance."
+      "notes": "Built from heroes everyone can get. Tamarinne wants about 200 speed and 100% Effect Resistance."
      }
     ]
    },
@@ -4588,6 +4625,10 @@
         "role": "DPS"
        },
        {
+        "name": "Tamarinne",
+        "role": "healer"
+       },
+       {
         "name": "Fenne",
         "role": "DPS, back, Victorious Flag",
         "alternatives": [
@@ -4598,7 +4639,7 @@
       "source": "https://game8.jp/epic-seven/560259",
       "date": "2026-11-24",
       "confidence": "single-guide",
-      "notes": "The guide's last slot is a 5-star Fire Soul Weaver called ルリ in Japanese, who isn't in E7 Forge's hero data yet; fill it with a Soul Weaver who has high Defense, HP and 100% Effect Resistance. Bring a hero with a non-attack skill."
+      "notes": "Bring a hero with a non-attack skill to clear the current."
      },
      {
       "name": "Free-to-play auto",
@@ -4612,6 +4653,10 @@
         "role": "DPS, Infinity Basket"
        },
        {
+        "name": "Tamarinne",
+        "role": "healer"
+       },
+       {
         "name": "Cermia",
         "role": "DPS, back",
         "alternatives": [
@@ -4623,7 +4668,7 @@
       "source": "https://game8.jp/epic-seven/379648",
       "date": "2026-10-19",
       "confidence": "single-guide",
-      "notes": "The guide's last slot is a 5-star Fire Soul Weaver called ルリ in Japanese, who isn't in E7 Forge's hero data yet; fill it with a Soul Weaver who has high Defense, HP and 100% Effect Resistance. A good first team, built from heroes everyone can get."
+      "notes": "A good first team, built from heroes everyone can get."
      }
     ]
    }
