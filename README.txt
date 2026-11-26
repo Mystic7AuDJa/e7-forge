@@ -106,9 +106,12 @@ PvE
   difficulty it is for and how old its guide is; the old stage 13 teams are
   kept under Hell as older guides. Ogre Hunt (Ogre of Hubris) is Otherworld
   only; no source gives its element or stat numbers.
+- Expedition: the five co-op bosses, each with its levels, mechanics, stat
+  targets, guide teams matched to what you own and teams built from your
+  roster. Every boss hits the front slot hardest, so teams lead with a tank.
 - Labyrinth & Azmakalis Raid, Dimensional Exploration: teams ranked on camp
   morale (CeciliaBot Camp Simulator rules) and sustain.
-- Hunt and Labyrinth teams show a turn order: speed pushers, then debuffers,
+- Hunt, Expedition and Labyrinth teams show a turn order: speed pushers, then debuffers,
   then buffers and healers, damage last (a guide's own speed order wins).
   Opening a team in the Account-Wide Optimizer keeps each step 15% faster
   than the next. Settings has 20% or off.
@@ -282,6 +285,7 @@ Changelog
 - Ogre: new auto one-shot (Straze, Aram, Argent Waves Hwayoung, Leah) as the first team, with Straze about 20 speed above Aram. The 2-hero video teams now say which slots are open. Its element is still not in any source.
 - Shared Otherworld team (Flan, Straze, Aram or Watcher Schuri, Leah) on the five classic hunts, with its skill order.
 - Guide teams that list a skill order keep that turn order in the PvE speed plan (15% gap, 20% or off in Settings); the rest use the usual order by role.
+- Expedition: new PvE page for the five co-op bosses (Brutal Pherus, Hopeless Symaqus, Blooming Snag Lich, Pain Pursuer Moroi, Destructive Gigantes). It explains how Expedition works and shows each boss's HP and Effect Resistance per level, the front-tank rule, the enrage turn, its main mechanics and stat targets, guide teams matched to what you own (Game8 Japan, Oct and Nov 2026), and teams built from your roster with the PvE turn order. A Fire Soul Weaver the Japanese guides use (ルリ) isn't in the hero data yet, so those teams have three heroes and say what to put in the open slot.
 
 0.1.9
 - Hunts: added Ogre Hunt (Ogre of Hubris, added to the game on Aug 27, 2026). It shows Otherworld only, since the hunt has no stage 13, with its boss, its drop sets (Reversal, Riposte, Warfare, Pursuit), how its damage window works, five guide teams matched to what you own and teams built from your roster. The PvE turn order (15% gap, 20% or off in Settings) applies like the other hunts. Its element and stat breakpoints weren't in any source checked, so it shows "Unknown" and no breakpoint table.

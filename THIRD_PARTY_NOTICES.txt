@@ -112,6 +112,13 @@ Otherworldly hunt guides (e7baron.com/guides, 2026-06-01). Japanese hero
 names were matched to the English names in data/herodata.json. Game8 and
 e7baron keep their own terms.
 
+The Expedition page (0.1.10) is E7 Forge's own summary of Game8 Japan's
+Expedition pages (game8.jp/epic-seven/359777, updated 2026-05-25; 363671,
+360576, 366750, 379648 and 410112, updated 2026-10-19; and 560259, updated
+2026-11-24), with the boss rotation from the BWIKI Epic Seven guide (2023)
+and GameSkinny's Expedition guide. Game8, BWIKI and GameSkinny keep their
+own terms.
+
 data/meta-history/e7analyzer/
 -----------------------------
 

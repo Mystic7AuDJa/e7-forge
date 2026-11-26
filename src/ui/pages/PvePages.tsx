@@ -256,6 +256,38 @@ export function huntTabs(hunts: Encounter[]) {
   return hunts.filter((h) => h.id).map((h) => ({ id: h.id!, label: (h.name ?? h.id!).replace(/ Hunt$/, "") }));
 }
 
+/**
+ * Expedition: co-op bosses found in the world and shared with friends and guild.
+ * Built like Hunts: guide teams matched to what you own, roster teams with the PvE turn order.
+ */
+export function ExpeditionPage({ initialBoss }: { initialBoss?: string } = {}) {
+  const { account } = useForge();
+  const { meta } = useMeta();
+  const cands = useCandidates();
+  const owned = useOwnedByName(cands);
+  const [boss, setBoss] = useState(initialBoss);
+  const [must, setMust] = useState<string[]>([]);
+  if (!account) return <NoAccount />;
+  if (!meta) return <Busy label="Loading PvE data…" />;
+  const ex: { bosses?: Encounter[]; howItWorks?: Mech[] } = meta.presets.expedition ?? {};
+  const bosses = ex.bosses ?? [];
+  const e = bosses.find((b) => b.id === boss) ?? bosses[0];
+  const how = (ex.howItWorks ?? []).map((m) => clean(m.text)).filter(Boolean);
+  return (
+    <div className="stack">
+      <div><h1>Expedition</h1><p className="sub">Co-op bosses you find while exploring and share with friends and your guild. Guide teams compared with your heroes, plus teams built from your own roster with the PvE turn order.</p></div>
+      {how.length > 0 && <Section title="How Expedition works"><ul className="mech">{how.map((t, i) => <li key={i}>{t}</li>)}</ul></Section>}
+      {bosses.length === 0 ? <p className="callout">No Expedition data in this build.</p> : <>
+        <div className="row">
+          <div className="seg">{huntTabs(bosses).map((b) => <button key={b.id} className={e?.id === b.id ? "on" : ""} onClick={() => setBoss(b.id)}>{b.label}</button>)}</div>
+          <MustInclude must={must} setMust={setMust} />
+        </div>
+        {e && <EncounterBody e={e} cands={cands} owned={owned} must={must} speedTune />}
+      </>}
+    </div>
+  );
+}
+
 export function AbyssPage() {
   const { account } = useForge();
   const { meta } = useMeta();
