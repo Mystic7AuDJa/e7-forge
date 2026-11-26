@@ -5,6 +5,7 @@ import herodata from "../../data/herodata.json";
 import gameDataInfo from "../../data/game-data.json";
 import heroTags from "../../data/hero-tags.json";
 import imprintsJson from "../../data/imprints.json";
+import skillCatalog from "../../data/skill-catalog.json";
 import artifactJson from "../../data/artifactdata.json";
 import artifactDict from "../../data/artifact-dictionary.json";
 import sample from "../../data/sample-fribbels-export.json";
@@ -30,7 +31,7 @@ import type { Account, Hero } from "../engine/types";
 import type { ForgeApi, Settings } from "./api";
 
 export function createMockApi(): ForgeApi {
-  const db = buildHeroDb(herodata as any, heroTags as any, imprintsJson as any);
+  const db = buildHeroDb(herodata as any, heroTags as any, imprintsJson as any, (skillCatalog as any).heroes);
   const hdOf = (h: Hero) => findHeroData(db, h.dataKey || h.name);
   let account: Account | null = importFribbels(sample, "sample-fribbels-export.json").account;
   let settings: Settings = {

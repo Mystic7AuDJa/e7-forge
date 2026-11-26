@@ -54,7 +54,7 @@ let win: BrowserWindow | null = null;
 let store: Store;
 let account: Account | null = null;
 let settings: Settings = DEFAULT_SETTINGS;
-let gameData: { herodata: Record<string, any>; tags: Record<string, string[]>; imprints: Record<string, any>; artifacts: Record<string, any>; artifactInfo: Record<string, any>; source: string; heroCount: number };
+let gameData: { herodata: Record<string, any>; tags: Record<string, string[]>; imprints: Record<string, any>; kits: Record<string, any>; artifacts: Record<string, any>; artifactInfo: Record<string, any>; source: string; heroCount: number };
 let capture: CaptureService;
 
 function readJson(file: string) { return JSON.parse(fs.readFileSync(file, "utf8")); }
@@ -70,11 +70,14 @@ function loadGameData() {
   const tags = { ...readJson(dataFile("hero-tags.json")), ...store.heroTags() };
   const artifacts = readJson(dataFile("artifactdata.json"));
   const imprints = readJson(dataFile("imprints.json"));
+  // Bundled only, rebuilt with scripts/build-skill-catalog.ts.
+  let kits = {};
+  try { kits = readJson(path.join(bundledData, "skill-catalog.json")).heroes; } catch { /* catalogue is optional; tags still work */ }
   // Bundled only: "Update hero data" refreshes artifact stats, not this effect text.
   let artifactInfo = {};
   try { artifactInfo = readJson(path.join(bundledData, "artifact-dictionary.json")).artifacts; } catch { /* effect text is optional */ }
   const source = fs.existsSync(path.join(userDataDir, "herodata.json")) ? store.get("data_source", "updated") : `bundled (${bundledSource()})`;
-  gameData = { herodata, tags, imprints, artifacts, artifactInfo, source, heroCount: Object.keys(herodata).length };
+  gameData = { herodata, tags, imprints, kits, artifacts, artifactInfo, source, heroCount: Object.keys(herodata).length };
 }
 
 const POOL = Math.max(1, Math.min(os.cpus().length - 2, 12));
@@ -86,7 +89,7 @@ function startWorkers() {
   // worker_threads and sql.js need real files, so these live outside the asar archive when packaged.
   const file = path.join(__dirname, "worker.js").replace("app.asar" + path.sep, "app.asar.unpacked" + path.sep);
   for (let i = 0; i < POOL; i++) {
-    const w = new Worker(file, { workerData: { herodata: gameData.herodata, tags: gameData.tags, imprints: gameData.imprints } });
+    const w = new Worker(file, { workerData: { herodata: gameData.herodata, tags: gameData.tags, imprints: gameData.imprints, kits: gameData.kits } });
     w.on("message", (m) => {
       const p = pending.get(m.id);
       if (!p) return;
@@ -517,7 +520,7 @@ function registerIpc() {
     if (artifacts) fs.writeFileSync(path.join(userDataDir, "artifactdata.json"), JSON.stringify(artifacts));
     store.set("data_source", `${source} (${new Date().toISOString().slice(0, 10)})`);
     loadGameData();
-    await broadcast("setData", { herodata: gameData.herodata, tags: gameData.tags, imprints: gameData.imprints });
+    await broadcast("setData", { herodata: gameData.herodata, tags: gameData.tags, imprints: gameData.imprints, kits: gameData.kits });
     const newHeroes = Object.keys(herodata).filter((k) => !gameData.tags[k] || !gameData.tags[k].length);
     return { source, heroes: gameData.heroCount, added: gameData.heroCount - before, newHeroes: check.added, untagged: newHeroes };
   });
@@ -535,7 +538,7 @@ function registerIpc() {
       await new Promise((r) => setTimeout(r, 1200)); // be polite to epic7db
     }
     loadGameData();
-    await broadcast("setData", { herodata: gameData.herodata, tags: gameData.tags, imprints: gameData.imprints });
+    await broadcast("setData", { herodata: gameData.herodata, tags: gameData.tags, imprints: gameData.imprints, kits: gameData.kits });
     return done;
   });
 
