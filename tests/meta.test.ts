@@ -68,6 +68,15 @@ describe("PvP suggestions", () => {
       for (const t of r.teams) expect(new Set(t.heroIds).size).toBe(size);
     });
   }
+  it("keeps variety: no core of two heroes in more than two GW teams", () => {
+    const r = suggestPvp(cands, meta, "gw_off", { top: 8 });
+    const count = new Map<string, number>();
+    for (const t of r.teams) {
+      const s = [...t.heroIds].sort();
+      for (const core of [s[0] + s[1], s[0] + s[2], s[1] + s[2]]) count.set(core, (count.get(core) ?? 0) + 1);
+    }
+    expect(Math.max(...count.values())).toBeLessThanOrEqual(2);
+  });
   it("cleave GW offense leaves out pure sustain healers", () => {
     const r = suggestPvp(cands, meta, "gw_off", { style: "cleave" });
     const names = r.teams.flatMap((t) => t.names);
@@ -92,5 +101,17 @@ describe("camping lookups", () => {
     expect(m["Bunny Girl Maid Cecilia"].topics).toEqual(["Cecilia"]);
     // Without codes, the name still lands on the slug that spells it.
     expect(mapCamping(data, db, ["Uncharted Pioneer Politis"])["Uncharted Pioneer Politis"].topics).toEqual(["Politis"]);
+  });
+});
+
+import { tierWeight } from "../src/engine/meta";
+
+describe("stale tier list", () => {
+  it("loses weight after six months and a year", () => {
+    const now = new Date("2026-11-26");
+    expect(tierWeight("Nov 21, 2023", now).weight).toBe(0.4);
+    expect(tierWeight("May 1, 2026", now).weight).toBe(0.7);
+    expect(tierWeight("Nov 1, 2026", now).weight).toBe(1);
+    expect(tierWeight(null, now).weight).toBe(1);
   });
 });
