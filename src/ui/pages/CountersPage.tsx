@@ -5,7 +5,8 @@ import { ARENA_BANDS, bandForPoints, COUNTER_TEAM_SIZE, GW_BANDS, type Band, typ
 import { TAG_LABELS } from "../../engine/tagger";
 import { GEAR_SLOTS } from "../../engine/types";
 import { classLabel, elementLabel } from "../../engine/labels";
-import { ImprintAuras } from "./metaShared";
+import { ImprintAuras, useMeta } from "./metaShared";
+import { buildDraftData, pairPrior } from "../../engine/draft";
 
 /** Community builds for your heroes, keyed by hero id; PvP gear plans aim at their top 1%. */
 export async function communityFor(api: { community(p: { hero: string }): Promise<{ builds: any[] }> }, heroes: { id: string; name: string }[]) {
@@ -29,6 +30,8 @@ export default function CountersPage() {
   const [plan, setPlan] = useState<{ teamIdx: number; data: any } | null>(null);
   const names = useMemo(() => Object.keys(init.gameData.herodata).sort(), [init.gameData.herodata]);
   const nameSet = useMemo(() => new Set(names), [names]);
+  const { meta } = useMeta();
+  const pairs = useMemo(() => (meta?.analyzer ? pairPrior(buildDraftData(meta.analyzer, meta.week, meta.tiers)) : undefined), [meta]);
   if (!account) return <NoAccount />;
 
   const size = COUNTER_TEAM_SIZE[mode];
@@ -49,7 +52,7 @@ export default function CountersPage() {
     const missing = enemies.filter((e) => !e.builds.length).map((e) => e.name);
     if (missing.length) toast(`No community builds for ${missing.join(", ")}: using base-stat estimates for them.`, true);
     setBusy("Scoring counter teams from your roster…");
-    try { setRes(await api.counters({ mode, enemies, mustInclude: must, rng: 0.05 })); }
+    try { setRes(await api.counters({ mode, enemies, mustInclude: must, rng: 0.05, pairs })); }
     catch (e: any) { toast(e.message, true); }
     finally { setBusy(""); }
   };
@@ -162,7 +165,7 @@ export default function CountersPage() {
           <div key={i} className="card">
             <div className="row" style={{ justifyContent: "space-between" }}>
               <h2 style={{ margin: 0 }}>#{i + 1}</h2>
-              <span className={"pill " + (t.outlook >= 70 ? "good" : t.outlook >= 50 ? "info" : "warn")} title="Heuristic from threat coverage, first-turn odds, gear readiness and elements. Not a win rate.">Outlook {t.outlook}/100 (estimate)</span>
+              <span className={"pill " + (t.outlook >= 70 ? "good" : t.outlook >= 50 ? "info" : "warn")} title="Heuristic from threat coverage (with hit chance), first-turn odds, gear against the band, elements and first-rotation damage. Not a win rate.">Outlook {t.outlook}/100 (estimate)</span>
             </div>
             <div className="col" style={{ margin: "10px 0" }}>{t.heroIds.map((id: string, k: number) => (
               <div key={id} className="row" style={{ justifyContent: "space-between" }}>
@@ -174,6 +177,8 @@ export default function CountersPage() {
               <span>First turn: <b style={{ color: t.race.firstTurn >= 0.6 ? "var(--good)" : "var(--warn)" }}>{pct(t.race.firstTurn)}</b></span>
               <span>All act before enemy: {pct(t.race.allBeforeEnemy)}</span>
               <span>Elements: +{t.elementAdv} / −{t.elementDisadv}</span>
+              <span title="Share of the enemy team's HP your first rotation removes, against the band's estimated Defense.">First rotation: {pct(t.kill.share)}{t.kill.kills.length ? ` (kills ${t.kill.kills.join(", ")})` : ""}</span>
+              <span title="Your average gear score against the enemy band's.">Gear vs band: {Math.round(t.gearRatio * 100)}%</span>
             </div>
             <div className="timeline" style={{ margin: "8px 0" }}>{t.race.sample.slice(0, 8).map((e: any, k: number) => <div key={k} className={"t" + (e.side === "enemy" ? " enemy" : "")}>{k + 1}. {e.name}</div>)}</div>
             {t.reasons.map((r: string, k: number) => <div key={k} className="reason">{r}</div>)}
