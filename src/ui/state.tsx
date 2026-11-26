@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { buildHeroDb, findHeroData, type HeroDb } from "../engine/data";
 import { currentBuildStats } from "../engine/optimizer";
+import type { SpeedOrderRule } from "../engine/account";
 import type { Account, DerivedStats, Hero, HeroData, Item } from "../engine/types";
 import { getApi, type ForgeApi, type InitData, type MetaBundle, type Settings } from "./api";
 
@@ -32,7 +33,7 @@ interface Ctx {
   /** Heroes selected for the Account-Wide Optimizer; other pages can pre-select them. */
   checked: string[];
   setChecked: (ids: string[]) => void;
-  openInAccountOptimizer: (ids: string[], mins?: Record<string, Record<string, number>>) => void;
+  openInAccountOptimizer: (ids: string[], mins?: Record<string, Record<string, number>>, speedOrder?: SpeedOrderRule[]) => void;
   /** Tier lists, RTA rates, camping data and PvE presets (loaded on first use). */
   meta: MetaBundle | null;
   metaBusy: boolean;
@@ -143,7 +144,7 @@ export function ForgeProvider({ children }: { children: React.ReactNode }) {
   const forward = () => setHist((h) => { if (h.i >= h.stack.length - 1) return h; const i = h.i + 1; show(h.stack[i]); return { ...h, i }; });
   const home = () => go("account");
   const canBack = hist.i > 0, canForward = hist.i < hist.stack.length - 1;
-  const openInAccountOptimizer = (ids: string[], mins?: Record<string, Record<string, number>>) => { setChecked(ids); go("accountopt", { fromTeam: ids, mins }); };
+  const openInAccountOptimizer = (ids: string[], mins?: Record<string, Record<string, number>>, speedOrder?: SpeedOrderRule[]) => { setChecked(ids); go("accountopt", { fromTeam: ids, mins, speedOrder }); };
   const loadMeta = async (refresh = false) => {
     if (metaBusy || (meta && !refresh)) return;
     setMetaBusy(true);

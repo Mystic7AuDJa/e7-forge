@@ -5,6 +5,7 @@ import { buildTeams, normElement, type TeamCandidate } from "../../engine/teams"
 import { campTeams, type CampTeam } from "../../engine/camping";
 import { ImprintAuras, OpenInAccountOpt, TeamHeroes, useCandidates, useMeta, useOwnedByName } from "./metaShared";
 import { classLabel, elementLabel, tagLabel, tagList } from "../../engine/labels";
+import { DEFAULT_PVE_SPEED_GAP, pveSpeedPlan, type PveSpeedPlan } from "../../engine/speedtune";
 
 interface Mech { text: string; source?: string; date?: string; confidence?: string }
 interface Bp { stat: string; op: string; value: number; appliesTo: string; required: boolean; note?: string; source?: string; date?: string; confidence?: string }
@@ -66,7 +67,27 @@ function bpTargets(bp: Bp, members: { c?: TeamCandidate; slot: PresetHero }[]) {
   return members.filter((m) => m.slot.name === a || m.c?.hero.name === a || m.slot.alternatives?.includes(a));
 }
 
-function PresetTeamCard({ t, n, owned, bps }: { t: PresetTeam; n: number; owned: Map<string, TeamCandidate>; bps: Bp[] }) {
+function useSpeedPlan(members: { c: TeamCandidate; role?: string }[], on: boolean): PveSpeedPlan | null {
+  const { settings } = useForge();
+  const gap = settings.pveSpeedGap ?? DEFAULT_PVE_SPEED_GAP;
+  if (!on || gap <= 0 || members.length < 2) return null;
+  return pveSpeedPlan(members.map(({ c, role }) => ({ id: c.hero.id, name: c.hero.name, tags: c.hd.tags, archetype: c.archetype, role })), gap);
+}
+
+/** "Turn order: Ran → Tamarinne → Ken, 15% apart", with whether today's gear already holds it. */
+function TurnOrder({ plan, spd }: { plan: PveSpeedPlan | null; spd: Map<string, number> }) {
+  if (!plan?.rules.length) return null;
+  const gap = Math.round(plan.rules[0].margin * 100);
+  const holds = plan.rules.every((r) => (spd.get(r.faster) ?? 0) >= (spd.get(r.slower) ?? 0) * (1 + r.margin));
+  return (
+    <div className="muted" style={{ fontSize: 12, margin: "4px 0" }}>
+      Turn order: {plan.groups.map((g) => g.map((m) => m.name).join(" / ")).join(" → ")}, each step {gap}% faster than the next.{" "}
+      <span className={holds ? "ok" : "warn"}>{holds ? "Your current gear already holds it." : "Your current gear doesn't yet, and the Account-Wide Optimizer button gears for it."}</span>
+    </div>
+  );
+}
+
+function PresetTeamCard({ t, n, owned, bps, speedTune }: { t: PresetTeam; n: number; owned: Map<string, TeamCandidate>; bps: Bp[]; speedTune?: boolean }) {
   const used = new Set<string>();
   const members = t.heroes.map((slot) => { const r = resolveSlot(slot, owned, used); if (r) used.add(r.c.hero.id); return { slot, c: r?.c, alt: r?.alt }; });
   const have = members.filter((m) => m.c).length;
@@ -82,6 +103,7 @@ function PresetTeamCard({ t, n, owned, bps }: { t: PresetTeam; n: number; owned:
     }
   }
   const ids = members.filter((m) => m.c).map((m) => m.c!.hero.id);
+  const plan = useSpeedPlan(members.filter((m) => m.c).map((m) => ({ c: m.c!, role: m.slot.role })), !!speedTune);
   return (
     <div className="card" style={{ background: "var(--panel-2)" }}>
       <div className="row" style={{ justifyContent: "space-between" }}>
@@ -93,40 +115,44 @@ function PresetTeamCard({ t, n, owned, bps }: { t: PresetTeam; n: number; owned:
         note: [m.slot.role !== "option" && slotRole(m.slot.role), m.alt && `in place of ${m.slot.name}`, !m.c && m.slot.alternatives?.length && `Alt: ${m.slot.alternatives.join(", ")}`, m.c && `${m.c.current.spd} Spd`].filter(Boolean).join(" · "),
       }))} />
       <ImprintAuras ids={ids} />
+      <TurnOrder plan={plan} spd={new Map(members.filter((m) => m.c).map((m) => [m.c!.hero.id, m.c!.current.spd]))} />
       {checks.length > 0 && (
         <ul className="bpchecks">{checks.map((c, i) => <li key={i} className={c.ok ? "ok" : c.required ? "bad" : "warn"}>{c.ok ? "✓" : "✗"} {c.label}{c.required ? "" : " (optional)"}</li>)}</ul>
       )}
       {clean(t.notes) && <p className="muted" style={{ fontSize: 12 }}>{clean(t.notes)}</p>}
       <div className="row" style={{ justifyContent: "space-between" }}>
         <span />
-        <OpenInAccountOpt ids={ids} mins={Object.keys(mins).length ? mins : undefined} label={Object.keys(mins).length ? "Gear to breakpoints in Account-Wide Optimizer" : undefined} />
+        <OpenInAccountOpt ids={ids} mins={Object.keys(mins).length ? mins : undefined} speedOrder={plan?.rules} label={Object.keys(mins).length ? "Gear to breakpoints in Account-Wide Optimizer" : undefined} />
       </div>
     </div>
   );
 }
 
-function BuiltTeams({ cands, element, need, must }: { cands: TeamCandidate[]; element?: string | null; need?: string[]; must: string[] }) {
+function BuiltTeam({ t, i, need, speedTune }: { t: ReturnType<typeof buildTeams>[number]; i: number; need?: string[]; speedTune?: boolean }) {
+  const { heroById } = useForge();
+  const tags = new Set(t.members.flatMap((m) => m.hd.tags));
+  const missing = (need ?? []).filter((x) => !tags.has(x));
+  const plan = useSpeedPlan(t.members.map((c) => ({ c })), !!speedTune);
+  return (
+    <div className="card" style={{ background: "var(--panel-2)" }}>
+      <div className="row" style={{ justifyContent: "space-between" }}><b>#{i + 1} from your roster</b><span className="muted">score {fmt(t.report.score, 1)}</span></div>
+      <TeamHeroes heroes={t.members.map((m) => ({ hero: heroById.get(m.hero.id), name: m.hero.name, note: `${elementLabel(m.hd.attribute)} · ${classLabel(m.hd.role)} · ${m.current.spd} Spd · GS ${m.current.gs}` }))} />
+      <ImprintAuras ids={t.members.map((m) => m.hero.id)} />
+      <TurnOrder plan={plan} spd={new Map(t.members.map((m) => [m.hero.id, m.current.spd]))} />
+      <ul className="reasons">{t.report.synergies.filter((s) => !s.startsWith("Imprint Release")).slice(0, 3).map((s, j) => <li key={j}>{s}</li>)}</ul>
+      {(missing.length > 0 || t.report.warnings.length > 0) && <ul className="warnings">
+        {missing.length > 0 && <li>Missing for this fight: {tagList(missing)}</li>}
+        {t.report.warnings.slice(0, 2).map((s, j) => <li key={j}>{s}</li>)}
+      </ul>}
+      <div className="row" style={{ justifyContent: "flex-end" }}><OpenInAccountOpt ids={t.members.map((m) => m.hero.id)} speedOrder={plan?.rules} /></div>
+    </div>
+  );
+}
+
+function BuiltTeams({ cands, element, need, must, speedTune }: { cands: TeamCandidate[]; element?: string | null; need?: string[]; must: string[]; speedTune?: boolean }) {
   const { heroById } = useForge();
   const teams = useMemo(() => buildTeams(cands, "pve", { enemyElement: normElement(element), mustInclude: must, top: 4 }), [cands, element, must]);
-  return (
-    <div className="grid g2">{teams.map((t, i) => {
-      const tags = new Set(t.members.flatMap((m) => m.hd.tags));
-      const missing = (need ?? []).filter((x) => !tags.has(x));
-      return (
-        <div key={i} className="card" style={{ background: "var(--panel-2)" }}>
-          <div className="row" style={{ justifyContent: "space-between" }}><b>#{i + 1} from your roster</b><span className="muted">score {fmt(t.report.score, 1)}</span></div>
-          <TeamHeroes heroes={t.members.map((m) => ({ hero: heroById.get(m.hero.id), name: m.hero.name, note: `${elementLabel(m.hd.attribute)} · ${classLabel(m.hd.role)} · ${m.current.spd} Spd · GS ${m.current.gs}` }))} />
-          <ImprintAuras ids={t.members.map((m) => m.hero.id)} />
-          <ul className="reasons">{t.report.synergies.filter((s) => !s.startsWith("Imprint Release")).slice(0, 3).map((s, j) => <li key={j}>{s}</li>)}</ul>
-          {(missing.length > 0 || t.report.warnings.length > 0) && <ul className="warnings">
-            {missing.length > 0 && <li>Missing for this fight: {tagList(missing)}</li>}
-            {t.report.warnings.slice(0, 2).map((s, j) => <li key={j}>{s}</li>)}
-          </ul>}
-          <div className="row" style={{ justifyContent: "flex-end" }}><OpenInAccountOpt ids={t.members.map((m) => m.hero.id)} /></div>
-        </div>
-      );
-    })}</div>
-  );
+  return <div className="grid g2">{teams.map((t, i) => <BuiltTeam key={i} t={t} i={i} need={need} speedTune={speedTune} />)}</div>;
 }
 
 function MustInclude({ must, setMust, max = 3 }: { must: string[]; setMust: (v: string[]) => void; max?: number }) {
@@ -137,7 +163,7 @@ function MustInclude({ must, setMust, max = 3 }: { must: string[]; setMust: (v: 
   </>;
 }
 
-function EncounterBody({ e, cands, owned, must, extraNote }: { e: Encounter; cands: TeamCandidate[]; owned: Map<string, TeamCandidate>; must: string[]; extraNote?: React.ReactNode }) {
+function EncounterBody({ e, cands, owned, must, extraNote, speedTune }: { e: Encounter; cands: TeamCandidate[]; owned: Map<string, TeamCandidate>; must: string[]; extraNote?: React.ReactNode; speedTune?: boolean }) {
   const bps = e.breakpoints ?? [];
   return <>
     <Section title={e.name ?? "Encounter"}>
@@ -154,11 +180,11 @@ function EncounterBody({ e, cands, owned, must, extraNote }: { e: Encounter; can
     </Section>
     {!!e.teams?.length && (
       <Section title="Recommended teams vs. what you own" right={<span className="muted">Your best owned copy fills each slot; alternatives are used when you lack the main pick</span>}>
-        <div className="grid g2">{e.teams.map((t, i) => <PresetTeamCard key={i} n={i + 1} t={t} owned={owned} bps={bps} />)}</div>
+        <div className="grid g2">{e.teams.map((t, i) => <PresetTeamCard key={i} n={i + 1} t={t} owned={owned} bps={bps} speedTune={speedTune} />)}</div>
       </Section>
     )}
     <Section title="Teams built from your roster" right={<span className="muted">Role coverage, element and gear readiness</span>}>
-      <BuiltTeams cands={cands} element={e.element?.value} need={e.needTags} must={must} />
+      <BuiltTeams cands={cands} element={e.element?.value} need={e.needTags} must={must} speedTune={speedTune} />
     </Section>
   </>;
 }
@@ -186,7 +212,7 @@ export function HuntsPage() {
         </div>
         <MustInclude must={must} setMust={setMust} />
       </div>
-      <EncounterBody e={e} cands={cands} owned={owned} must={must} extraNote={tier === "hell" ? <p className="callout">Otherworldly / Hell uses the stage 13 teams and breakpoints. Boss stats are higher, so treat the breakpoints as minimums and aim above them.</p> : null} />
+      <EncounterBody e={e} cands={cands} owned={owned} must={must} speedTune extraNote={tier === "hell" ? <p className="callout">Otherworldly / Hell uses the stage 13 teams and breakpoints. Boss stats are higher, so treat the breakpoints as minimums and aim above them.</p> : null} />
     </div>
   );
 }
@@ -224,23 +250,28 @@ export function AbyssPage() {
   );
 }
 
-function CampResults({ teams, moraleOk }: { teams: CampTeam[]; moraleOk: boolean }) {
-  const { heroById } = useForge();
+function CampResults({ teams, moraleOk, speedTune }: { teams: CampTeam[]; moraleOk: boolean; speedTune?: TeamCandidate[] }) {
   if (!teams.length) return <span className="muted">Not enough heroes to build a team.</span>;
+  const byId = new Map((speedTune ?? []).map((c) => [c.hero.id, c]));
+  return <div className="grid g2">{teams.map((t, i) => <CampCard key={i} t={t} i={i} moraleOk={moraleOk} members={speedTune ? t.heroIds.map((id) => byId.get(id)).filter((c): c is TeamCandidate => !!c) : null} />)}</div>;
+}
+
+function CampCard({ t, i, moraleOk, members }: { t: CampTeam; i: number; moraleOk: boolean; members: TeamCandidate[] | null }) {
+  const { heroById } = useForge();
+  const plan = useSpeedPlan((members ?? []).map((c) => ({ c })), !!members);
   return (
-    <div className="grid g2">{teams.map((t, i) => (
-      <div key={i} className="card" style={{ background: "var(--panel-2)" }}>
-        <div className="row" style={{ justifyContent: "space-between" }}>
-          <b>#{i + 1}</b>
-          <span className="muted">{moraleOk ? <>morale <b className="mono">{t.morale?.morale ?? "—"}</b> · </> : null}sustain {fmt(t.sustain, 1)} · geared {fmt(t.readiness * 100, 0)}%</span>
-        </div>
-        <TeamHeroes heroes={t.heroIds.map((id) => { const h = heroById.get(id)!; return { hero: h, name: h.name }; })} />
-        <ImprintAuras ids={t.heroIds} />
-        <ul className="reasons">{t.reasons.map((r, j) => <li key={j}>{r}</li>)}</ul>
-        {t.warnings.length > 0 && <ul className="warnings">{t.warnings.map((r, j) => <li key={j}>{r}</li>)}</ul>}
-        <div className="row" style={{ justifyContent: "flex-end" }}><OpenInAccountOpt ids={t.heroIds} /></div>
+    <div className="card" style={{ background: "var(--panel-2)" }}>
+      <div className="row" style={{ justifyContent: "space-between" }}>
+        <b>#{i + 1}</b>
+        <span className="muted">{moraleOk ? <>morale <b className="mono">{t.morale?.morale ?? "—"}</b> · </> : null}sustain {fmt(t.sustain, 1)} · geared {fmt(t.readiness * 100, 0)}%</span>
       </div>
-    ))}</div>
+      <TeamHeroes heroes={t.heroIds.map((id) => { const h = heroById.get(id)!; return { hero: h, name: h.name }; })} />
+      <ImprintAuras ids={t.heroIds} />
+      <TurnOrder plan={plan} spd={new Map((members ?? []).map((c) => [c.hero.id, c.current.spd]))} />
+      <ul className="reasons">{t.reasons.map((r, j) => <li key={j}>{r}</li>)}</ul>
+      {t.warnings.length > 0 && <ul className="warnings">{t.warnings.map((r, j) => <li key={j}>{r}</li>)}</ul>}
+      <div className="row" style={{ justifyContent: "flex-end" }}><OpenInAccountOpt ids={t.heroIds} speedOrder={plan?.rules} /></div>
+    </div>
   );
 }
 
@@ -302,7 +333,7 @@ export function LabyrinthPage() {
           </>}
         </Section>
       )}
-      <Section title="Best camps from your roster"><CampingCredit /><CampResults teams={teams} moraleOk={!!meta.camping} /></Section>
+      <Section title="Best camps from your roster"><CampingCredit /><CampResults teams={teams} moraleOk={!!meta.camping} speedTune={cands} /></Section>
     </div>
   );
 }

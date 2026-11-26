@@ -35,7 +35,7 @@ export function createMockApi(): ForgeApi {
   let account: Account | null = importFribbels(sample, "sample-fribbels-export.json").account;
   let settings: Settings = {
     capture: { pythonPath: "", ports: DEFAULT_CAPTURE_PORTS, decoderUrl: DEFAULT_DECODER_URL, autoSync: true, minBytes: 100000, idleMs: 4000, iface: "", minEnhance: 0, minStars: 5, autoOffMinutes: 10, minAutoIntervalSec: 20 },
-    penDefense: 1500, enemySpeed: [220, 290], speedRng: 0.05,
+    penDefense: 1500, enemySpeed: [220, 290], speedRng: 0.05, pveSpeedGap: 0.15,
   };
   const listeners = new Map<string, Set<(p: any) => void>>();
   const emit = (c: string, p: any) => listeners.get(c)?.forEach((f) => f(p));

@@ -3,6 +3,7 @@ import { useForge } from "../state";
 import { HeroIcon } from "../components";
 import { candidatesFrom, type TeamCandidate } from "../../engine/teams";
 import type { Hero, HeroData } from "../../engine/types";
+import type { SpeedOrderRule } from "../../engine/account";
 import { fmtImprint, teamAuras } from "../../engine/imprint";
 
 export function useCandidates(): TeamCandidate[] {
@@ -46,9 +47,9 @@ export function TeamHeroes({ heroes, sub }: { heroes: { hero?: Hero; name: strin
   );
 }
 
-export function OpenInAccountOpt({ ids, mins, label = "Open in Account-Wide Optimizer" }: { ids: string[]; mins?: Record<string, Record<string, number>>; label?: string }) {
+export function OpenInAccountOpt({ ids, mins, speedOrder, label = "Open in Account-Wide Optimizer" }: { ids: string[]; mins?: Record<string, Record<string, number>>; speedOrder?: SpeedOrderRule[]; label?: string }) {
   const { openInAccountOptimizer } = useForge();
-  return <button className="small primary" disabled={!ids.length} onClick={() => openInAccountOptimizer(ids, mins)}>{label} ▸</button>;
+  return <button className="small primary" disabled={!ids.length} onClick={() => openInAccountOptimizer(ids, mins, speedOrder)}>{label} ▸</button>;
 }
 
 export function ImprintAuras({ ids }: { ids: string[] }) {

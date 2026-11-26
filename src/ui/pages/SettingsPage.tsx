@@ -40,7 +40,15 @@ export default function SettingsPage() {
               <label className="field">Enemy speed band (low)<Num value={settings.enemySpeed[0]} onChange={(v) => setSettings({ enemySpeed: [v ?? 220, settings.enemySpeed[1]] })} /></label>
               <label className="field">Enemy speed band (high)<Num value={settings.enemySpeed[1]} onChange={(v) => setSettings({ enemySpeed: [settings.enemySpeed[0], v ?? 290] })} /></label>
               <label className="field">Speed RNG (% starting CR)<Num value={Math.round(settings.speedRng * 100)} onChange={(v) => setSettings({ speedRng: (v ?? 5) / 100 })} /></label>
+              <label className="field">Hunt / Labyrinth speed tuning
+                <select value={String(settings.pveSpeedGap ?? 0.15)} onChange={(e) => setSettings({ pveSpeedGap: Number(e.target.value) })}>
+                  <option value="0.15">15% between turns</option>
+                  <option value="0.2">20% between turns</option>
+                  <option value="0">Off</option>
+                </select>
+              </label>
             </div>
+            <p className="muted" style={{ fontSize: 12 }}>Hunt and Labyrinth teams get a turn order (speed pushers, then debuffers, buffers and healers, damage last), and the Account-Wide Optimizer keeps each step this much faster than the next.</p>
           </Section>
           <Section title="Game data" right={busy ? <Busy label={busy} /> : null}>
             <p>Source: <b>{init.gameData.source}</b> · {init.gameData.heroCount} heroes · {untagged.length} without role tags</p>

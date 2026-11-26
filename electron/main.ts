@@ -38,6 +38,7 @@ interface Settings {
   penDefense: number;
   enemySpeed: [number, number];
   speedRng: number;
+  pveSpeedGap?: number;
   roiTiers?: { S: number; A: number; B: number };
   roiFocus?: string;
 }
@@ -46,7 +47,7 @@ const DEFAULT_SETTINGS: Settings = {
     pythonPath: "", ports: DEFAULT_CAPTURE_PORTS, decoderUrl: DEFAULT_DECODER_URL, autoSync: true,
     minBytes: 100_000, idleMs: 4000, iface: "", minEnhance: 0, minStars: 5, autoOffMinutes: 10, minAutoIntervalSec: 20,
   },
-  penDefense: 1500, enemySpeed: [220, 290], speedRng: 0.05,
+  penDefense: 1500, enemySpeed: [220, 290], speedRng: 0.05, pveSpeedGap: 0.15,
 };
 
 let win: BrowserWindow | null = null;
@@ -190,6 +191,9 @@ async function runSmoke(w: BrowserWindow, dir: string) {
   await wait(600); // the save timer runs; any export error would surface here
   await js(`[...document.querySelectorAll(".nav")].find(n => n.textContent.startsWith("Hero Optimizer")).click()`);
   await wait(1200); await shot("smoke-heroes");
+  await js(`[...document.querySelectorAll(".nav")].find(n => n.textContent.startsWith("Hunts")).click()`);
+  await wait(4000); await shot("smoke-hunts");
+  console.log("SMOKE hunts turn order", await js(`[...document.querySelectorAll("div")].filter(d => d.textContent.startsWith("Turn order:")).length`));
   console.log("SMOKE snapshots", (await js("window.forge.snapshots()")).length);
   store.flush();
   console.log("SMOKE OK");

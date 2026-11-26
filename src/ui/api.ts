@@ -9,6 +9,8 @@ export interface Settings {
     iface: string; minEnhance: number; minStars: number; autoOffMinutes: number; minAutoIntervalSec: number;
   };
   penDefense: number; enemySpeed: [number, number]; speedRng: number;
+  /** Speed gap between turn-order steps on Hunt and Labyrinth teams (0 = off). */
+  pveSpeedGap?: number;
   /** Gear & Upgrade ROI: tier thresholds and forecast type, kept between sessions. */
   roiTiers?: { S: number; A: number; B: number };
   roiFocus?: string;
