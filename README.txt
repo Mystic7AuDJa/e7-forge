@@ -7,8 +7,19 @@ export/import step.
 
 Version 0.1.8.
 
-Install (portable build)
-------------------------
+Install
+-------
+
+Installer: run E7-Forge-Setup-0.1.8.exe. It installs for your Windows user
+only (no admin prompt) into %LOCALAPPDATA%\Programs\E7 Forge, adds Start menu
+and desktop shortcuts, and shows up in Settings -> Apps for uninstalling. To
+upgrade, run the newer setup over the old one; it replaces the app files and
+leaves your data in %APPDATA%\E7 Forge alone, and so does uninstalling. The
+setup isn't code-signed, so Windows SmartScreen may say "Windows protected
+your PC": click More info, then Run anyway.
+
+Portable build
+--------------
 
 1. Extract E7-Forge-win-x64.zip anywhere, e.g. C:\Tools\E7 Forge. For updates,
    delete the old folder and extract fresh. Your data is in
@@ -248,6 +259,8 @@ Build from source
 -----------------
 
 Node 20+. The first run downloads the Electron runtime (~120 MB).
+npm run dist:win builds release/win-unpacked. npm run dist:setup then wraps it
+in the installer; it needs NSIS 3 (makensis) on PATH.
 
     setup.bat        :: npm install + pip install scapy
     start.bat        :: build and run
@@ -263,6 +276,7 @@ Changelog
 - Guild War Planner: one counter team per defense, no hero reused, locked heroes, gear solved for all teams together.
 - Won / Lost logging for Guild War fights; after 30 fights, Outlook also shows your own win rate at that Outlook.
 - PvP gear plans aim at each hero's community top 1% stat line and never carry the PvE turn gap.
+- Windows installer (E7-Forge-Setup-0.1.8.exe): per-user, Start menu and desktop shortcuts, upgrades in place, never touches your data.
 - Slot-limited Memory Imprint auras are placed and applied in PvP gear plans.
 - E7 Analyzer pairs add a small bonus to counter teams that are proven pairs.
 - Fix: Earth heroes counted as no element in counter element match-ups.
