@@ -21,7 +21,7 @@ const DATA: Src[] = [
   { name: "Fribbels Epic 7 Optimizer", url: "https://github.com/fribbels/Fribbels-Epic-7-Optimizer", license: "No license declared (all rights reserved by default)", tone: "warn",
     use: "Reference for stat formulas, gear score weights, reforge tables, export format and decoder field mapping. Re-implemented, not copied wholesale. Hero portraits load from its public image cache.", shipped: "Formulas (re-implemented)" },
   { name: "RexQian fork (v1.12.9-offline)", url: "https://github.com/RexQian/Fribbels-Epic-7-Optimizer", license: "No license declared (all rights reserved by default)", tone: "warn",
-    use: "Bundled herodata.json and artifactdata.json (hero base stats, skill multipliers) and the sample export used by the preview. 'Update hero data' pulls its latest release.", shipped: "Yes, data files" },
+    use: "Bundled herodata.json and artifactdata.json (hero base stats, skill multipliers) and the sample export used by the preview. 'Update hero data' pulls its newest tagged version.", shipped: "Yes, data files" },
   { name: "Dodaca Linux fork", url: "https://github.com/Dodaca/Fribbels-Epic-7-Optimizer-linux", license: "No license declared (all rights reserved by default)", tone: "warn",
     use: "Reviewed for scanner behaviour and Steam support. Nothing taken.", shipped: "No" },
   { name: "Fribbels online services", url: "https://fribbels.github.io/e7/hero-library.html", license: "No published terms", tone: "warn",

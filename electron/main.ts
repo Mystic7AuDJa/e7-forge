@@ -11,6 +11,7 @@ import { preferredSnapshot } from "../src/engine/e7analyzer";
 import { editItem } from "../src/engine/roi";
 import { dedupeHeroes, dedupeItems, keepManualFixes, removeItem } from "../src/engine/inventory";
 import { mapCamping } from "../src/engine/camping";
+import { checkUpdate, dataFileUrl, DATA_REPO, looksLikeHerodata, newestTags, S3_DATA_URL } from "../src/engine/gameData";
 import { deriveTags, epic7dbSlug, parseEpic7dbHeroPage } from "../src/engine/tagger";
 import type { Account, Build, GearSlot } from "../src/engine/types";
 import { CaptureService, type CaptureSettings } from "./capture";
@@ -473,24 +474,36 @@ function registerIpc() {
     const tried: string[] = [];
     let herodata: any = null, artifacts: any = null, source = "";
     try {
-      const rel = await (await fetch("https://api.github.com/repos/RexQian/Fribbels-Epic-7-Optimizer/releases/latest", { headers: { "User-Agent": "e7-forge" } })).json() as { tag_name?: string };
-      const tag = rel.tag_name;
-      if (tag) {
-        const base = `https://raw.githubusercontent.com/RexQian/Fribbels-Epic-7-Optimizer/${tag}/data/cache/`;
-        tried.push(base);
-        const [h, a] = await Promise.all([fetch(base + "herodata.json"), fetch(base + "artifactdata.json")]);
-        if (h.ok) { herodata = await h.json(); source = `RexQian fork ${tag}`; }
+      const res = await fetch(`https://api.github.com/repos/${DATA_REPO}/tags?per_page=100`, { headers: { "User-Agent": "e7-forge" } });
+      if (!res.ok) throw new Error(res.status === 403 ? "GitHub rate limit, try again in an hour" : `HTTP ${res.status}`);
+      const tags = newestTags(((await res.json()) as { name: string }[]).map((t) => t.name));
+      // Newest first; an older tag is only tried when the newer one has no data files.
+      for (const tag of tags) {
+        tried.push(tag);
+        const [h, a] = await Promise.all([fetch(dataFileUrl(tag, "herodata.json")), fetch(dataFileUrl(tag, "artifactdata.json"))]);
+        if (!h.ok) continue;
+        const json = await h.json();
+        if (!looksLikeHerodata(json)) continue;
+        herodata = json; source = `RexQian fork ${tag}`;
         if (a.ok) artifacts = await a.json();
+        break;
       }
     } catch (e) { tried.push(`GitHub: ${(e as Error).message}`); }
     if (!herodata) {
-      const s3 = "https://e7-optimizer-game-data.s3-accelerate.amazonaws.com/";
-      tried.push(s3);
-      const h = await fetch(s3 + "herodata.json");
-      if (h.ok) { herodata = await h.json(); source = "Fribbels S3"; }
-      const a = await fetch(s3 + "artifactdata.json"); if (a.ok) artifacts = await a.json();
+      tried.push("Fribbels S3");
+      const h = await fetch(S3_DATA_URL + "herodata.json").catch(() => null);
+      if (h?.ok) { const json = await h.json(); if (looksLikeHerodata(json)) { herodata = json; source = "Fribbels S3"; } }
+      const a = await fetch(S3_DATA_URL + "artifactdata.json").catch(() => null);
+      if (herodata && a?.ok) artifacts = await a.json();
     }
-    if (!herodata || Object.keys(herodata).length < 300) throw new Error(`No valid hero data found (${tried.join("; ")})`);
+    if (!herodata) throw new Error(`No valid hero data found (tried ${tried.join("; ")})`);
+    const check = checkUpdate(gameData.herodata, herodata, `${source}'s data`);
+    if (!check.ok) {
+      if (check.same) return { source: gameData.source, heroes: gameData.heroCount, added: 0, untagged: [], upToDate: true };
+      throw new Error(check.message);
+    }
+    // Same rule for artifacts: never trade the current list for a shorter one.
+    if (artifacts && Object.keys(artifacts).length < Object.keys(gameData.artifacts).length) artifacts = null;
     const before = gameData.heroCount;
     fs.mkdirSync(userDataDir, { recursive: true });
     fs.writeFileSync(path.join(userDataDir, "herodata.json"), JSON.stringify(herodata));
@@ -499,7 +512,7 @@ function registerIpc() {
     loadGameData();
     await broadcast("setData", { herodata: gameData.herodata, tags: gameData.tags, imprints: gameData.imprints });
     const newHeroes = Object.keys(herodata).filter((k) => !gameData.tags[k] || !gameData.tags[k].length);
-    return { source, heroes: gameData.heroCount, added: gameData.heroCount - before, untagged: newHeroes };
+    return { source, heroes: gameData.heroCount, added: gameData.heroCount - before, newHeroes: check.added, untagged: newHeroes };
   });
 
   ipcMain.handle("data:refreshTags", async (_e, names: string[]) => {

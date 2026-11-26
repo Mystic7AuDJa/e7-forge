@@ -47,7 +47,12 @@ export default function SettingsPage() {
             <div className="row">
               <button disabled={!!busy} onClick={async () => {
                 setBusy("Updating hero data…");
-                try { const r = await api.updateData(); toast(`Hero data: ${r.source}, ${r.heroes} heroes (${r.added >= 0 ? "+" : ""}${r.added})`); await reload(); }
+                try {
+                  const r = await api.updateData();
+                  if (r.upToDate) toast(`Hero data is already up to date: ${r.source}, ${r.heroes} heroes`);
+                  else toast(`Hero data: ${r.source}, ${r.heroes} heroes (+${r.added}${r.newHeroes?.length ? `: ${r.newHeroes.slice(0, 3).join(", ")}${r.newHeroes.length > 3 ? "…" : ""}` : ""})`);
+                  await reload();
+                }
                 catch (e: any) { toast(e.message, true); } finally { setBusy(""); }
               }}>Update hero data</button>
               <button disabled={!!busy || !untagged.length} onClick={async () => {
@@ -56,7 +61,7 @@ export default function SettingsPage() {
                 catch (e: any) { toast(e.message, true); } finally { setBusy(""); }
               }}>Fetch missing role tags</button>
             </div>
-            <p className="muted" style={{ fontSize: 12 }}>Hero data comes from the latest RexQian fork release (falls back to Fribbels' S3). Role tags (strip, cleanse, CR push…) come from EXCOFF's effect data plus epic7db skill pages.</p>
+            <p className="muted" style={{ fontSize: 12 }}>Hero data comes from the newest RexQian fork version (falls back to Fribbels' S3). An update with fewer heroes than you have is refused. Role tags (strip, cleanse, CR push…) come from EXCOFF's effect data plus epic7db skill pages.</p>
           </Section>
           <Section title="About">
             <p className="muted" style={{ marginTop: 0 }}>E7 Forge {init.version} · personal use. Stat math follows Fribbels' StatCalculator. Credits: Fribbels Epic 7 Optimizer and the RexQian/Dodaca forks (data, scanner protocol, decoder, hero library), EXCOFF E7 Builder (effects data, MIT), epic7db.com (skill text).</p>
