@@ -81,6 +81,17 @@ function loadGameData() {
   gameData = { herodata, tags, imprints, kits, artifacts, artifactInfo, source, heroCount: Object.keys(herodata).length };
 }
 
+function readGwResults(): any[] {
+  const file = path.join(userData, "gw-results.json");
+  if (!fs.existsSync(file)) return [];
+  try { return JSON.parse(fs.readFileSync(file, "utf8")); }
+  catch {
+    // Keep the unreadable file for a look later instead of overwriting it.
+    fs.renameSync(file, `${file}.bad-${Date.now()}`);
+    return [];
+  }
+}
+
 const POOL = Math.max(1, Math.min(os.cpus().length - 2, 12));
 const workers: Worker[] = [];
 let seq = 0;
@@ -413,6 +424,20 @@ function registerIpc() {
   ipcMain.handle("job:planTeam", (_e, payload) => any("planTeam", payload));
   ipcMain.handle("job:upgradeQueue", (_e, payload) => any("upgradeQueue", payload));
   ipcMain.handle("job:counters", (_e, payload) => any("counters", payload));
+  ipcMain.handle("gw:results", () => readGwResults());
+  ipcMain.handle("gw:log", (_e, r) => {
+    const all = [...readGwResults(), r].slice(-2000);
+    const file = path.join(userData, "gw-results.json");
+    try {
+      fs.writeFileSync(file + ".tmp", JSON.stringify(all));
+      fs.renameSync(file + ".tmp", file);
+    } catch (e: any) {
+      throw new Error(`Couldn't save the result to ${file} (${e.code ?? e.message}). If the folder syncs with OneDrive, pause syncing or move E7 Forge outside it.`);
+    }
+    return all;
+  });
+  ipcMain.handle("job:warPlan", (_e, payload) => any("warPlan", payload));
+  ipcMain.handle("job:warGear", (_e, payload) => any("warGear", payload));
 
   // community benchmark data (Fribbels hero library)
   ipcMain.handle("community:get", async (_e, { hero, refresh }) => {

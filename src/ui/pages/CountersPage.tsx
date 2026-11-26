@@ -7,6 +7,7 @@ import { GEAR_SLOTS } from "../../engine/types";
 import { classLabel, elementLabel } from "../../engine/labels";
 import { ImprintAuras, useMeta } from "./metaShared";
 import { buildDraftData, pairPrior } from "../../engine/draft";
+import { GwLogButtons } from "./GwLog";
 
 /** Community builds for your heroes, keyed by hero id; PvP gear plans aim at their top 1%. */
 export async function communityFor(api: { community(p: { hero: string }): Promise<{ builds: any[] }> }, heroes: { id: string; name: string }[]) {
@@ -184,6 +185,7 @@ export default function CountersPage() {
             {t.reasons.map((r: string, k: number) => <div key={k} className="reason">{r}</div>)}
             {t.unanswered.length > 0 && <div className="reason" style={{ borderColor: "var(--bad)" }}>Not answered: {t.unanswered.join("; ")}</div>}
             <ImprintAuras ids={t.heroIds} />
+            {mode === "gw" && <div style={{ marginTop: 6 }}>Logged result: <GwLogButtons team={t} enemies={picked} /></div>}
             <button className="small primary" style={{ marginTop: 10 }} disabled={!!busy} onClick={() => planGear(i)}>Plan gear for this team</button>
           </div>
         ))}</div>

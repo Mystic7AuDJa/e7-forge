@@ -14,7 +14,8 @@ import { importFribbels } from "../engine/importer";
 import { currentBuildStats, optimizeHero } from "../engine/optimizer";
 import { optimizeAccount } from "../engine/account";
 import { recommend } from "../engine/recommend";
-import { buildTeams, candidatesFrom, planTeam } from "../engine/teams";
+import { buildTeams, candidatesFrom, planTeam, planWarGear } from "../engine/teams";
+import { planWar } from "../engine/warPlanner";
 import { editItem, upgradeQueue } from "../engine/roi";
 import { artifactTraits, counterTeams, estimateEnemy } from "../engine/counters";
 import { parseRtaMeta } from "../engine/meta";
@@ -43,6 +44,7 @@ export function createMockApi(): ForgeApi {
   const need = () => { if (!account) throw new Error("No account loaded"); return account; };
   const later = <T,>(f: () => T) => new Promise<T>((res, rej) => setTimeout(() => { try { res(f()); } catch (e) { rej(e); } }, 10));
   let captureOn = false;
+  const gwLog: any[] = [];
 
   return {
     init: async () => ({
@@ -108,6 +110,17 @@ export function createMockApi(): ForgeApi {
       const estimates = p.enemies.map((e: any) => estimateEnemy(e.name, findHeroData(db, e.name), e.builds ?? [], e.band, traits));
       const { threats, teams } = counterTeams(candidatesFrom(need().heroes, hdOf, need().items), estimates, p.mode, { top: 5, mustInclude: p.mustInclude, pairs: p.pairs });
       return { estimates: estimates.map(({ hd, ...e }: any) => ({ ...e, tags: hd?.tags ?? [], attribute: hd?.attribute, role: hd?.role })), threats, teams };
+    }),
+    gwResults: async () => gwLog,
+    gwLog: async (r) => { gwLog.push(r); return [...gwLog]; },
+    warPlan: (p) => later(() => {
+      const traits = artifactTraits(artifactJson as any, artifactDict.artifacts as any);
+      const defenses = p.defenses.map((d: any) => ({ label: d.label, enemies: d.enemies.map((e: any) => estimateEnemy(e.name, findHeroData(db, e.name), e.builds ?? [], e.band, traits)) }));
+      return planWar(candidatesFrom(need().heroes, hdOf, need().items), defenses, { locked: p.locked, exclude: p.exclude, pairs: p.pairs });
+    }),
+    warGear: (p) => later(() => {
+      const c = candidatesFrom(need().heroes.filter((h) => p.teams.flat().includes(h.id)), hdOf, need().items);
+      return planWarGear(p.teams.map((ids: string[]) => ids.map((id) => c.find((x) => x.hero.id === id)!)), need().items, hdOf, { timeLimitMs: 6000 }, true, {}, p.community ?? {});
     }),
     upgradeQueue: (p) => later(() => upgradeQueue(need().items, p.options ?? {}, p.max ?? 150).map((x) => ({ itemId: x.item.id, f: x.f }))),
     community: async ({ hero }) => {

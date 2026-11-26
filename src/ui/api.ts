@@ -50,6 +50,10 @@ export interface ForgeApi {
   planTeam(p: any): Promise<any>;
   upgradeQueue(p: any): Promise<any>;
   counters(p: any): Promise<any>;
+  warPlan(p: any): Promise<any>;
+  warGear(p: any): Promise<any>;
+  gwResults(): Promise<any[]>;
+  gwLog(r: any): Promise<any[]>;
   meta(p?: { refresh?: boolean }): Promise<MetaBundle>;
   community(p: { hero: string; refresh?: boolean }): Promise<{ fetchedAt: string; builds: any[]; cached: boolean; stale?: boolean }>;
   updateData(): Promise<any>;

@@ -13,6 +13,7 @@ import { AbyssPage, DimensionalPage, HuntsPage, LabyrinthPage } from "./pages/Pv
 import SettingsPage from "./pages/SettingsPage";
 import AppInfoPage from "./pages/AppInfoPage";
 import CountersPage from "./pages/CountersPage";
+import WarPlannerPage from "./pages/WarPlannerPage";
 
 const NAV: { id: string; label: string; group: string }[] = [
   { id: "account", label: "Account & Live Sync", group: "Data" },
@@ -23,6 +24,7 @@ const NAV: { id: string; label: string; group: string }[] = [
   { id: "bench", label: "Compare Builds Against Community", group: "Analyze" },
   { id: "recommend", label: "Stat Recommendations", group: "Analyze" },
   { id: "counters", label: "Offense (Counter Planner)", group: "PvP" },
+  { id: "war", label: "Guild War Planner", group: "PvP" },
   { id: "arenadef", label: "Arena Defense", group: "PvP" },
   { id: "rta", label: "RTA Draft", group: "PvP" },
   { id: "gwoff", label: "Guild War Offense", group: "PvP" },
@@ -84,7 +86,7 @@ export default function App() {
   const groups = [...new Set(NAV.map((n) => n.group))];
   const Page = {
     account: AccountPage, heroes: OptimizerPage, optimizer: OptimizerPage, accountopt: AccountOptPage, speed: SpeedTunePage,
-    gear: GearPage, bench: BenchmarkPage, recommend: RecommendPage, settings: SettingsPage, info: AppInfoPage, counters: CountersPage,
+    gear: GearPage, bench: BenchmarkPage, recommend: RecommendPage, settings: SettingsPage, info: AppInfoPage, counters: CountersPage, war: WarPlannerPage,
     arenadef: ArenaDefensePage, rta: RtaDraftPage, gwoff: GwOffensePage, gwdef: GwDefensePage, teams: ArenaDefensePage,
     hunts: HuntsPage, labyrinth: LabyrinthPage, dimensional: DimensionalPage, abyss: AbyssPage,
   }[page] ?? AccountPage;
