@@ -64,6 +64,16 @@ Role tags derived from the EXCOFF files above and from epic7db.com skill
 pages.
 epic7db content has no open license; only the derived tags are included.
 
+data/skill-catalog.json
+-----------------------
+
+Skill text and soulburn text from EXCOFF E7 Builder and Guides,
+web/messages/skills/en.json, and a few cooldowns from its
+api/database/data/custom_heroes.json (MIT, same notice as above). EXCOFF
+credits CeciliaBot for the text. The parsed effects are E7 Forge's own,
+built by scripts/build-skill-catalog.ts. Skill text is game content
+(c) Smilegate.
+
 data/epic7db-tiers.json
 -----------------------
 
