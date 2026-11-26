@@ -110,3 +110,56 @@ describe("partial gear scans", () => {
     expect(account.items).toHaveLength(most.length);
   });
 });
+
+describe("live sync: hero ids", () => {
+  it("updates a hero whose in-game id is known even when the capture names it differently", () => {
+    const first = mergeScan(null, convertDecoderResponse({ status: "SUCCESS", data: [rawSword], units: [[{ id: 9001, name: "Krau", g: 6 }]] })).account;
+    const k = first.heroes[0];
+    k.bonuses.hp = 999;
+    k.imprint = { grade: "SSS" } as any;
+    k.team = { allies: ["Ras"] } as any;
+    // Same unit, new name from the decoder: used to be added again with the same id -> "UNIQUE constraint failed: heroes.id".
+    const { account, report } = mergeScan(first, convertDecoderResponse({ status: "SUCCESS", data: [rawSword], units: [[{ id: 9001, name: "Knight Krau", g: 6, lv: 60 }]] }));
+    expect(account.heroes).toHaveLength(1);
+    expect(new Set(account.heroes.map((h) => h.id)).size).toBe(account.heroes.length);
+    expect(report.heroesUpdated).toBe(1);
+    expect(report.heroesAdded).toBe(0);
+    const h = account.heroes[0];
+    expect(h.name).toBe("Knight Krau");
+    expect(h.bonuses.hp).toBe(999);
+    expect(h.imprint).toEqual({ grade: "SSS" });
+    expect(h.team).toEqual({ allies: ["Ras"] });
+    expect(h.level).toBe(60);
+    expect(h.equipment.Weapon).toBe("111");
+  });
+
+  it("keeps a hand-picked data key when the name changes", () => {
+    const first = mergeScan(null, { items: [], heroes: [{ id: "9001", name: "Krau", equipment: {} }] }).account;
+    first.heroes[0].dataKey = "Krau (custom)";
+    const { account } = mergeScan(first, { items: [], heroes: [{ id: "9001", name: "Knight Krau", equipment: {} }] });
+    expect(account.heroes[0].dataKey).toBe("Krau (custom)");
+  });
+
+  it("does not let a name match steal a hero that the scan matches by id", () => {
+    const first = mergeScan(null, { items: [], heroes: [{ id: "1", name: "Ras", equipment: {} }, { id: "2", name: "Lua", equipment: {} }] }).account;
+    // Unit 2 is now called "Ras" and unit 1 "Ras (old)": ids win, nothing is duplicated.
+    const { account } = mergeScan(first, { items: [], heroes: [{ id: "2", name: "Ras", equipment: {} }, { id: "1", name: "Ras (old)", equipment: {} }] });
+    expect(account.heroes.map((h) => h.id).sort()).toEqual(["1", "2"]);
+    expect(account.heroes.find((h) => h.id === "2")!.name).toBe("Ras");
+  });
+
+  it("drops a repeated hero id within one payload", () => {
+    const { account, report } = importFribbels({ items: [], heroes: [{ id: "7", name: "Krau" }, { id: "7", name: "Krau" }] });
+    expect(account.heroes).toHaveLength(1);
+    expect(report.warnings.join(" ")).toMatch(/duplicate hero/);
+    const merged = mergeScan(account, { items: [], heroes: [{ id: "7", name: "Krau", equipment: {} }, { id: "7", name: "Krau", equipment: {} }] }).account;
+    expect(merged.heroes).toHaveLength(1);
+  });
+
+  it("repairs an account that already holds the same id twice", () => {
+    const acc = importFribbels({ items: [], heroes: [{ id: "7", name: "Krau" }] }).account;
+    acc.heroes.push({ ...acc.heroes[0], equipment: {} });
+    const { account } = mergeScan(acc, { items: [], heroes: [{ id: "8", name: "Ras", equipment: {} }] });
+    expect(account.heroes.map((h) => h.id).sort()).toEqual(["7", "8"]);
+  });
+});

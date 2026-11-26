@@ -4,6 +4,7 @@ import type { HeroArtifact } from "./artifact";
 import { gearScore, estimateRolls } from "./gear";
 import { GEAR_SLOTS, STAT_TYPES, type Account, type GearSlot, type Hero, type HeroBonuses, type Item, type Rank, type StatType } from "./types";
 import type { HeroImprint } from "./imprint";
+import { dedupeHeroes } from "./inventory";
 
 const num = (v: unknown, d = 0) => (typeof v === "number" && isFinite(v) ? v : typeof v === "string" && v.trim() !== "" && isFinite(+v) ? +v : d);
 
@@ -103,7 +104,7 @@ export function importFribbels(json: unknown, source = "fribbels"): { account: A
   };
   rawItems.forEach(pushItem);
 
-  const heroes: Hero[] = rawHeroes.map((h: any, i: number) => {
+  const mapped: Hero[] = rawHeroes.map((h: any, i: number) => {
     const id = String(h.id ?? `hero-${i}`);
     const equipment: Hero["equipment"] = {};
     for (const slot of GEAR_SLOTS) {
@@ -125,9 +126,18 @@ export function importFribbels(json: unknown, source = "fribbels"): { account: A
     };
   });
 
+  // The same hero id twice would break the save (heroes are keyed by id), so keep one.
+  const { heroes, dropped } = dedupeHeroes(mapped);
+  if (dropped) warnings.push(`Dropped ${dropped} duplicate hero ${dropped === 1 ? "entry" : "entries"} (same id listed twice)`);
+
   // Reconcile equippedById pointers that reference unknown heroes.
   const heroIds = new Set(heroes.map((h) => h.id));
   for (const it of items) if (it.equippedById && !heroIds.has(it.equippedById)) it.equippedById = null;
+  if (dropped) {
+    // Gear that only the dropped copy wore is no longer worn.
+    const byId = new Map(heroes.map((h) => [h.id, h]));
+    for (const it of items) if (it.equippedById && byId.get(it.equippedById)!.equipment[it.gear] !== it.id) it.equippedById = null;
+  }
 
   return {
     account: { heroes, items, importedAt: new Date().toISOString(), source },
