@@ -35,14 +35,25 @@ export function teamMorale(team: { name: string; camp?: HeroCamp }[], table: Top
   return { morale: first.morale + second.morale, topics: [first.topic, second.topic], holders: [first.hero, second.hero], parts: [first.morale, second.morale] };
 }
 
-/** Maps CeciliaBot camping data (keyed by slug) onto herodata names. */
-export function mapCamping(data: Record<string, any>, heroDb: Record<string, { name?: string }>, names: string[]): Record<string, HeroCamp> {
+/**
+ * Maps CeciliaBot camping data (keyed by slug) onto herodata names. Heroes are
+ * matched by game code first: CeciliaBot's database has had entries carry
+ * another hero's name (Nov 2026: two new heroes listed as Uncharted Pioneer
+ * Politis), and the code still told them apart.
+ */
+export function mapCamping(data: Record<string, any>, heroDb: Record<string, { id?: string; name?: string }>, heroes: (string | { name: string; code?: string })[]): Record<string, HeroCamp> {
   const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "");
+  const byCode = new Map<string, string>();
   const byName = new Map<string, string>();
-  for (const [slug, h] of Object.entries(heroDb)) if (h?.name) byName.set(norm(h.name), slug);
+  for (const [slug, h] of Object.entries(heroDb)) {
+    if (h?.id) byCode.set(String(h.id), slug);
+    // A slug that spells the name is the safest name match; others only fill gaps.
+    if (h?.name && (!byName.has(norm(h.name)) || norm(slug) === norm(h.name))) byName.set(norm(h.name), slug);
+  }
   const out: Record<string, HeroCamp> = {};
-  for (const n of names) {
-    const slug = byName.get(norm(n)) ?? n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  for (const hero of heroes) {
+    const { name: n, code } = typeof hero === "string" ? { name: hero, code: undefined } : hero;
+    const slug = (code && byCode.get(code)) ?? byName.get(norm(n)) ?? n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const c = data[slug]?.camping;
     if (c && Array.isArray(c.personalities) && Array.isArray(c.topics)) out[n] = { topics: c.topics.map(String), personalities: c.personalities.map(Number) };
   }

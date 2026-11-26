@@ -454,7 +454,7 @@ function registerIpc() {
           fetch("https://ceciliabot.github.io/data/HeroDatabase.json", { headers: ua }),
         ]);
         if (!c.ok || !h.ok) throw new Error(`HTTP ${c.status}/${h.status}`);
-        camping = { fetchedAt: new Date().toISOString(), heroes: mapCamping(await c.json(), await h.json(), Object.keys(gameData.herodata)) };
+        camping = { fetchedAt: new Date().toISOString(), heroes: mapCamping(await c.json(), await h.json(), Object.entries(gameData.herodata).map(([name, h]) => ({ name, code: h?.code }))) };
         if (Object.keys(camping.heroes).length < 100) throw new Error("too few heroes matched");
         store.set("meta_camping", camping);
       } catch (e: any) { errors.push(`Camping data: ${e.message}${camping ? " (showing last good copy)" : ""}`); }

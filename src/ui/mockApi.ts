@@ -130,7 +130,7 @@ export function createMockApi(): ForgeApi {
       try { const r = await fetch("https://www.epic7rtastats.com/meta"); rta = parseRtaMeta(await r.text()); } catch (e: any) { errors.push(`RTA stats: ${e.message}`); }
       try {
         const [c, h] = await Promise.all([fetch("https://ceciliabot.github.io/data/CampingData.json").then((r) => r.json()), fetch("https://ceciliabot.github.io/data/HeroDatabase.json").then((r) => r.json())]);
-        camping = { fetchedAt: new Date().toISOString(), heroes: mapCamping(c, h, [...db.keys()]) };
+        camping = { fetchedAt: new Date().toISOString(), heroes: mapCamping(c, h, [...db.entries()].map(([name, d]) => ({ name, code: d.code }))) };
       } catch (e: any) { errors.push(`Camping data: ${e.message}`); }
       const analyzerFiles = import.meta.glob("../../data/meta-history/e7analyzer/20*.json", { eager: true, import: "default" });
       const weekFiles = import.meta.glob("../../data/meta-history/20*.json", { eager: true, import: "default" });

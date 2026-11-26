@@ -75,3 +75,22 @@ describe("PvP suggestions", () => {
     expect(typeof cleaveViable(cands)).toBe("boolean");
   });
 });
+
+describe("camping lookups", () => {
+  it("matches heroes by code when CeciliaBot gives another hero's name", () => {
+    const db = {
+      "uncharted-pioneer-politis": { id: "c5112", name: "Uncharted Pioneer Politis" },
+      "bunny-girl-mafia-yufine": { id: "c7016", name: "Uncharted Pioneer Politis" },
+      "bunny-girl-maid-cecilia": { id: "c5002", name: "Uncharted Pioneer Politis" },
+    };
+    const data = {
+      "uncharted-pioneer-politis": { camping: { topics: ["Politis"], personalities: [1, 2] } },
+      "bunny-girl-maid-cecilia": { camping: { topics: ["Cecilia"], personalities: [3, 4] } },
+    };
+    const m = mapCamping(data, db, [{ name: "Uncharted Pioneer Politis", code: "c5112" }, { name: "Bunny Girl Maid Cecilia", code: "c5002" }]);
+    expect(m["Uncharted Pioneer Politis"].topics).toEqual(["Politis"]);
+    expect(m["Bunny Girl Maid Cecilia"].topics).toEqual(["Cecilia"]);
+    // Without codes, the name still lands on the slug that spells it.
+    expect(mapCamping(data, db, ["Uncharted Pioneer Politis"])["Uncharted Pioneer Politis"].topics).toEqual(["Politis"]);
+  });
+});
