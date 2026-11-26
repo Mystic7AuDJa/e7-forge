@@ -8,9 +8,9 @@ import { classLabel, elementLabel, tagLabel, tagList } from "../../engine/labels
 import { DEFAULT_PVE_SPEED_GAP, pveSpeedPlan, type PveSpeedPlan } from "../../engine/speedtune";
 
 interface Mech { text: string; source?: string; date?: string; confidence?: string }
-interface Bp { stat: string; op: string; value: number; appliesTo: string; required: boolean; note?: string; source?: string; date?: string; confidence?: string }
+interface Bp { stat: string; op: string; value: number; appliesTo: string; required: boolean; note?: string; source?: string; date?: string; confidence?: string; /** Only checked on these teams (by name). */ onlyTeams?: string[] }
 interface PresetHero { name: string; role: string; alternatives?: string[] }
-interface PresetTeam { name: string; heroes: PresetHero[]; source?: string; date?: string; confidence?: string; notes?: string; difficulty?: string }
+interface PresetTeam { name: string; heroes: PresetHero[]; source?: string; date?: string; confidence?: string; notes?: string; difficulty?: string; /** Hunt difficulties the guide wrote it for; none means an older stage 13 guide. */ tiers?: string[] }
 interface Encounter { id?: string; name?: string; boss?: string; tiers?: string[]; drops?: string[]; element?: { value: string | null; confidence?: string; note?: string }; advantage?: string | null; needTags?: string[]; mechanics?: Mech[]; breakpoints?: Bp[]; relative?: any[]; thresholds?: Mech[]; teams?: PresetTeam[] }
 
 // Preset data keeps notes about where each line came from (shown on App Info).
@@ -26,6 +26,15 @@ function clean(text?: string) {
 
 const STAT_LABEL: Record<string, string> = { spd: "Speed", eff: "Effectiveness", res: "Effect Resistance", cr: "Crit Chance", cd: "Crit Damage", hp: "HP", atk: "Attack", def: "Defense" };
 const slotRole = (r: string) => (r === "dps" ? "DPS" : r === "aoe_dps" ? "AoE DPS" : r.charAt(0).toUpperCase() + r.slice(1).replace(/_/g, " "));
+const TIER_LABEL: Record<string, string> = { hell: "Hell", otherworld: "Otherworld" };
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** "For Hell and Otherworld · guide from Oct 2026", so old and new guides are easy to tell apart. */
+export function guideWhen(t: { tiers?: string[]; date?: string }) {
+  const m = /^(\d{4})-(\d{2})/.exec(t.date ?? "");
+  const when = m ? `guide from ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : "";
+  const forTiers = t.tiers?.length ? `For ${t.tiers.map((x) => TIER_LABEL[x] ?? x).join(" and ")}` : "";
+  return [forTiers, forTiers ? when : when && when.charAt(0).toUpperCase() + when.slice(1)].filter(Boolean).join(" · ");
+}
 const DEBUFF_ROLES = ["debuffer", "def_breaker", "def breaker", "dispel", "dps/dispel"];
 
 function ElementLine({ e }: { e: Encounter }) {
@@ -96,7 +105,7 @@ function PresetTeamCard({ t, n, owned, bps, speedTune }: { t: PresetTeam; n: num
   const checks: { label: string; ok: boolean; required: boolean; heroId: string; stat: string; value: number }[] = [];
   const mins: Record<string, Record<string, number>> = {};
   for (const bp of bps) {
-    if (bp.op !== ">=") continue;
+    if (bp.op !== ">=" || (bp.onlyTeams && !bp.onlyTeams.includes(t.name))) continue;
     for (const m of bpTargets(bp, members)) {
       if (!m.c) continue;
       const cur = (m.c.current as any)[bp.stat] ?? 0;
@@ -109,7 +118,7 @@ function PresetTeamCard({ t, n, owned, bps, speedTune }: { t: PresetTeam; n: num
   return (
     <div className="card" style={{ background: "var(--panel-2)" }}>
       <div className="row" style={{ justifyContent: "space-between" }}>
-        <b>Team {n}{t.difficulty ? ` · ${t.difficulty === "hell" ? "Hell" : "Normal"}` : ""}</b>
+        <b>Team {n}{t.difficulty ? ` · ${t.difficulty === "hell" ? "Hell" : "Normal"}` : ""}{clean(t.name) ? ` · ${clean(t.name)}` : ""}</b>
         <span className={have === members.length ? "ok" : "muted"}>{have === members.length ? "You can run this" : `You have ${have} of ${members.length}`}</span>
       </div>
       <TeamHeroes heroes={members.map((m) => ({
@@ -122,6 +131,7 @@ function PresetTeamCard({ t, n, owned, bps, speedTune }: { t: PresetTeam; n: num
         <ul className="bpchecks">{checks.map((c, i) => <li key={i} className={c.ok ? "ok" : c.required ? "bad" : "warn"}>{c.ok ? "✓" : "✗"} {c.label}{c.required ? "" : " (optional)"}</li>)}</ul>
       )}
       {clean(t.notes) && <p className="muted" style={{ fontSize: 12 }}>{clean(t.notes)}</p>}
+      {guideWhen(t) && <p className="muted" style={{ fontSize: 11, margin: 0 }}>{guideWhen(t)}</p>}
       <div className="row" style={{ justifyContent: "space-between" }}>
         <span />
         <OpenInAccountOpt ids={ids} mins={Object.keys(mins).length ? mins : undefined} speedOrder={plan?.rules} label={Object.keys(mins).length ? "Gear to breakpoints in Account-Wide Optimizer" : undefined} />
@@ -165,8 +175,12 @@ function MustInclude({ must, setMust, max = 3 }: { must: string[]; setMust: (v: 
   </>;
 }
 
-function EncounterBody({ e, cands, owned, must, extraNote, speedTune }: { e: Encounter; cands: TeamCandidate[]; owned: Map<string, TeamCandidate>; must: string[]; extraNote?: React.ReactNode; speedTune?: boolean }) {
+function EncounterBody({ e, cands, owned, must, extraNote, speedTune, tier }: { e: Encounter; cands: TeamCandidate[]; owned: Map<string, TeamCandidate>; must: string[]; extraNote?: React.ReactNode; speedTune?: boolean; tier?: string }) {
   const bps = e.breakpoints ?? [];
+  const all = e.teams ?? [];
+  // With a difficulty picked, show the guides written for it; untagged teams are older stage 13 guides, kept under Hell.
+  const current = tier ? all.filter((t) => t.tiers?.includes(tier)) : all;
+  const older = tier === "hell" ? all.filter((t) => !t.tiers?.length) : [];
   return <>
     <Section title={e.name ?? "Encounter"}>
       <ElementLine e={e} />
@@ -180,9 +194,14 @@ function EncounterBody({ e, cands, owned, must, extraNote, speedTune }: { e: Enc
       </>}
       {!!e.relative?.length && <ul className="mech">{e.relative.map((r: any, i: number) => <li key={i}>{clean(r.text)}</li>)}</ul>}
     </Section>
-    {!!e.teams?.length && (
+    {current.length > 0 && (
       <Section title="Recommended teams vs. what you own" right={<span className="muted">Your best owned copy fills each slot; alternatives are used when you lack the main pick</span>}>
-        <div className="grid g2">{e.teams.map((t, i) => <PresetTeamCard key={i} n={i + 1} t={t} owned={owned} bps={bps} speedTune={speedTune} />)}</div>
+        <div className="grid g2">{current.map((t, i) => <PresetTeamCard key={i} n={i + 1} t={t} owned={owned} bps={bps} speedTune={speedTune} />)}</div>
+      </Section>
+    )}
+    {older.length > 0 && (
+      <Section title="Older stage 13 guides" right={<span className="muted">Written for the old stage 13, so check them on Hell before you rely on them</span>}>
+        <div className="grid g2">{older.map((t, i) => <PresetTeamCard key={i} n={current.length + i + 1} t={t} owned={owned} bps={bps} speedTune={speedTune} />)}</div>
       </Section>
     )}
     <Section title="Teams built from your roster" right={<span className="muted">Role coverage, element and gear readiness</span>}>
@@ -197,32 +216,39 @@ export function HuntsPage({ initialHunt = "wyvern" }: { initialHunt?: string } =
   const cands = useCandidates();
   const owned = useOwnedByName(cands);
   const [hunt, setHunt] = useState(initialHunt);
-  const [tier, setTier] = useState<"13" | "hell">("13");
+  const [tier, setTier] = useState<"hell" | "otherworld">("hell");
   const [must, setMust] = useState<string[]>([]);
   if (!account) return <NoAccount />;
   if (!meta) return <Busy label="Loading PvE data…" />;
   const hunts: Encounter[] = meta.presets.hunts ?? [];
   const e = hunts.find((h) => h.id === hunt) ?? hunts[0];
-  // A hunt that only runs at Otherworld difficulty (Ogre) has no stage 13 data to fall back on.
-  const owOnly = !!e?.tiers && !e.tiers.includes("13");
-  const shown = owOnly ? "hell" : tier;
-  const note = owOnly
-    ? <p className="callout">{e.name} runs at Otherworld difficulty only, so these teams and notes are for Otherworld.</p>
-    : shown === "hell" ? <p className="callout">Otherworldly / Hell uses the stage 13 teams and breakpoints. Boss stats are higher, so treat the breakpoints as minimums and aim above them.</p> : null;
+  // Hunts run at Hell and Otherworld; Ogre is Otherworld only.
+  const tiers = huntTiers(e);
+  const shown = tiers.includes(tier) ? tier : tiers[0];
+  const note = tiers.length === 1
+    ? <p className="callout">{e.name} runs at {TIER_LABEL[shown]} difficulty only, so these teams and notes are for {TIER_LABEL[shown]}.</p>
+    : shown === "hell"
+      ? <p className="callout">Hunts run at Hell and Otherworld since stage 13 went away. Teams below are from current Hell guides; older stage 13 guides follow them.</p>
+      : <p className="callout">Otherworld bosses hit harder and have more HP than Hell, so treat the breakpoints as minimums and aim above them.</p>;
   return (
     <div className="stack">
-      <div><h1>Hunts</h1><p className="sub">Recommended teams and stat breakpoints for stage 13, compared with your heroes, plus teams built from your own roster. Otherworldly / Hell hunts reuse the stage 13 data, except Ogre, which is Otherworld only.</p></div>
+      <div><h1>Hunts</h1><p className="sub">Recommended Hell and Otherworld teams and stat breakpoints, compared with your heroes, plus teams built from your own roster. Ogre is Otherworld only.</p></div>
       <div className="row">
         <div className="seg">{huntTabs(hunts).map((h) => <button key={h.id} className={hunt === h.id ? "on" : ""} onClick={() => setHunt(h.id)}>{h.label}</button>)}</div>
         <div className="seg">
-          {!owOnly && <button className={shown === "13" ? "on" : ""} onClick={() => setTier("13")}>Stage 13</button>}
-          <button className={shown === "hell" ? "on" : ""} onClick={() => setTier("hell")}>{owOnly ? "Otherworld" : "Otherworldly / Hell"}</button>
+          {tiers.map((x) => <button key={x} className={shown === x ? "on" : ""} onClick={() => setTier(x)}>{TIER_LABEL[x]}</button>)}
         </div>
         <MustInclude must={must} setMust={setMust} />
       </div>
-      {e && <EncounterBody e={e} cands={cands} owned={owned} must={must} speedTune extraNote={note} />}
+      {e && <EncounterBody e={e} cands={cands} owned={owned} must={must} speedTune extraNote={note} tier={shown} />}
     </div>
   );
+}
+
+/** Difficulty tabs for a hunt: the ones its data lists, Hell and Otherworld when it lists none. */
+export function huntTiers(e?: Encounter): ("hell" | "otherworld")[] {
+  const t = (e?.tiers ?? []).filter((x): x is "hell" | "otherworld" => x === "hell" || x === "otherworld");
+  return t.length ? t : ["hell", "otherworld"];
 }
 
 /** One tab per hunt in the data, in data order. */

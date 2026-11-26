@@ -26,7 +26,7 @@ const state = {
 };
 vi.mock("../src/ui/state", () => ({ useForge: () => state }));
 
-const { HuntsPage, huntTabs } = await import("../src/ui/pages/PvePages");
+const { HuntsPage, huntTabs, huntTiers, guideWhen } = await import("../src/ui/pages/PvePages");
 const render = (initialHunt?: string) => renderToStaticMarkup(React.createElement(HuntsPage as React.FC<{ initialHunt?: string }>, { initialHunt }));
 const hunts: any[] = presets.hunts;
 
@@ -51,13 +51,49 @@ describe("Hunts page", () => {
     expect(html).not.toContain(">Stage 13</button>");
     expect(html).toContain(">Otherworld</button>");
     for (const s of ["Reversal", "Riposte", "Warfare", "Pursuit"]) expect(html).toContain(s);
-    expect(render("wyvern")).toContain(">Stage 13</button>");
+    expect(html).not.toContain(">Hell</button>");
+  });
+
+  it("splits the classic hunts into Hell and Otherworld, with stage 13 guides marked as older", () => {
+    for (const h of hunts.filter((x) => x.id !== "ogre")) {
+      expect(huntTiers(h)).toEqual(["hell", "otherworld"]);
+      const html = render(h.id);
+      expect(html).toContain(">Hell</button>");
+      expect(html).toContain(">Otherworld</button>");
+      expect(html).not.toContain(">Stage 13</button>");
+      // Every classic hunt has current Hell and Otherworld guides, and its old stage 13 teams stay visible.
+      expect(h.teams.some((t: any) => t.tiers?.includes("hell")), h.id).toBe(true);
+      expect(h.teams.some((t: any) => t.tiers?.includes("otherworld")), h.id).toBe(true);
+      expect(html).toContain("Older stage 13 guides");
+    }
+  });
+
+  it("dates each guide so old and new teams are easy to tell apart", () => {
+    expect(guideWhen({ tiers: ["hell", "otherworld"], date: "2026-10-19" })).toBe("For Hell and Otherworld · guide from Oct 2026");
+    expect(guideWhen({ date: "2020-08-28" })).toBe("Guide from Aug 2020");
+    expect(guideWhen({ date: "undated" })).toBe("");
+    expect(render("wyvern")).toContain("For Hell and Otherworld · guide from Oct 2026");
+    expect(render("ogre")).toContain("For Otherworld · guide from Nov 2026");
+  });
+
+  it("checks one-shot crit only on the teams that need it", () => {
+    const w = hunts.find((h) => h.id === "wyvern");
+    const crit = w.breakpoints.filter((b: any) => b.stat === "cr" && b.value === 85);
+    expect(crit.length).toBeGreaterThan(0);
+    for (const b of crit) for (const n of b.onlyTeams) expect(w.teams.some((t: any) => t.name === n), n).toBe(true);
   });
 
   it("names only heroes that exist in the game data", () => {
     const names = new Set(Object.keys(herodata));
-    const ogre = hunts.find((h) => h.id === "ogre");
-    for (const t of ogre.teams) for (const s of t.heroes) for (const n of [s.name, ...(s.alternatives ?? [])]) expect(names.has(n), n).toBe(true);
+    for (const h of hunts) for (const t of h.teams) for (const s of t.heroes) for (const n of [s.name, ...(s.alternatives ?? [])]) expect(names.has(n), n).toBe(true);
+  });
+
+  it("gives every hero a turn place when a guide team lists a skill order", () => {
+    // pveSpeedPlan follows the guide only when every slot says "speed order N"; a partly tagged team would fall back silently.
+    for (const h of hunts) for (const t of h.teams) {
+      const tagged = t.heroes.filter((s: any) => /speed order \d/.test(s.role)).length;
+      expect([0, t.heroes.length], `${h.id}: ${t.name}`).toContain(tagged);
+    }
   });
 
   it("keeps PvE speed tuning on the Ogre hunt", () => {

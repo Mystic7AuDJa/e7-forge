@@ -5,12 +5,12 @@ Gear optimizer for Epic Seven on Windows, built because Fribbels stopped
 getting updates. It reads gear and heroes from game traffic, so there's no
 export/import step.
 
-Version 0.1.9.
+Version 0.1.10.
 
 Install
 -------
 
-Installer: run E7-Forge-Setup-0.1.9.exe. It installs for your Windows user
+Installer: run E7-Forge-Setup-0.1.10.exe. It installs for your Windows user
 only (no admin prompt) into %LOCALAPPDATA%\Programs\E7 Forge, adds Start menu
 and desktop shortcuts, and shows up in Settings -> Apps for uninstalling. To
 upgrade, run the newer setup over the old one; it replaces the app files and
@@ -101,10 +101,11 @@ PvP
   teams.
 
 PvE
-- Hunts: stage 13 guide teams matched to what you own, with stat breakpoints
-  checked against your current builds. The Otherworldly / Hell toggle reuses
-  the 13 data. Ogre Hunt (Ogre of Hubris) is Otherworld only and has its own
-  notes, drop sets and teams; no source gives its element or stat numbers.
+- Hunts: Hell and Otherworld guide teams (2026) matched to what you own, with
+  stat breakpoints checked against your current builds. Each team says which
+  difficulty it is for and how old its guide is; the old stage 13 teams are
+  kept under Hell as older guides. Ogre Hunt (Ogre of Hubris) is Otherworld
+  only; no source gives its element or stat numbers.
 - Labyrinth & Azmakalis Raid, Dimensional Exploration: teams ranked on camp
   morale (CeciliaBot Camp Simulator rules) and sustain.
 - Hunt and Labyrinth teams show a turn order: speed pushers, then debuffers,
@@ -270,6 +271,17 @@ in the installer; it needs NSIS 3 (makensis) on PATH.
 
 Changelog
 ---------
+
+0.1.10
+- Hunts: the toggle is now Hell / Otherworld. Stage 13 is gone from the game, so the Hell and Otherworld teams come from current guides (Game8 Japan, Oct 19 and Nov 24, 2026, and e7baron, June 2026). The old stage 13 teams stay under Hell as "Older stage 13 guides". Every team card now shows its name, the difficulty it's for and the month of its guide.
+- Wyvern: stable auto team (Brieg, Sigret, Muwi, Angelica), Hell and Otherworld one-shots (Sinful Angelica, Sigret, Seaside Bellona or Chloe, Karin) with an 85% Crit check on the Ice attackers, Conqueror Lilias and Yuna one-shots, the shared Otherworld team, and the 2-debuff rule on Hell. Element confirmed as Fire; drops Speed, Critical, Resist.
+- Golem: stable team (Adventurer Ras, Vivian, Cermia, Leo), Ken and Sinful Angelica one-shots, a 3-hero Yuna team, add and counter mechanics. Earth confirmed.
+- Banshee: element set to Ice, bring Earth (was unknown). Stable team (Angelica, Furious, Vildred, Vivian), 2-hero Straze one-shots with Challenger Dominiel or Vivian, two Otherworld teams; drops Resist, Destruction, Lifesteal, Counter.
+- Azimanak: Sinful Angelica one-shots (with Ken and Sigret, or Blood Blade Karin and Watcher Schuri), a 3-hero Yuna team, the 2-debuff and 2-buff limits; drops Unity, Immunity, Rage.
+- Caides: stable team (Roana, Commander Lorina, Cermia, Furious), Otherworld one-shots with Fenris or Conqueror Lilias or Yuna, the threat mechanic; drops Revenge, Injury, Penetration, Torrent.
+- Ogre: new auto one-shot (Straze, Aram, Argent Waves Hwayoung, Leah) as the first team, with Straze about 20 speed above Aram. The 2-hero video teams now say which slots are open. Its element is still not in any source.
+- Shared Otherworld team (Flan, Straze, Aram or Watcher Schuri, Leah) on the five classic hunts, with its skill order.
+- Guide teams that list a skill order keep that turn order in the PvE speed plan (15% gap, 20% or off in Settings); the rest use the usual order by role.
 
 0.1.9
 - Hunts: added Ogre Hunt (Ogre of Hubris, added to the game on Aug 27, 2026). It shows Otherworld only, since the hunt has no stage 13, with its boss, its drop sets (Reversal, Riposte, Warfare, Pursuit), how its damage window works, five guide teams matched to what you own and teams built from your roster. The PvE turn order (15% gap, 20% or off in Settings) applies like the other hunts. Its element and stat breakpoints weren't in any source checked, so it shows "Unknown" and no breakpoint table.

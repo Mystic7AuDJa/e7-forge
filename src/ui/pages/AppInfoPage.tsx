@@ -40,6 +40,8 @@ const DATA: Src[] = [
     use: "Raid (2020), Abyss 101-110 (2020) and hunt notes summarised into pve-presets.json. Each line keeps its source link, date and a confidence label; 2020 data is marked legacy.", shipped: "Summaries with links" },
   { name: "Ogre Hunt sources (8/27/2026 update notes, GameDaily, Vortex Gaming, Moriyaism on YouTube, epic-seven.wiki)", url: "https://epic7db.com/news/827-thu-update-content", license: "Site content, no open license", tone: "warn",
     use: "Ogre Hunt (Ogre of Hubris): difficulty, drop sets, damage window, enrage change and guide teams, rewritten in E7 Forge's own words in pve-presets.json with each line's source and date.", shipped: "Summaries with links" },
+  { name: "Game8 Japan hunt guides and e7baron Otherworld guides", url: "https://game8.jp/epic-seven/560259", license: "Site content, no open license", tone: "warn",
+    use: "Hell and Otherworld hunt teams, skill orders, mechanics, drop sets and the 85% Crit rule (Game8 Japan, Oct and Nov 2026; e7baron, June 2026), rewritten in E7 Forge's own words in pve-presets.json with each team's source and date.", shipped: "Summaries with links" },
   { name: "E7 Analyzer (slendymang)", url: "https://e7-analyzer-slendymang.vercel.app/meta-dashboard/", license: "No published license or terms", tone: "warn",
     use: "Top-player RTA figures (hero win and pick/ban rates, best pairs and trios, pre-banned pairs, heroes taken at each draft pick) read from dashboard PDFs you save, kept in data/meta-history/e7analyzer. Player names are not stored.", shipped: "Saved figures" },
   { name: "slendy.gg E7 Dictionary", url: "https://slendy.gg", license: "No published license; game text is Smilegate's", tone: "warn",

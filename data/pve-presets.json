@@ -7,17 +7,18 @@
   "Numeric breakpoints are sourced only for Wyvern 13 and Azimanak 13 (65% Eff rule applies to those two only).",
   "200% Effect Resistance is optional (resists CR pushback / debuffs), not a team requirement.",
   "Raid and Abyss 101-110 data are legacy-2020.",
-  "Ogre Hunt (Ogre of Hubris, added 2026-08-27) is from the 8/27 update notes, GameDaily (2026-08-24), one Vortex Gaming guide (2026-08-29) and one YouTube video (2026-08-27). Element, boss stats and breakpoints are not published in any source read."
+  "Ogre Hunt (Ogre of Hubris, added 2026-08-27) is from the 8/27 update notes, GameDaily (2026-08-24), one Vortex Gaming guide (2026-08-29) and one YouTube video (2026-08-27). Element, boss stats and breakpoints are not published in any source read.",
+  "Nov 2026 hunt update: Hell and Otherworld teams, mechanics, drop sets and the 85% Crit rule from Game8 Japan's hunt pages (2026-10-19) and its PvE one-shot page (2026-11-24), plus e7baron's Otherworld guides (2026-06-01, heroes only). Each is one guide, so teams are marked single-guide. Older stage 13 teams stay, shown as older guides."
  ],
  "hunts": [
   {
    "id": "wyvern",
    "name": "Wyvern Hunt",
-   "stage": "13",
+   "stage": "Hell / Otherworld",
    "element": {
     "value": "fire",
-    "confidence": "inferred",
-    "note": "Only weak source: ludo.guide (2026, low reliability) says Fire; all epic7db W13 teams are mono-Ice, which is consistent."
+    "confidence": "single-guide",
+    "note": "Game8 Japan says Ice attackers hit it hardest, which makes it Fire."
    },
    "advantage": "ice",
    "needTags": [
@@ -25,6 +26,18 @@
    ],
    "avoidTags": [],
    "mechanics": [
+    {
+     "text": "On Hell, its normal attacks go to your front unit only while it carries 2 or more debuffs, and with fewer debuffs they also hit harder, so keep 2 or more debuffs up.",
+     "source": "https://game8.jp/epic-seven/328629",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
+    {
+     "text": "Very high HP, and the shield after its charge skill takes a long time to break. Defense Break and Target speed that up.",
+     "source": "https://game8.jp/epic-seven/328629",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
     {
      "text": "Boss has 80 Effect Resistance and 100 Effectiveness. Debuffers need 65% Effectiveness; 200% Effect Resistance fully resists its Combat Readiness pushback (optional).",
      "source": "https://epic7db.com/guides/setting-up-your-first-wyvern-13-auto-team",
@@ -117,6 +130,49 @@
      "source": "https://epic7db.com/guides/setting-up-your-first-wyvern-13-auto-team",
      "date": "undated",
      "confidence": "sourced"
+    },
+    {
+     "stat": "cr",
+     "op": ">=",
+     "value": 85,
+     "appliesTo": "Karin",
+     "required": true,
+     "onlyTeams": [
+      "Hell one-shot",
+      "Otherworld one-shot"
+     ],
+     "note": "One-shot teams need at least 85% Crit Chance on the Ice attackers.",
+     "source": "https://game8.jp/epic-seven/328629",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
+    {
+     "stat": "cr",
+     "op": ">=",
+     "value": 85,
+     "appliesTo": "Seaside Bellona",
+     "required": true,
+     "onlyTeams": [
+      "Hell one-shot"
+     ],
+     "note": "One-shot teams need at least 85% Crit Chance on the Ice attackers.",
+     "source": "https://game8.jp/epic-seven/328629",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
+    {
+     "stat": "cr",
+     "op": ">=",
+     "value": 85,
+     "appliesTo": "Chloe",
+     "required": true,
+     "onlyTeams": [
+      "Otherworld one-shot"
+     ],
+     "note": "One-shot teams need at least 85% Crit Chance on the Ice attackers.",
+     "source": "https://game8.jp/epic-seven/328629",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
     }
    ],
    "relative": [
@@ -127,9 +183,219 @@
      "delta": 13,
      "source": "https://epic7db.com/guides/setting-up-your-first-wyvern-13-auto-team",
      "confidence": "sourced"
+    },
+    {
+     "text": "Straze speed >= Aram speed + 20 (Straze acts first, then Aram, then Straze again)",
+     "a": "Straze",
+     "b": "Aram",
+     "delta": 20,
+     "source": "https://game8.jp/epic-seven/560259",
+     "confidence": "single-guide"
     }
    ],
    "teams": [
+    {
+     "name": "Stable auto farm",
+     "heroes": [
+      {
+       "name": "Brieg",
+       "role": "tank, front"
+      },
+      {
+       "name": "Sigret",
+       "role": "DPS"
+      },
+      {
+       "name": "Muwi",
+       "role": "debuffer"
+      },
+      {
+       "name": "Angelica",
+       "role": "healer, back"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/328629",
+     "date": "2026-10-19",
+     "confidence": "single-guide",
+     "notes": "Daydream Joker is the one item you must have; swap the rest freely. If it fails to clear, raise Effectiveness to 65%."
+    },
+    {
+     "name": "Hell one-shot",
+     "heroes": [
+      {
+       "name": "Sinful Angelica",
+       "role": "support, front"
+      },
+      {
+       "name": "Sigret",
+       "role": "DPS"
+      },
+      {
+       "name": "Seaside Bellona",
+       "role": "AoE DPS"
+      },
+      {
+       "name": "Karin",
+       "role": "DPS, back"
+      }
+     ],
+     "tiers": [
+      "hell"
+     ],
+     "source": "https://game8.jp/epic-seven/328629",
+     "date": "2026-10-19",
+     "confidence": "single-guide",
+     "notes": "The turn order is fixed and one hero out of place breaks it, so fine-tune speeds on your own gear. Ice attackers need at least 85% Crit Chance; Karin's formation slot or artifact makes up the rest. It won't one-shot Otherworld but still clears it."
+    },
+    {
+     "name": "Otherworld one-shot",
+     "heroes": [
+      {
+       "name": "Sinful Angelica",
+       "role": "support, front"
+      },
+      {
+       "name": "Sigret",
+       "role": "DPS"
+      },
+      {
+       "name": "Chloe",
+       "role": "DPS"
+      },
+      {
+       "name": "Karin",
+       "role": "DPS, back"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/328629",
+     "date": "2026-10-19",
+     "confidence": "single-guide",
+     "notes": "Close to the Hell one-shot with Chloe in place of Seaside Bellona. Everyone except Sinful Angelica needs some stat changes. At least 85% Crit Chance."
+    },
+    {
+     "name": "Otherworld one-shot with Conqueror Lilias",
+     "heroes": [
+      {
+       "name": "Conqueror Lilias",
+       "role": "support, front"
+      },
+      {
+       "name": "Ken",
+       "role": "DPS"
+      },
+      {
+       "name": "Watcher Schuri",
+       "role": "DPS, Daydream Joker"
+      },
+      {
+       "name": "Straze",
+       "role": "DPS finisher, Daydream Joker"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Auto one-shot on Hell and Otherworld, tested without seal circuits (they lower the gear needed). Some exclusive equipment changes speed, so skip it if you don't need it."
+    },
+    {
+     "name": "Otherworld one-shot with Yuna",
+     "heroes": [
+      {
+       "name": "Yuna",
+       "role": "speed order 1, speed buff, front"
+      },
+      {
+       "name": "Argent Waves Hwayoung",
+       "role": "speed order 2, AoE DPS"
+      },
+      {
+       "name": "Sez",
+       "role": "speed order 3, AoE DPS, Daydream Joker"
+      },
+      {
+       "name": "Straze",
+       "role": "speed order 4, DPS finisher, Daydream Joker"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Yuna's skill 2 speed buff lets the whole team move before the Wyvern, so it never gets a turn. Wave 1: Yuna S2, Hwayoung S2, Sez S2, Yuna S1. Wave 2: Yuna S1, Hwayoung S3, Straze S3. Works on Otherworld too."
+    },
+    {
+     "name": "One team for every Otherworld hunt",
+     "heroes": [
+      {
+       "name": "Flan",
+       "role": "speed order 1, opener (turn her skills off on auto)"
+      },
+      {
+       "name": "Straze",
+       "role": "speed order 2, DPS, highest Attack on the team, Daydream Joker"
+      },
+      {
+       "name": "Aram",
+       "role": "speed order 3, support, Queen's Whistle",
+       "alternatives": [
+        "Watcher Schuri"
+       ]
+      },
+      {
+       "name": "Leah",
+       "role": "speed order 4, battle-start Attack buff, needs no gear"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Auto one-shot. Order: Flan S1, Straze S3, Aram S2, Straze S3. Keep Aram about 20 speed below Straze so Aram's skill lands on Straze. Leah's passive buffs Attack at the start, so she needs no gear. Swap Aram for Watcher Schuri if you lack Aram."
+    },
+    {
+     "name": "Otherworld team with Sea Phantom Politis",
+     "heroes": [
+      {
+       "name": "Sinful Angelica",
+       "role": "support"
+      },
+      {
+       "name": "Sea Phantom Politis",
+       "role": "support"
+      },
+      {
+       "name": "Straze",
+       "role": "DPS"
+      },
+      {
+       "name": "Watcher Schuri",
+       "role": "DPS"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://e7baron.com/guides/otherworldly-wyvern-hunts",
+     "date": "2026-06-01",
+     "confidence": "single-guide",
+     "notes": "The guide gives the heroes only; its gear and order are in images. Same team as its Golem guide."
+    },
     {
      "name": "Standard",
      "heroes": [
@@ -295,16 +561,25 @@
      "date": "2024-09-11 (page metadata says updated 2021-10-04)",
      "confidence": "undated-guide"
     }
+   ],
+   "tiers": [
+    "hell",
+    "otherworld"
+   ],
+   "drops": [
+    "Speed",
+    "Critical",
+    "Resist"
    ]
   },
   {
    "id": "golem",
    "name": "Golem Hunt",
-   "stage": "13",
+   "stage": "Hell / Otherworld",
    "element": {
     "value": "earth",
-    "confidence": "undated-guide",
-    "note": "BlueStacks and ludo.guide hunts page say Earth (Fire preferred). ludo.guide Golem 13 page contradicts itself (\"weak to Ice\"); ignored as unreliable."
+    "confidence": "single-guide",
+    "note": "Game8 Japan says Fire attackers hit it hardest, which matches Earth."
    },
    "advantage": "fire",
    "needTags": [
@@ -314,6 +589,30 @@
    ],
    "avoidTags": [],
    "mechanics": [
+    {
+     "text": "Its charge skill is a counter that also pushes its adds' Combat Readiness.",
+     "source": "https://game8.jp/epic-seven/328630",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
+    {
+     "text": "The lower add buffs the Golem's Attack, removes its debuffs and heals it often. Answer with Unhealable, Unbuffable and buff removal, and kill that add first if you struggle.",
+     "source": "https://game8.jp/epic-seven/328630",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
+    {
+     "text": "The Golem and its other add apply Defense Break, so bring debuff protection for longer fights. Speed Down and Attack Down blunt its hits; Defense Break and Target raise your damage.",
+     "source": "https://game8.jp/epic-seven/328630",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
+    {
+     "text": "Drops Attack and Health sets among others; a low farming priority.",
+     "source": "https://game8.jp/epic-seven/328630",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
     {
      "text": "Mainly attacks the front line: needs a durable tank. Applies a healing-reduction debuff, so mitigation (shields, Defense buffs) and lifesteal beat pure healers. Adds: Cyllid (Water, inflicts debuffs) and Flower (buffs Golem Attack, heals it).",
      "source": "https://www.bluestacks.com/blog/game-guides/epic-seven/es-hunt-guide-en.html",
@@ -340,8 +639,182 @@
     }
    ],
    "breakpoints": [],
-   "relative": [],
+   "relative": [
+    {
+     "text": "Straze speed >= Aram speed + 20 (Straze acts first, then Aram, then Straze again)",
+     "a": "Straze",
+     "b": "Aram",
+     "delta": 20,
+     "source": "https://game8.jp/epic-seven/560259",
+     "confidence": "single-guide"
+    }
+   ],
    "teams": [
+    {
+     "name": "Stable auto farm",
+     "heroes": [
+      {
+       "name": "Adventurer Ras",
+       "role": "tank, front"
+      },
+      {
+       "name": "Vivian",
+       "role": "AoE DPS"
+      },
+      {
+       "name": "Cermia",
+       "role": "DPS"
+      },
+      {
+       "name": "Leo",
+       "role": "DPS, back"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/328630",
+     "date": "2026-10-19",
+     "confidence": "single-guide",
+     "notes": "Free and easy-to-get heroes only."
+    },
+    {
+     "name": "Otherworld one-shot",
+     "heroes": [
+      {
+       "name": "Ken",
+       "role": "DPS, front"
+      },
+      {
+       "name": "Vivian",
+       "role": "AoE DPS"
+      },
+      {
+       "name": "Cermia",
+       "role": "DPS"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/328630",
+     "date": "2026-10-19",
+     "confidence": "single-guide",
+     "notes": "Fourth slot is open. It is a boss-only fight, so add another attacker there if you lack damage."
+    },
+    {
+     "name": "Otherworld one-shot with Sinful Angelica",
+     "heroes": [
+      {
+       "name": "Sinful Angelica",
+       "role": "support, front"
+      },
+      {
+       "name": "Watcher Schuri",
+       "role": "DPS, Daydream Joker"
+      },
+      {
+       "name": "Straze",
+       "role": "DPS finisher, Daydream Joker"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Three heroes, auto one-shot on Hell and Otherworld, tested without seal circuits."
+    },
+    {
+     "name": "Otherworld one-shot with Yuna",
+     "heroes": [
+      {
+       "name": "Yuna",
+       "role": "speed order 1, speed buff, front"
+      },
+      {
+       "name": "Argent Waves Hwayoung",
+       "role": "speed order 2, AoE DPS, Daydream Joker",
+       "alternatives": [
+        "Afternoon Soak Flan"
+       ]
+      },
+      {
+       "name": "Straze",
+       "role": "speed order 3, DPS finisher, Daydream Joker"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Three heroes, and the Golem never gets a turn. Wave 1: Yuna S2, Hwayoung S2, Yuna S1, Hwayoung S3. Wave 2: Yuna S1, Hwayoung S1, Straze S3. Setting Hwayoung's exclusive equipment to option 1 keeps it steady against the Earth adds."
+    },
+    {
+     "name": "One team for every Otherworld hunt",
+     "heroes": [
+      {
+       "name": "Flan",
+       "role": "speed order 1, opener (turn her skills off on auto)"
+      },
+      {
+       "name": "Straze",
+       "role": "speed order 2, DPS, highest Attack on the team, Daydream Joker"
+      },
+      {
+       "name": "Aram",
+       "role": "speed order 3, support, Queen's Whistle",
+       "alternatives": [
+        "Watcher Schuri"
+       ]
+      },
+      {
+       "name": "Leah",
+       "role": "speed order 4, battle-start Attack buff, needs no gear"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Auto one-shot. Order: Flan S1, Straze S3, Aram S2, Straze S3. Keep Aram about 20 speed below Straze so Aram's skill lands on Straze. Leah's passive buffs Attack at the start, so she needs no gear. Swap Aram for Watcher Schuri if you lack Aram."
+    },
+    {
+     "name": "Otherworld team with Sea Phantom Politis",
+     "heroes": [
+      {
+       "name": "Sinful Angelica",
+       "role": "support"
+      },
+      {
+       "name": "Sea Phantom Politis",
+       "role": "support"
+      },
+      {
+       "name": "Straze",
+       "role": "DPS"
+      },
+      {
+       "name": "Watcher Schuri",
+       "role": "DPS"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://e7baron.com/guides/otherworldly-golem-hunts",
+     "date": "2026-06-01",
+     "confidence": "single-guide",
+     "notes": "The guide gives the heroes only; its gear and order are in images."
+    },
     {
      "name": "BlueStacks A",
      "heroes": [
@@ -489,18 +962,22 @@
      "date": "undated",
      "confidence": "sourced"
     }
+   ],
+   "tiers": [
+    "hell",
+    "otherworld"
    ]
   },
   {
    "id": "banshee",
    "name": "Banshee Hunt",
-   "stage": "13",
+   "stage": "Hell / Otherworld",
    "element": {
-    "value": null,
-    "confidence": "undated-guide",
-    "note": "Unsourced. BlueStacks/ludo.guide hint at Dark (low reliability, wording unclear); Earth-heavy 3-star teams hint Ice. Neither confirmed; not encoded."
+    "value": "ice",
+    "confidence": "single-guide",
+    "note": "Game8 Japan says Earth attackers hit it hardest, which makes it Ice."
    },
-   "advantage": null,
+   "advantage": "earth",
    "needTags": [
     "cleanse",
     "immunity",
@@ -508,6 +985,18 @@
    ],
    "avoidTags": [],
    "mechanics": [
+    {
+     "text": "Its HP is lower than the other hunts, so one strong Earth single-target hitter can finish it.",
+     "source": "https://game8.jp/epic-seven/328631",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
+    {
+     "text": "Adds appear at about 70% and 40% HP and gain Combat Readiness when one of your heroes is stunned, while the boss stacks Attack and Defense. Kill the adds together with AoE.",
+     "source": "https://game8.jp/epic-seven/328631",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
     {
      "text": "At about 50% HP she splits into 4 minions that must be killed within a turn limit or they reform into a stronger Banshee. Often cleanses, high counter chance, reflects damage while in Stealth, inflicts Poison (cleanse or Immunity recommended).",
      "source": "https://www.bluestacks.com/blog/game-guides/epic-seven/es-hunt-guide-en.html",
@@ -546,8 +1035,194 @@
      "confidence": "undated-guide"
     }
    ],
-   "relative": [],
+   "relative": [
+    {
+     "text": "Straze speed >= Aram speed + 20 (Straze acts first, then Aram, then Straze again)",
+     "a": "Straze",
+     "b": "Aram",
+     "delta": 20,
+     "source": "https://game8.jp/epic-seven/560259",
+     "confidence": "single-guide"
+    }
+   ],
    "teams": [
+    {
+     "name": "Stable auto farm",
+     "heroes": [
+      {
+       "name": "Angelica",
+       "role": "healer, front"
+      },
+      {
+       "name": "Furious",
+       "role": "debuffer"
+      },
+      {
+       "name": "Vildred",
+       "role": "AoE DPS"
+      },
+      {
+       "name": "Vivian",
+       "role": "AoE DPS, back"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/328631",
+     "date": "2026-10-19",
+     "confidence": "single-guide",
+     "notes": "Free and easy-to-get heroes. Safe on auto, not a one-shot."
+    },
+    {
+     "name": "Otherworld one-shot",
+     "heroes": [
+      {
+       "name": "Sinful Angelica",
+       "role": "support, front"
+      },
+      {
+       "name": "Furious",
+       "role": "debuffer"
+      },
+      {
+       "name": "Lilibet",
+       "role": "DPS"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/328631",
+     "date": "2026-10-19",
+     "confidence": "single-guide",
+     "notes": "Fourth slot is open."
+    },
+    {
+     "name": "Two-hero one-shot with Challenger Dominiel",
+     "heroes": [
+      {
+       "name": "Challenger Dominiel",
+       "role": "speed order 1, team Attack, Crit Damage and CR buff",
+       "alternatives": [
+        "Leah"
+       ]
+      },
+      {
+       "name": "Straze",
+       "role": "speed order 2, DPS finisher, Daydream Joker"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Challenger Dominiel's team buffs make it steady on auto. Leah works too but pushes the Banshee back instead, and with only 15% Resist the Banshee can still slip a turn in, so the run may slow down."
+    },
+    {
+     "name": "Two-hero one-shot with Vivian",
+     "heroes": [
+      {
+       "name": "Vivian",
+       "role": "AoE DPS, front"
+      },
+      {
+       "name": "Straze",
+       "role": "DPS finisher, Daydream Joker"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "With Time Matter (our reading of the guide's artifact name), Vivian's skill 2 reaches the wave 2 Banshee, so Straze's follow-up doesn't overkill and set off the split."
+    },
+    {
+     "name": "One team for every Otherworld hunt",
+     "heroes": [
+      {
+       "name": "Flan",
+       "role": "speed order 1, opener (turn her skills off on auto)"
+      },
+      {
+       "name": "Straze",
+       "role": "speed order 2, DPS, highest Attack on the team, Daydream Joker"
+      },
+      {
+       "name": "Aram",
+       "role": "speed order 3, support, Queen's Whistle",
+       "alternatives": [
+        "Watcher Schuri"
+       ]
+      },
+      {
+       "name": "Leah",
+       "role": "speed order 4, battle-start Attack buff, needs no gear"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Auto one-shot. Order: Flan S1, then Straze S3 clears it. Keep Aram about 20 speed below Straze so Aram's skill lands on Straze. Leah's passive buffs Attack at the start, so she needs no gear. Swap Aram for Watcher Schuri if you lack Aram."
+    },
+    {
+     "name": "Otherworld team with Sea Phantom Politis",
+     "heroes": [
+      {
+       "name": "Sinful Angelica",
+       "role": "support"
+      },
+      {
+       "name": "Straze",
+       "role": "DPS"
+      },
+      {
+       "name": "Sea Phantom Politis",
+       "role": "support"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://e7baron.com/guides/otherworldly-banshee-hunts",
+     "date": "2026-06-01",
+     "confidence": "single-guide",
+     "notes": "Three heroes. The guide gives the heroes only."
+    },
+    {
+     "name": "Otherworld team with Conqueror Lilias and Leah",
+     "heroes": [
+      {
+       "name": "Straze",
+       "role": "DPS"
+      },
+      {
+       "name": "Conqueror Lilias",
+       "role": "support"
+      },
+      {
+       "name": "Leah",
+       "role": "support"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://e7baron.com/guides/otherworldly-banshee-hunts",
+     "date": "2026-06-01",
+     "confidence": "single-guide",
+     "notes": "Three heroes. The guide gives the heroes only."
+    },
     {
      "name": "BlueStacks A",
      "heroes": [
@@ -731,12 +1406,22 @@
      "confidence": "undated-guide",
      "notes": "Banshee 11 template; example 40s clear. 2-healer variant: Jecht / Angelic Montmorancy / Angelica / Tamarinne / Diene with >=170 Speed."
     }
+   ],
+   "tiers": [
+    "hell",
+    "otherworld"
+   ],
+   "drops": [
+    "Resist",
+    "Destruction",
+    "Lifesteal",
+    "Counter"
    ]
   },
   {
    "id": "azimanak",
    "name": "Azimanak Hunt",
-   "stage": "13",
+   "stage": "Hell / Otherworld",
    "element": {
     "value": "light",
     "confidence": "undated-guide",
@@ -753,6 +1438,18 @@
     "burn"
    ],
    "mechanics": [
+    {
+     "text": "The Observers cut the damage of single-target attacks, so clear them with AoE.",
+     "source": "https://game8.jp/epic-seven/338796",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
+    {
+     "text": "Keep at most 2 debuffs on the boss, and at most 2 buffs on each of your heroes: it charges a hero carrying 3 or more buffs.",
+     "source": "https://game8.jp/epic-seven/338796",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
     {
      "text": "Boss has 80 Effect Resistance and 100 Effectiveness. Debuffers need 65% Effectiveness; 200% Effect Resistance fully resists its debuffs (optional).",
      "source": "https://epic7db.com/guides/setting-up-your-first-azimanak-13-auto-team",
@@ -838,8 +1535,129 @@
      "confidence": "sourced"
     }
    ],
-   "relative": [],
+   "relative": [
+    {
+     "text": "Straze speed >= Aram speed + 20 (Straze acts first, then Aram, then Straze again)",
+     "a": "Straze",
+     "b": "Aram",
+     "delta": 20,
+     "source": "https://game8.jp/epic-seven/560259",
+     "confidence": "single-guide"
+    }
+   ],
    "teams": [
+    {
+     "name": "Otherworld one-shot",
+     "heroes": [
+      {
+       "name": "Sinful Angelica",
+       "role": "support, front"
+      },
+      {
+       "name": "Vildred",
+       "role": "AoE DPS"
+      },
+      {
+       "name": "Ken",
+       "role": "DPS"
+      },
+      {
+       "name": "Sigret",
+       "role": "DPS, back"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/338796",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
+    {
+     "name": "Otherworld one-shot with Blood Blade Karin",
+     "heroes": [
+      {
+       "name": "Sinful Angelica",
+       "role": "support, front"
+      },
+      {
+       "name": "Blood Blade Karin",
+       "role": "AoE DPS, Elyha's Knife"
+      },
+      {
+       "name": "Watcher Schuri",
+       "role": "DPS, Daydream Joker"
+      },
+      {
+       "name": "Straze",
+       "role": "DPS finisher, Daydream Joker"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Auto one-shot on Hell and Otherworld, tested without seal circuits."
+    },
+    {
+     "name": "Otherworld one-shot with Yuna",
+     "heroes": [
+      {
+       "name": "Yuna",
+       "role": "speed order 1, speed buff, front"
+      },
+      {
+       "name": "Argent Waves Hwayoung",
+       "role": "speed order 2, AoE DPS, Daydream Joker"
+      },
+      {
+       "name": "Straze",
+       "role": "speed order 3, DPS finisher, Daydream Joker"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Three heroes, and the boss never gets a turn. Wave 1: Yuna S2, Hwayoung S2, Yuna S1, Hwayoung S3. Wave 2: Yuna S1, Hwayoung S1, Straze S3. If Hwayoung's S3 clears wave 1, Yuna needs no Crit Chance. Short on stats? Add a fast attacker in the back slot who moves before Straze."
+    },
+    {
+     "name": "One team for every Otherworld hunt",
+     "heroes": [
+      {
+       "name": "Flan",
+       "role": "speed order 1, opener (turn her skills off on auto)"
+      },
+      {
+       "name": "Straze",
+       "role": "speed order 2, DPS, highest Attack on the team, Daydream Joker"
+      },
+      {
+       "name": "Aram",
+       "role": "speed order 3, support, Queen's Whistle",
+       "alternatives": [
+        "Watcher Schuri"
+       ]
+      },
+      {
+       "name": "Leah",
+       "role": "speed order 4, battle-start Attack buff, needs no gear"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Auto one-shot. Order: Flan S1, Straze S3, Aram S2, Straze S3. Keep Aram about 20 speed below Straze so Aram's skill lands on Straze. Leah's passive buffs Attack at the start, so she needs no gear. Swap Aram for Watcher Schuri if you lack Aram."
+    },
     {
      "name": "Budget",
      "heroes": [
@@ -1044,12 +1862,21 @@
      "date": "2024-09-11 (page metadata says updated 2021-10-04)",
      "confidence": "undated-guide"
     }
+   ],
+   "tiers": [
+    "hell",
+    "otherworld"
+   ],
+   "drops": [
+    "Unity",
+    "Immunity",
+    "Rage"
    ]
   },
   {
    "id": "caides",
    "name": "Caides Hunt",
-   "stage": "13",
+   "stage": "Hell / Otherworld",
    "element": {
     "value": null,
     "confidence": "undated-guide",
@@ -1061,6 +1888,18 @@
    ],
    "avoidTags": [],
    "mechanics": [
+    {
+     "text": "Caides builds a threat level on your heroes. A non-attack skill clears it, and at higher difficulties a threat of 3 or more adds damage based on max HP.",
+     "source": "https://game8.jp/epic-seven/362544",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
+    {
+     "text": "Its attacks apply Laceration, so bring cleanses or kill fast.",
+     "source": "https://game8.jp/epic-seven/362544",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
     {
      "text": "Need non-attack skills for long-term survival and Restrict is important. Runs take about 60-75s (about 50s at best).",
      "source": "https://epic7db.com/guides/3-only-guide-to-hunts",
@@ -1081,8 +1920,163 @@
     }
    ],
    "breakpoints": [],
-   "relative": [],
+   "relative": [
+    {
+     "text": "Straze speed >= Aram speed + 20 (Straze acts first, then Aram, then Straze again)",
+     "a": "Straze",
+     "b": "Aram",
+     "delta": 20,
+     "source": "https://game8.jp/epic-seven/560259",
+     "confidence": "single-guide"
+    }
+   ],
    "teams": [
+    {
+     "name": "Stable auto farm",
+     "heroes": [
+      {
+       "name": "Roana",
+       "role": "support, front"
+      },
+      {
+       "name": "Commander Lorina",
+       "role": "DPS"
+      },
+      {
+       "name": "Cermia",
+       "role": "DPS"
+      },
+      {
+       "name": "Furious",
+       "role": "debuffer, back"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/362544",
+     "date": "2026-10-19",
+     "confidence": "single-guide",
+     "notes": "Roana is our reading of the Japanese name in the guide; check the in-game name if she doesn't match."
+    },
+    {
+     "name": "Otherworld one-shot",
+     "heroes": [
+      {
+       "name": "Sinful Angelica",
+       "role": "support, front"
+      },
+      {
+       "name": "Commander Lorina",
+       "role": "DPS"
+      },
+      {
+       "name": "Ken",
+       "role": "DPS"
+      },
+      {
+       "name": "Fenris",
+       "role": "DPS, back"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/362544",
+     "date": "2026-10-19",
+     "confidence": "single-guide",
+     "notes": "Needs precise speed tuning on your own gear."
+    },
+    {
+     "name": "Otherworld one-shot with Conqueror Lilias",
+     "heroes": [
+      {
+       "name": "Conqueror Lilias",
+       "role": "support, front"
+      },
+      {
+       "name": "Ken",
+       "role": "DPS"
+      },
+      {
+       "name": "Straze",
+       "role": "DPS, Daydream Joker"
+      },
+      {
+       "name": "Commander Lorina",
+       "role": "DPS, back, Daydream Joker"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Auto one-shot on Hell and Otherworld, tested without seal circuits."
+    },
+    {
+     "name": "Otherworld one-shot with Yuna",
+     "heroes": [
+      {
+       "name": "Yuna",
+       "role": "speed buff, front"
+      },
+      {
+       "name": "Argent Waves Hwayoung",
+       "role": "AoE DPS"
+      },
+      {
+       "name": "Straze",
+       "role": "DPS, Daydream Joker"
+      },
+      {
+       "name": "Commander Lorina",
+       "role": "DPS, back, Daydream Joker"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Commander Lorina has to sit in the back slot."
+    },
+    {
+     "name": "One team for every Otherworld hunt",
+     "heroes": [
+      {
+       "name": "Flan",
+       "role": "speed order 1, opener (turn her skills off on auto)"
+      },
+      {
+       "name": "Straze",
+       "role": "speed order 2, DPS, highest Attack on the team, Daydream Joker"
+      },
+      {
+       "name": "Aram",
+       "role": "speed order 3, support, Queen's Whistle",
+       "alternatives": [
+        "Watcher Schuri"
+       ]
+      },
+      {
+       "name": "Leah",
+       "role": "speed order 4, battle-start Attack buff, needs no gear"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Auto one-shot. Order: Flan S1, Straze S3, Aram S2, Straze S3. Keep Aram about 20 speed below Straze so Aram's skill lands on Straze. Leah's passive buffs Attack at the start, so she needs no gear. Swap Aram for Watcher Schuri if you lack Aram."
+    },
     {
      "name": "Safe",
      "heroes": [
@@ -1135,6 +2129,16 @@
      "date": "undated",
      "confidence": "sourced"
     }
+   ],
+   "tiers": [
+    "hell",
+    "otherworld"
+   ],
+   "drops": [
+    "Revenge",
+    "Injury",
+    "Penetration",
+    "Torrent"
    ]
   },
   {
@@ -1193,8 +2197,45 @@
     }
    ],
    "breakpoints": [],
-   "relative": [],
+   "relative": [
+    {
+     "text": "Straze speed >= Aram speed + 20 for the Game8 team (Straze, then Aram, then Straze)",
+     "a": "Straze",
+     "b": "Aram",
+     "delta": 20,
+     "source": "https://game8.jp/epic-seven/560259",
+     "confidence": "single-guide"
+    }
+   ],
    "teams": [
+    {
+     "name": "Auto one-shot with Argent Waves Hwayoung",
+     "heroes": [
+      {
+       "name": "Straze",
+       "role": "speed order 1, DPS finisher, highest Attack on the team, Daydream Joker"
+      },
+      {
+       "name": "Aram",
+       "role": "speed order 2, support, Queen's Whistle"
+      },
+      {
+       "name": "Argent Waves Hwayoung",
+       "role": "speed order 3, AoE DPS, Daydream Joker"
+      },
+      {
+       "name": "Leah",
+       "role": "speed order 4, front, battle-start Attack buff, needs no gear"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Straze, then Aram, then Straze again clears it. Queen's Whistle pushes the highest-Attack hero, so make Straze the highest. Leah needs no gear. With Hwayoung it clears faster. The guide doesn't say where Hwayoung acts, so the order after Aram is our guess."
+    },
     {
      "name": "Trigger chain (about 22 s)",
      "heroes": [
@@ -1222,7 +2263,10 @@
      "source": "https://vortexgaming.io/en/postdetail/1254282",
      "date": "2026-08-29",
      "confidence": "single-guide",
-     "notes": "Celine on Destruction plus Speed with Dreaming Joker or Summer Sword. Politis on Speed with Eternal Light (else Dreaming Joker). Vildred on Speed with Dreaming Joker or Summer Sword. Eligos all-out Attack with Dreaming Joker. Hero names translated from Korean; which Politis is not stated."
+     "notes": "Celine on Destruction plus Speed with Dreaming Joker or Summer Sword. Politis on Speed with Eternal Light (else Dreaming Joker). Vildred on Speed with Dreaming Joker or Summer Sword. Eligos all-out Attack with Dreaming Joker. Hero names translated from Korean; which Politis is not stated.",
+     "tiers": [
+      "otherworld"
+     ]
     },
     {
      "name": "Counter team",
@@ -1251,7 +2295,10 @@
      "source": "https://vortexgaming.io/en/postdetail/1254282",
      "date": "2026-08-29",
      "confidence": "single-guide",
-     "notes": "Slower than the trigger chain. Setsuka and Flan on Counter or Pursuit with Penetration; Aramintha with Queen's Trumpet or Abyss Imprint; Hwayoung on Speed with Dreaming Joker."
+     "notes": "Slower than the trigger chain. Setsuka and Flan on Counter or Pursuit with Penetration; Aramintha with Queen's Trumpet or Abyss Imprint; Hwayoung on Speed with Dreaming Joker.",
+     "tiers": [
+      "otherworld"
+     ]
     },
     {
      "name": "Celine core (about 20 s)",
@@ -1274,7 +2321,10 @@
      "source": "https://www.youtube.com/watch?v=_G1OU1oZgrU",
      "date": "2026-08-27",
      "confidence": "single-guide",
-     "notes": "Video chapter lists only two names (\"SHwa Celine\"); the other two slots are in the video. The Hwayoung version is a guess."
+     "notes": "The video names only these two heroes; fill the other slots with damage or support you trust.",
+     "tiers": [
+      "otherworld"
+     ]
     },
     {
      "name": "Requiemroar + Charles (about 31 s)",
@@ -1291,7 +2341,10 @@
      "source": "https://www.youtube.com/watch?v=_G1OU1oZgrU",
      "date": "2026-08-27",
      "confidence": "single-guide",
-     "notes": "Video chapter names two heroes; the other two slots are in the video."
+     "notes": "The video names only these two heroes; fill the other slots with damage or support you trust.",
+     "tiers": [
+      "otherworld"
+     ]
     },
     {
      "name": "Brieg + Charles (about 35 s)",
@@ -1308,7 +2361,10 @@
      "source": "https://www.youtube.com/watch?v=_G1OU1oZgrU",
      "date": "2026-08-27",
      "confidence": "single-guide",
-     "notes": "Video chapter names two heroes; the other two slots are in the video."
+     "notes": "The video names only these two heroes; fill the other slots with damage or support you trust.",
+     "tiers": [
+      "otherworld"
+     ]
     }
    ],
    "sources": [
@@ -2739,7 +3795,7 @@
   ]
  },
  "otherworldly": {
-  "note": "No Hell/Otherworldly-specific guide found for Wyvern to Caides; the app uses their stage-13 data. Ogre Hunt is Otherworld only and has its own entry."
+  "note": "Since the April 2025 update the five classic hunts run at Hell and Otherworld instead of stage 13. Teams for Hell and Otherworld come from Game8 Japan (Oct and Nov 2026) and e7baron (June 2026); older stage 13 teams are kept and shown as older guides. Ogre is Otherworld only."
  },
  "dimensionalExploration": {
   "note": "Roguelike mode added at the 8th anniversary (2026) with permanent and seasonal versions, optional challenge with runs of about 30 minutes; Offline Battle Delegation (farming) added in the Aug 27 update. No team or stat data found.",

@@ -104,6 +104,14 @@ a Vortex Gaming Ogre guide (2026-08-29), Moriyaism's Otherworldly Ogre Hunt
 video chapters on YouTube, and epic-seven.wiki's patch 1.0.951 page. Epic
 Seven content belongs to Smilegate.
 
+The Hell and Otherworld hunt teams and notes (0.1.10) are E7 Forge's own
+summaries of Game8 Japan's hunt pages (game8.jp/epic-seven/328629, 328630,
+328631, 338796 and 362544, updated 2026-10-19) and its PvE one-shot team page
+(game8.jp/epic-seven/560259, updated 2026-11-24), and of e7baron's
+Otherworldly hunt guides (e7baron.com/guides, 2026-06-01). Japanese hero
+names were matched to the English names in data/herodata.json. Game8 and
+e7baron keep their own terms.
+
 data/meta-history/e7analyzer/
 -----------------------------
 
