@@ -11,7 +11,7 @@ interface Mech { text: string; source?: string; date?: string; confidence?: stri
 interface Bp { stat: string; op: string; value: number; appliesTo: string; required: boolean; note?: string; source?: string; date?: string; confidence?: string }
 interface PresetHero { name: string; role: string; alternatives?: string[] }
 interface PresetTeam { name: string; heroes: PresetHero[]; source?: string; date?: string; confidence?: string; notes?: string; difficulty?: string }
-interface Encounter { id?: string; name?: string; element?: { value: string | null; confidence?: string; note?: string }; advantage?: string | null; needTags?: string[]; mechanics?: Mech[]; breakpoints?: Bp[]; relative?: any[]; thresholds?: Mech[]; teams?: PresetTeam[] }
+interface Encounter { id?: string; name?: string; boss?: string; tiers?: string[]; drops?: string[]; element?: { value: string | null; confidence?: string; note?: string }; advantage?: string | null; needTags?: string[]; mechanics?: Mech[]; breakpoints?: Bp[]; relative?: any[]; thresholds?: Mech[]; teams?: PresetTeam[] }
 
 // Preset data keeps notes about where each line came from (shown on App Info).
 // Pages show only the game advice, so sentences about sources are dropped here.
@@ -34,6 +34,8 @@ function ElementLine({ e }: { e: Encounter }) {
     <div className="row" style={{ gap: 14 }}>
       <span>Boss element: <b>{elementLabel(el?.value) || "Unknown"}</b></span>
       <span>Bring: <b>{elementLabel(e.advantage) || "Any"}</b></span>
+      {e.boss && <span>Boss: <b>{e.boss}</b></span>}
+      {!!e.drops?.length && <span>Drops: {e.drops.map((s) => <span key={s} className="tag">{s}</span>)}</span>}
       {!!e.needTags?.length && <span>Needs: {e.needTags.map((t) => <span key={t} className="tag">{tagLabel(t)}</span>)}</span>}
     </div>
   );
@@ -189,32 +191,43 @@ function EncounterBody({ e, cands, owned, must, extraNote, speedTune }: { e: Enc
   </>;
 }
 
-export function HuntsPage() {
+export function HuntsPage({ initialHunt = "wyvern" }: { initialHunt?: string } = {}) {
   const { account } = useForge();
   const { meta } = useMeta();
   const cands = useCandidates();
   const owned = useOwnedByName(cands);
-  const [hunt, setHunt] = useState("wyvern");
+  const [hunt, setHunt] = useState(initialHunt);
   const [tier, setTier] = useState<"13" | "hell">("13");
   const [must, setMust] = useState<string[]>([]);
   if (!account) return <NoAccount />;
   if (!meta) return <Busy label="Loading PvE data…" />;
   const hunts: Encounter[] = meta.presets.hunts ?? [];
   const e = hunts.find((h) => h.id === hunt) ?? hunts[0];
+  // A hunt that only runs at Otherworld difficulty (Ogre) has no stage 13 data to fall back on.
+  const owOnly = !!e?.tiers && !e.tiers.includes("13");
+  const shown = owOnly ? "hell" : tier;
+  const note = owOnly
+    ? <p className="callout">{e.name} runs at Otherworld difficulty only, so these teams and notes are for Otherworld.</p>
+    : shown === "hell" ? <p className="callout">Otherworldly / Hell uses the stage 13 teams and breakpoints. Boss stats are higher, so treat the breakpoints as minimums and aim above them.</p> : null;
   return (
     <div className="stack">
-      <div><h1>Hunts</h1><p className="sub">Recommended teams and stat breakpoints for stage 13, compared with your heroes, plus teams built from your own roster. Otherworldly / Hell hunts reuse the stage 13 data.</p></div>
+      <div><h1>Hunts</h1><p className="sub">Recommended teams and stat breakpoints for stage 13, compared with your heroes, plus teams built from your own roster. Otherworldly / Hell hunts reuse the stage 13 data, except Ogre, which is Otherworld only.</p></div>
       <div className="row">
-        <div className="seg">{hunts.map((h) => <button key={h.id} className={hunt === h.id ? "on" : ""} onClick={() => setHunt(h.id!)}>{h.name?.replace(" Hunt", "")}</button>)}</div>
+        <div className="seg">{huntTabs(hunts).map((h) => <button key={h.id} className={hunt === h.id ? "on" : ""} onClick={() => setHunt(h.id)}>{h.label}</button>)}</div>
         <div className="seg">
-          <button className={tier === "13" ? "on" : ""} onClick={() => setTier("13")}>Stage 13</button>
-          <button className={tier === "hell" ? "on" : ""} onClick={() => setTier("hell")}>Otherworldly / Hell</button>
+          {!owOnly && <button className={shown === "13" ? "on" : ""} onClick={() => setTier("13")}>Stage 13</button>}
+          <button className={shown === "hell" ? "on" : ""} onClick={() => setTier("hell")}>{owOnly ? "Otherworld" : "Otherworldly / Hell"}</button>
         </div>
         <MustInclude must={must} setMust={setMust} />
       </div>
-      <EncounterBody e={e} cands={cands} owned={owned} must={must} speedTune extraNote={tier === "hell" ? <p className="callout">Otherworldly / Hell uses the stage 13 teams and breakpoints. Boss stats are higher, so treat the breakpoints as minimums and aim above them.</p> : null} />
+      {e && <EncounterBody e={e} cands={cands} owned={owned} must={must} speedTune extraNote={note} />}
     </div>
   );
+}
+
+/** One tab per hunt in the data, in data order. */
+export function huntTabs(hunts: Encounter[]) {
+  return hunts.filter((h) => h.id).map((h) => ({ id: h.id!, label: (h.name ?? h.id!).replace(/ Hunt$/, "") }));
 }
 
 export function AbyssPage() {

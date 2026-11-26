@@ -38,6 +38,8 @@ const DATA: Src[] = [
     use: "Hero camping personalities and topics (CampingData.json, HeroDatabase.json) fetched at runtime and cached 7 days. The topic reaction table and the morale rules were read from the simulator and bundled as camping-topics.json.", shipped: "Topic table only" },
   { name: "PvE guides (game8, Reddit r/EpicSeven, BlueStacks)", url: "https://game8.co/games/Epic-Seven", license: "Site content, no open license", tone: "warn",
     use: "Raid (2020), Abyss 101-110 (2020) and hunt notes summarised into pve-presets.json. Each line keeps its source link, date and a confidence label; 2020 data is marked legacy.", shipped: "Summaries with links" },
+  { name: "Ogre Hunt sources (8/27/2026 update notes, GameDaily, Vortex Gaming, Moriyaism on YouTube, epic-seven.wiki)", url: "https://epic7db.com/news/827-thu-update-content", license: "Site content, no open license", tone: "warn",
+    use: "Ogre Hunt (Ogre of Hubris): difficulty, drop sets, damage window, enrage change and guide teams, rewritten in E7 Forge's own words in pve-presets.json with each line's source and date.", shipped: "Summaries with links" },
   { name: "E7 Analyzer (slendymang)", url: "https://e7-analyzer-slendymang.vercel.app/meta-dashboard/", license: "No published license or terms", tone: "warn",
     use: "Top-player RTA figures (hero win and pick/ban rates, best pairs and trios, pre-banned pairs, heroes taken at each draft pick) read from dashboard PDFs you save, kept in data/meta-history/e7analyzer. Player names are not stored.", shipped: "Saved figures" },
   { name: "slendy.gg E7 Dictionary", url: "https://slendy.gg", license: "No published license; game text is Smilegate's", tone: "warn",

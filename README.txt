@@ -5,12 +5,12 @@ Gear optimizer for Epic Seven on Windows, built because Fribbels stopped
 getting updates. It reads gear and heroes from game traffic, so there's no
 export/import step.
 
-Version 0.1.8.
+Version 0.1.9.
 
 Install
 -------
 
-Installer: run E7-Forge-Setup-0.1.8.exe. It installs for your Windows user
+Installer: run E7-Forge-Setup-0.1.9.exe. It installs for your Windows user
 only (no admin prompt) into %LOCALAPPDATA%\Programs\E7 Forge, adds Start menu
 and desktop shortcuts, and shows up in Settings -> Apps for uninstalling. To
 upgrade, run the newer setup over the old one; it replaces the app files and
@@ -103,7 +103,8 @@ PvP
 PvE
 - Hunts: stage 13 guide teams matched to what you own, with stat breakpoints
   checked against your current builds. The Otherworldly / Hell toggle reuses
-  the 13 data.
+  the 13 data. Ogre Hunt (Ogre of Hubris) is Otherworld only and has its own
+  notes, drop sets and teams; no source gives its element or stat numbers.
 - Labyrinth & Azmakalis Raid, Dimensional Exploration: teams ranked on camp
   morale (CeciliaBot Camp Simulator rules) and sustain.
 - Hunt and Labyrinth teams show a turn order: speed pushers, then debuffers,
@@ -269,6 +270,11 @@ in the installer; it needs NSIS 3 (makensis) on PATH.
 
 Changelog
 ---------
+
+0.1.9
+- Hunts: added Ogre Hunt (Ogre of Hubris, added to the game on Aug 27, 2026). It shows Otherworld only, since the hunt has no stage 13, with its boss, its drop sets (Reversal, Riposte, Warfare, Pursuit), how its damage window works, five guide teams matched to what you own and teams built from your roster. The PvE turn order (15% gap, 20% or off in Settings) applies like the other hunts. Its element and stat breakpoints weren't in any source checked, so it shows "Unknown" and no breakpoint table.
+- Hunt tabs now come straight from the data, and a test checks every hunt in the data shows on the Hunts page.
+- Not covered yet (no team or stat guides found): Spirit Altar, Hall of Trials, Automaton Tower, Expedition, World Boss, Trial of the Constellations, Strategic Archive, Goblomu's Treasure Storage, Otherworld Breach, and Rift (suspended in the game since Aug 27, 2026).
 
 0.1.8
 - Skill catalogue: every hero's skills and their effects, read from the skill text and checked against the effect codes. Role tags, openers and hit chances now come from it.

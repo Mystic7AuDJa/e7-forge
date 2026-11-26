@@ -98,6 +98,11 @@ data/pve-presets.json
 
 Short summaries of community guides (epic7db, game8, Reddit r/EpicSeven,
 BlueStacks). Each entry links its source. The guides keep their own terms.
+The Ogre Hunt entry is written in E7 Forge's own words from: the 8/27/2026
+update notes as posted on epic7db.com, GameDaily's 8th anniversary article,
+a Vortex Gaming Ogre guide (2026-08-29), Moriyaism's Otherworldly Ogre Hunt
+video chapters on YouTube, and epic-seven.wiki's patch 1.0.951 page. Epic
+Seven content belongs to Smilegate.
 
 data/meta-history/e7analyzer/
 -----------------------------

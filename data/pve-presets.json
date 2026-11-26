@@ -1,12 +1,13 @@
 {
- "generated": "2026-11-01",
+ "generated": "2026-11-26",
  "notes": [
   "Built only from research notes (hunts.md, raids_abyss.md) dated 2026-11-01; no web browsing.",
   "epic7db guides are undated and probably 2019-2021-era; hero pools are old meta.",
   "ludo.guide 2026 pages look auto-generated and unreliable; used only as conflict notes.",
   "Numeric breakpoints are sourced only for Wyvern 13 and Azimanak 13 (65% Eff rule applies to those two only).",
   "200% Effect Resistance is optional (resists CR pushback / debuffs), not a team requirement.",
-  "Raid and Abyss 101-110 data are legacy-2020."
+  "Raid and Abyss 101-110 data are legacy-2020.",
+  "Ogre Hunt (Ogre of Hubris, added 2026-08-27) is from the 8/27 update notes, GameDaily (2026-08-24), one Vortex Gaming guide (2026-08-29) and one YouTube video (2026-08-27). Element, boss stats and breakpoints are not published in any source read."
  ],
  "hunts": [
   {
@@ -1134,6 +1135,189 @@
      "date": "undated",
      "confidence": "sourced"
     }
+   ]
+  },
+  {
+   "id": "ogre",
+   "name": "Ogre Hunt",
+   "boss": "Ogre of Hubris",
+   "stage": "Otherworld",
+   "tiers": [
+    "otherworld"
+   ],
+   "added": "2026-08-27",
+   "element": {
+    "value": null,
+    "confidence": "unknown",
+    "note": "No source read gives the Ogre's element. Check the in-game Hunt screen."
+   },
+   "advantage": null,
+   "needTags": [],
+   "avoidTags": [],
+   "drops": [
+    "Reversal",
+    "Riposte",
+    "Warfare",
+    "Pursuit"
+   ],
+   "mechanics": [
+    {
+     "text": "Otherworld difficulty only: there is no stage 13 for this hunt. It costs Spectral Cores like other Otherworld hunts.",
+     "source": "https://epic7db.com/news/827-thu-update-content",
+     "date": "2026-08-26",
+     "confidence": "sourced"
+    },
+    {
+     "text": "Drops the Reversal, Riposte, Warfare and Pursuit sets, which used to come only from Rift.",
+     "source": "https://epic7db.com/news/827-thu-update-content",
+     "date": "2026-08-26",
+     "confidence": "sourced"
+    },
+    {
+     "text": "The Ogre takes almost no damage on turns when it is not attacking. Land the big hits while it attacks: counters, follow-up and extra attacks that fire off its moves do the work.",
+     "source": "https://vortexgaming.io/en/postdetail/1254282",
+     "date": "2026-08-29",
+     "confidence": "single-guide"
+    },
+    {
+     "text": "Fast clears chain triggers: a hero that fires on the Ogre's non-attack skill, a hero that fires off an ally's hit, a front-line kill that sets off the next hero, then the finisher.",
+     "source": "https://vortexgaming.io/en/postdetail/1254282",
+     "date": "2026-08-29",
+     "confidence": "single-guide"
+    },
+    {
+     "text": "Since a September 2026 patch the enrage comes one turn earlier, so a stalled run fails. Build for damage, not for a long fight.",
+     "source": "https://epic-seven.wiki/updates/patch-1-0-951/",
+     "date": "2026-09-02",
+     "confidence": "undated-guide"
+    }
+   ],
+   "breakpoints": [],
+   "relative": [],
+   "teams": [
+    {
+     "name": "Trigger chain (about 22 s)",
+     "heroes": [
+      {
+       "name": "Celine",
+       "role": "DPS, fires on the Ogre's non-attack skill"
+      },
+      {
+       "name": "Politis",
+       "role": "DPS, fires off Celine's hit",
+       "alternatives": [
+        "Uncharted Pioneer Politis",
+        "Sea Phantom Politis"
+       ]
+      },
+      {
+       "name": "Vildred",
+       "role": "AoE DPS, fires on the front-line kill"
+      },
+      {
+       "name": "Eligos",
+       "role": "DPS finisher, max Attack"
+      }
+     ],
+     "source": "https://vortexgaming.io/en/postdetail/1254282",
+     "date": "2026-08-29",
+     "confidence": "single-guide",
+     "notes": "Celine on Destruction plus Speed with Dreaming Joker or Summer Sword. Politis on Speed with Eternal Light (else Dreaming Joker). Vildred on Speed with Dreaming Joker or Summer Sword. Eligos all-out Attack with Dreaming Joker. Hero names translated from Korean; which Politis is not stated."
+    },
+    {
+     "name": "Counter team",
+     "heroes": [
+      {
+       "name": "Setsuka",
+       "role": "Counter DPS",
+       "alternatives": [
+        "Mercedes",
+        "Charles"
+       ]
+      },
+      {
+       "name": "Flan",
+       "role": "Counter DPS"
+      },
+      {
+       "name": "Aramintha",
+       "role": "dps"
+      },
+      {
+       "name": "Hwayoung",
+       "role": "dps"
+      }
+     ],
+     "source": "https://vortexgaming.io/en/postdetail/1254282",
+     "date": "2026-08-29",
+     "confidence": "single-guide",
+     "notes": "Slower than the trigger chain. Setsuka and Flan on Counter or Pursuit with Penetration; Aramintha with Queen's Trumpet or Abyss Imprint; Hwayoung on Speed with Dreaming Joker."
+    },
+    {
+     "name": "Celine core (about 20 s)",
+     "heroes": [
+      {
+       "name": "Celine",
+       "role": "dps",
+       "alternatives": [
+        "Spirit Eye Celine"
+       ]
+      },
+      {
+       "name": "Hwayoung",
+       "role": "dps",
+       "alternatives": [
+        "Argent Waves Hwayoung"
+       ]
+      }
+     ],
+     "source": "https://www.youtube.com/watch?v=_G1OU1oZgrU",
+     "date": "2026-08-27",
+     "confidence": "single-guide",
+     "notes": "Video chapter lists only two names (\"SHwa Celine\"); the other two slots are in the video. The Hwayoung version is a guess."
+    },
+    {
+     "name": "Requiemroar + Charles (about 31 s)",
+     "heroes": [
+      {
+       "name": "Requiemroar",
+       "role": "dps"
+      },
+      {
+       "name": "Charles",
+       "role": "dps"
+      }
+     ],
+     "source": "https://www.youtube.com/watch?v=_G1OU1oZgrU",
+     "date": "2026-08-27",
+     "confidence": "single-guide",
+     "notes": "Video chapter names two heroes; the other two slots are in the video."
+    },
+    {
+     "name": "Brieg + Charles (about 35 s)",
+     "heroes": [
+      {
+       "name": "Brieg",
+       "role": "dps"
+      },
+      {
+       "name": "Charles",
+       "role": "dps"
+      }
+     ],
+     "source": "https://www.youtube.com/watch?v=_G1OU1oZgrU",
+     "date": "2026-08-27",
+     "confidence": "single-guide",
+     "notes": "Video chapter names two heroes; the other two slots are in the video."
+    }
+   ],
+   "sources": [
+    "https://epic7db.com/news/827-thu-update-content",
+    "https://gamedaily.com/games/epic-seven-8th-anniversary-update-everything-revealed",
+    "https://vortexgaming.io/en/postdetail/1254282",
+    "https://www.youtube.com/watch?v=_G1OU1oZgrU",
+    "https://www.youtube.com/watch?v=Yjet07fym_M",
+    "https://epic-seven.wiki/updates/patch-1-0-951/"
    ]
   }
  ],
@@ -2555,7 +2739,7 @@
   ]
  },
  "otherworldly": {
-  "note": "No Hell/Otherworldly-specific guide found; app uses the stage-13 data for each hunt."
+  "note": "No Hell/Otherworldly-specific guide found for Wyvern to Caides; the app uses their stage-13 data. Ogre Hunt is Otherworld only and has its own entry."
  },
  "dimensionalExploration": {
   "note": "Roguelike mode added at the 8th anniversary (2026) with permanent and seasonal versions, optional challenge with runs of about 30 minutes; Offline Battle Delegation (farming) added in the Aug 27 update. No team or stat data found.",
@@ -2596,5 +2780,25 @@
    "text": "Celestine (abbreviation/name not resolvable to a herodata key)",
    "where": "raids_abyss.md abyss 101-110 team lists"
   }
- ]
+ ],
+ "notCovered": {
+  "note": "Epic Seven PvE content with no page or data in E7 Forge yet (as of 2026-11-26). No guide read gives team or stat data for these.",
+  "items": [
+   "Spirit Altar",
+   "Hall of Trials",
+   "Automaton Tower",
+   "Expedition",
+   "World Boss",
+   "Trial of the Constellations",
+   "Strategic Archive",
+   "Goblomu's Treasure Storage",
+   "Otherworld Breach",
+   "Rift (suspended since 2026-08-27)"
+  ],
+  "sources": [
+   "https://www.gacha.gg/epic-seven/modes",
+   "https://epic7tools.dev/unlocks/",
+   "https://epic7db.com/news/827-thu-update-content"
+  ]
+ }
 }
