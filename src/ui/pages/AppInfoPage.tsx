@@ -27,7 +27,7 @@ const DATA: Src[] = [
   { name: "Fribbels online services", url: "https://fribbels.github.io/e7/hero-library.html", license: "No published terms", tone: "warn",
     use: "Hero library (community builds for benchmarks/targets, cached 3 days), Live Sync decoder (captured game traffic is sent here to be decoded), S3 hero-data fallback.", shipped: "No, online only" },
   { name: "EXCOFF E7 Builder and Guides", url: "https://github.com/EXCOFFee/EXCOFF-E7-Builder-and-Guides", license: "MIT, © 2024 EXCOFFee", tone: "good",
-    use: "Bundled hero-effects.json and effects.json (buffs/debuffs per skill) for role tags and team synergy.", shipped: "Yes, data files" },
+    use: "Bundled hero-effects.json and effects.json (buffs/debuffs per skill) for role tags and team synergy, and skill text, read into skill-catalog.json (every skill's effects, chances, turns and triggers) for the counter and war planners.", shipped: "Yes, data files" },
   { name: "epic7db.com", url: "https://epic7db.com", license: "No open license (site content)", tone: "warn",
     use: "Skill pages read to derive role tags (strip, cleanse, CR push…). Only the derived tags ship; 'Fetch missing role tags' reads pages on demand at 1 request per 1.2 s.", shipped: "Derived tags only" },
   { name: "epic7db.com tier lists", url: "https://epic7db.com/tierlists/epic-seven-rta-tier-list", license: "No open license (site content)", tone: "warn",

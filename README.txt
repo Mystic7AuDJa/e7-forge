@@ -5,7 +5,7 @@ Gear optimizer for Epic Seven on Windows, built because Fribbels stopped
 getting updates. It reads gear and heroes from game traffic, so there's no
 export/import step.
 
-Version 0.1.7.
+Version 0.1.8.
 
 Install (portable build)
 ------------------------
@@ -60,7 +60,21 @@ Analyze
 
 PvP
 - Offense (Counter Planner): enter an enemy defense, get estimated enemy
-  builds, the threats in it, and counter teams from your roster.
+  builds, the threats in it, and counter teams from your roster. Each team
+  shows its first-turn odds, how much of the enemy's HP its first rotation
+  takes, and its gear score against the enemy band. Debuff answers are
+  scaled by hit chance (your Effectiveness against their Resistance, with
+  the game's 15% resist floor), and so is the enemy's crowd control against
+  your Resistance. Sets and artifacts that 30% or more of the band wears add
+  threats (Counter set, Immunity set, counterattack artifacts...).
+- Guild War Planner: enter several enemy defenses. Each gets a counter team,
+  no hero is used twice, and you can lock one of your heroes to a defense.
+  Plan gear for all teams solves them from one item pool. Won / Lost buttons
+  log each fight; after 30 logged fights the Outlook also shows how often
+  teams at that Outlook won for you.
+- PvP gear (Counter Planner, War Planner, RTA, Arena, Guild War) aims at the
+  community top 1% stat line for each hero (the RTA stat lines). The PvE 15%
+  turn gap is never applied to PvP gear plans.
 - RTA Draft: a live draft assistant. Set who picks first, enter pre-bans and
   picks as they happen, and it ranks your own heroes for your next pick:
   top-player win rate (shrunk toward the average so small samples don't
@@ -88,10 +102,11 @@ PvE
 - Abyss: pick a floor range and floor.
 
 Team suggestions show the Imprint Release each team gives. Auras that cover
-all allies are added to every member when a team is geared together;
-slot-limited ones (e.g. left and right) are listed but not applied, since they
-depend on your formation. Concentration is added to that hero's own stats
-everywhere.
+all allies are added to every member when a team is geared together. For
+slot-limited ones (e.g. left and right), PvP gear plans pick the formation
+that gets the most from them, apply them to whoever stands in those slots,
+and tell you where to stand each hero. Concentration is added to that hero's
+own stats everywhere.
 
 Every suggested team has a button that opens it in the Account-Wide Optimizer
 with those heroes pre-selected. For PvE it also carries the required
@@ -127,6 +142,10 @@ App Info in the app lists every source, what it's used for, and its license.
   won't replace your data with a release that has fewer heroes.
 - Role tags: EXCOFF E7 Builder hero-effects.json (MIT) plus epic7db skill
   pages.
+- Skill catalogue: data/skill-catalog.json, every hero's S1-S3 with its
+  effects (who it hits, chance, turns, CR amounts, when it triggers), read
+  from EXCOFF's skill text (MIT) and cross-checked against the effect codes.
+  Rebuild with: npx tsx scripts/build-skill-catalog.ts <EXCOFF checkout>.
 - PvP: epic7db RTA tier list (bundled) and epic7rtastats.com Champion+ rates
   (fetched at most once a day). e7rtabot.com isn't used because its terms
   forbid automated access.
@@ -191,6 +210,17 @@ Known issues
 
 - Hero level only shows when the capture includes it; otherwise you see stars
   and awakening.
+- Skill catalogue gaps: 11 heroes have no skill text upstream (ae-GISELLE,
+  ae-KARINA, ae-NINGNING, ae-WINTER, All-Rounder Wanda, the three Bunny Girl
+  heroes, Jack-O, Mighty Scout, Wild Angara) and use effect codes only.
+  About 370 sentences describe one-off mechanics the parser doesn't model.
+  Cooldowns are known for 45 skills only. Texts are fully enhanced and dated
+  Nov 5, 2026, so a later balance patch can make some stale.
+- Enemy artifacts come from the community builds' artifact field; a hero with
+  few builds in the band may show none.
+- The first-rotation damage check uses each hero's best opener once against
+  the band's estimated Defense, with expected crits. It ignores buffs other
+  than Defense Break, counterattacks and passives that fire mid-turn.
 - Not built yet: combat simulator, hero investment planner (needs material
   counts, which capture doesn't decode), history dashboard.
 
@@ -226,6 +256,17 @@ Node 20+. The first run downloads the Electron runtime (~120 MB).
 
 Changelog
 ---------
+
+0.1.8
+- Skill catalogue: every hero's skills and their effects, read from the skill text and checked against the effect codes. Role tags, openers and hit chances now come from it.
+- Counter Planner: hit chance with the 15% resist floor, both ways; set and artifact threats; first-rotation kill check; gear score against the enemy band; CR and speed effects timed from the catalogue, including start-of-battle CR; checks that a buffer or breaker moves before its damage dealer. Guild War searches your best 40 heroes (Arena 26).
+- Guild War Planner: one counter team per defense, no hero reused, locked heroes, gear solved for all teams together.
+- Won / Lost logging for Guild War fights; after 30 fights, Outlook also shows your own win rate at that Outlook.
+- PvP gear plans aim at each hero's community top 1% stat line and never carry the PvE turn gap.
+- Slot-limited Memory Imprint auras are placed and applied in PvP gear plans.
+- E7 Analyzer pairs add a small bonus to counter teams that are proven pairs.
+- Fix: Earth heroes counted as no element in counter element match-ups.
+- An old tier list counts for less and the PvP pages say how old it is.
 
 0.1.7
 - Fix: Live Sync could fail with "UNIQUE constraint failed: heroes.id" and drop the synced heroes. A synced hero is now matched to your saved one by its in-game id first (then by name), so a hero whose name changed is updated instead of added twice. Your bonuses, Memory Imprint, artifact and team setup are kept. A list that repeats a hero id keeps one copy.
