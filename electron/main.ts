@@ -9,7 +9,7 @@ import { parseRtaMeta } from "../src/engine/meta";
 import { parseMetaSnapshot } from "../src/engine/metaHistory";
 import { preferredSnapshot } from "../src/engine/e7analyzer";
 import { editItem } from "../src/engine/roi";
-import { keepManualFixes, removeItem } from "../src/engine/inventory";
+import { dedupeHeroes, dedupeItems, keepManualFixes, removeItem } from "../src/engine/inventory";
 import { mapCamping } from "../src/engine/camping";
 import { deriveTags, epic7dbSlug, parseEpic7dbHeroPage } from "../src/engine/tagger";
 import type { Account, Build, GearSlot } from "../src/engine/types";
@@ -102,8 +102,17 @@ const any = (type: string, payload: unknown) => run(workers[rr++ % workers.lengt
 const broadcast = (type: string, payload: unknown) => Promise.all(workers.map((w) => run(w, type, payload)));
 
 function setAccount(acc: Account | null, persist = true) {
-  account = acc;
+  if (acc) {
+    // One hero / item per id, in memory and on disk alike.
+    const h = dedupeHeroes(acc.heroes), i = dedupeItems(acc.items);
+    if (h.dropped || i.dropped) {
+      console.warn(`E7 Forge: dropped ${h.dropped} duplicate heroes and ${i.dropped} duplicate items before saving`);
+      acc = { ...acc, heroes: h.heroes, items: i.items };
+    }
+  }
+  // Save first: if it fails, nothing was written (the save rolls back) and the previous data stays loaded.
   if (acc && persist) store.saveAccount(acc);
+  account = acc;
   broadcast("setAccount", acc).catch(() => undefined);
   send("account:changed", summary());
 }
@@ -167,7 +176,15 @@ async function runSmoke(w: BrowserWindow, dir: string) {
   console.log("SMOKE account", JSON.stringify({ assigned: acc.assignments.filter((a: any) => a.build).length, moved: acc.movedItems, ms: acc.ms }));
   const teams = await js(`window.forge.teams({ content: "rta", options: { top: 2 } })`);
   console.log("SMOKE teams", teams.length, teams[0]?.report.score);
-  await js(`[...document.querySelectorAll(".nav")].find(n => n.textContent.startsWith("Heroes")).click()`);
+  // Live Sync merge: a captured hero that keeps its id under a new name must update, not duplicate.
+  const before = account!.heroes.length;
+  const target = account!.heroes[0];
+  capture.emit("scan", { scan: { items: [], heroes: [{ id: target.id, name: target.name + " (renamed)", stars: 6, equipment: {} }] }, trigger: "smoke", raw: {}, buffers: 0, kb: 0 });
+  const heroIds = account!.heroes.map((h) => h.id);
+  console.log("SMOKE sync merge", JSON.stringify({ before, after: heroIds.length, unique: new Set(heroIds).size === heroIds.length, renamed: account!.heroes.find((h) => h.id === target.id)?.name }));
+  store.set("smoke", Date.now());
+  await wait(600); // the save timer runs; any export error would surface here
+  await js(`[...document.querySelectorAll(".nav")].find(n => n.textContent.startsWith("Hero Optimizer")).click()`);
   await wait(1200); await shot("smoke-heroes");
   console.log("SMOKE snapshots", (await js("window.forge.snapshots()")).length);
   store.flush();
@@ -180,6 +197,7 @@ if (process.platform === "win32") app.setAppUserModelId("app.e7forge.desktop");
 
 app.whenReady().then(async () => {
   store = new Store(userData);
+  store.onStatus = (s) => send("store:status", s);
   await store.open(path.join(__dirname, "sql-wasm.wasm").replace("app.asar" + path.sep, "app.asar.unpacked" + path.sep));
   settings = deepMerge(DEFAULT_SETTINGS, store.get("settings", {}));
   loadGameData();
@@ -195,7 +213,7 @@ app.whenReady().then(async () => {
   capture.on("scan", ({ scan, trigger, raw, buffers, kb }) => {
     saveSyncSample(raw);
     const { account: merged, report } = mergeScan(account, scan);
-    setAccount(merged);
+    try { setAccount(merged); } catch (e: any) { throw new Error(`Captured the data but couldn't save it: ${e?.message ?? e}`); }
     send("capture:synced", { trigger, report, buffers, kb, items: scan.items.length, heroes: scan.heroes.length, at: new Date().toISOString() });
   });
   registerIpc();
@@ -225,7 +243,7 @@ function shutdown() {
   shuttingDown = true;
   capture?.removeAllListeners(); // no UI to notify any more
   try { capture?.stop(); } catch (e) { console.error("capture stop", e); }
-  try { store?.flush(); } catch (e) { console.error("store flush", e); }
+  try { store?.flush({ sync: true }); } catch (e) { console.error("store flush", e); }
   guard.release();
   for (const w of workers) w.terminate().catch(() => undefined);
 }

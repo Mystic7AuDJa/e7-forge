@@ -34,7 +34,7 @@ const api = {
   refreshTags: invoke("data:refreshTags"),
   openExternal: invoke("shell:open"),
   on: (channel: string, cb: (payload: any) => void) => {
-    const allowed = ["account:changed", "capture:status", "capture:activity", "capture:synced", "capture:syncError", "capture:autoOff", "job:progress"];
+    const allowed = ["account:changed", "capture:status", "capture:activity", "capture:synced", "capture:syncError", "capture:autoOff", "job:progress", "store:status"];
     if (!allowed.includes(channel)) throw new Error("bad channel");
     const fn = (_e: unknown, p: any) => cb(p);
     ipcRenderer.on(channel, fn);

@@ -101,6 +101,8 @@ export function ForgeProvider({ children }: { children: React.ReactNode }) {
         if (s.trigger === "manual") toast(`Sync: ${s.error}`, true);
       });
       a.on("capture:autoOff", (s) => toast(`Live Sync turned off: no decoder activity for ${s.minutes} min. Connection closed.`));
+      // Saving to disk failed (file locked by OneDrive, antivirus...) or recovered after a failure.
+      a.on("store:status", (s) => toast(s.ok ? "Your E7 Forge data is saved again." : s.message, !s.ok));
     }).catch((e) => setError(String(e)));
   }, [toast]);
 
