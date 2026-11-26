@@ -126,6 +126,38 @@ const ARCH_PRIORITIES: Record<Archetype, StatKey[]> = {
   tank: ["hp", "def", "res", "spd"],
 };
 
+/**
+ * Point a request at the community top 1% for the hero: stat targets in
+ * archetype priority order, Eff/Res floors from the same cohort, and its
+ * common set combos. This is the PvP ("RTA stat line") target; PvE content
+ * adds its own speed rules on top in the PvE pages, never here.
+ */
+export function applyTopTargets(request: OptimizeRequest, min: Partial<Record<StatKey, number>>, reasons: string[], archetype: Archetype, elite: ReturnType<typeof eliteProfile>) {
+  const priorities = ARCH_PRIORITIES[archetype];
+  // Aim at the community's top 1% (median of the best-geared 1% of builds), like Hero Optimizer's Benchmark mode.
+  const stats: Partial<Record<StatKey, number>> = {};
+  for (const k of ["spd", "atk", "hp", "def", "cr", "cd", "eff", "res"] as StatKey[]) {
+    const v = elite.targets[k as keyof typeof elite.targets];
+    if (v > 0) stats[k] = Math.round(v);
+  }
+  request.targets = { stats, priorities };
+  // Floors follow the top 1% too (baseRequest used the top 10%).
+  const dropReason = (prefix: string) => { const i = reasons.findIndex((r) => r.startsWith(prefix)); if (i >= 0) reasons.splice(i, 1); };
+  if (min.eff != null && stats.eff) {
+    min.eff = Math.round(Math.max(80, stats.eff * 0.95));
+    dropReason("Effectiveness"); reasons.push(`Effectiveness floor ${min.eff}%: ~95% of the top 1% median (${stats.eff}%).`);
+  }
+  if (min.res != null && stats.res != null) {
+    min.res = Math.round(stats.res * 0.8) || undefined;
+    dropReason("Effect Resistance");
+    if (min.res) reasons.push(`Effect Resistance floor ${min.res}%: 80% of the top 1% median (${stats.res}%), to resist openers.`);
+  }
+  if (!min.res) delete min.res;
+  const combos = elite.setCombos.filter((c) => c.share >= 0.15).slice(0, 2).map((c) => c.sets);
+  if (combos.length) request.sets = combos;
+  reasons.push(`Targets are the median of the top 1% of ${elite.sample} community builds by gear score (${elite.cohort} builds). Priorities: ${priorities.map((k) => STAT_NAME[k]).join(" > ")}.`);
+}
+
 export function recommend(inp: RecommendInput): Recommendation {
   const { hero, hd, items } = inp;
   const current = currentBuildStats(hero, hd, items).stats;
@@ -133,30 +165,7 @@ export function recommend(inp: RecommendInput): Recommendation {
   const relaxed: string[] = [];
   const elite = inp.community?.length ? eliteProfile(inp.community, 0.01) : null;
   const priorities = ARCH_PRIORITIES[info.archetype];
-  if (elite) {
-    // Aim at the community's top 1% (median of the best-geared 1% of builds), like Hero Optimizer's Benchmark mode.
-    const stats: Partial<Record<StatKey, number>> = {};
-    for (const k of ["spd", "atk", "hp", "def", "cr", "cd", "eff", "res"] as StatKey[]) {
-      const v = elite.targets[k as keyof typeof elite.targets];
-      if (v > 0) stats[k] = Math.round(v);
-    }
-    request.targets = { stats, priorities };
-    // Floors follow the top 1% too (baseRequest used the top 10%).
-    const dropReason = (prefix: string) => { const i = reasons.findIndex((r) => r.startsWith(prefix)); if (i >= 0) reasons.splice(i, 1); };
-    if (min.eff != null && stats.eff) {
-      min.eff = Math.round(Math.max(80, stats.eff * 0.95));
-      dropReason("Effectiveness"); reasons.push(`Effectiveness floor ${min.eff}%: ~95% of the top 1% median (${stats.eff}%).`);
-    }
-    if (min.res != null && stats.res != null) {
-      min.res = Math.round(stats.res * 0.8) || undefined;
-      dropReason("Effect Resistance");
-      if (min.res) reasons.push(`Effect Resistance floor ${min.res}%: 80% of the top 1% median (${stats.res}%), to resist openers.`);
-    }
-    if (!min.res) delete min.res;
-    const combos = elite.setCombos.filter((c) => c.share >= 0.15).slice(0, 2).map((c) => c.sets);
-    if (combos.length) request.sets = combos;
-    reasons.push(`Targets are the median of the top 1% of ${elite.sample} community builds by gear score (${elite.cohort} builds). Priorities: ${priorities.map((k) => STAT_NAME[k]).join(" > ")}.`);
-  }
+  if (elite) applyTopTargets(request, min, reasons, info.archetype, elite);
   let res = optimizeHero(hero, hd, items, request, inp.options);
   if (!res.builds.length && request.sets?.length) {
     relaxed.push(`Sets ${request.sets.map((c) => c.map((n) => n.replace(/Set$/, "")).join(" + ")).join(" / ")} → any (not buildable with your gear)`);

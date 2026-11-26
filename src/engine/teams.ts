@@ -2,7 +2,8 @@
 // + how geared each hero already is. Weights below are hand-tuned, not fitted.
 import { optimizeAccount, type AccountResult } from "./account";
 import { currentBuildStats, type OptimizeOptions, type StatKey } from "./optimizer";
-import { baseRequest, detectArchetype, type Archetype } from "./recommend";
+import { applyTopTargets, baseRequest, detectArchetype, type Archetype } from "./recommend";
+import { eliteProfile, type CommunityBuild } from "./benchmark";
 import { TAG_LABELS } from "./tagger";
 import type { DerivedStats, Hero, HeroData, Item } from "./types";
 import { elementLabel } from "./labels";
@@ -33,9 +34,9 @@ const ARCH_VALUE: Record<Content, Partial<Record<Archetype, number>>> = {
   pve: { crit_dps: 1.6, hp_bruiser: 1.6, def_bruiser: 1.4, support: 1.8, tank: 1.2, debuffer: 1 },
 };
 
-/** attacker element -> element it beats. herodata uses "wind" for Earth. */
 const STAT_SHORT: Record<string, string> = { spd: "Spd", cr: "CR", eff: "Eff", res: "Res", hp: "HP", atk: "Atk", def: "Def" };
 
+/** attacker element -> element it beats. herodata uses "wind" for Earth. */
 export const ELEMENT_ADV: Record<string, string> = { fire: "wind", wind: "ice", ice: "fire", light: "dark", dark: "light" };
 /** Normalizes guide spellings (earth, water, ...) to herodata elements. */
 export function normElement(e?: string | null): string | undefined {
@@ -164,17 +165,29 @@ export interface TeamPlan {
   upgradePriority: { heroId: string; name: string; reason: string; gapScore: number }[];
 }
 
-/** Recommended builds for a team, solved together so heroes don't fight over gear. */
-export function planTeam(team: TeamCandidate[], items: Item[], heroData: (h: Hero) => HeroData | undefined, opts: OptimizeOptions = {}, allowEquipped = true, minSpeed: Record<string, number> = {}): TeamPlan {
+/**
+ * Per-hero optimizer requests for a team. With community builds (keyed by hero
+ * id) each hero aims at its community top 1% stat line, which is what PvP
+ * gearing (RTA, Arena, Guild War) uses. Speed rules here only order pushers
+ * before DPS; the PvE turn-order gap is applied by the PvE pages alone.
+ */
+export function teamRequests(team: TeamCandidate[], allowEquipped = true, minSpeed: Record<string, number> = {}, community: Record<string, CommunityBuild[]> = {}) {
   const extra = auraBonuses(teamAuras(team));
   const hasAura = Object.keys(extra).length > 0;
-  const reqs = team.map((m, i) => {
-    const request = baseRequest(m.hero, m.hd, m.current, undefined, allowEquipped).request;
+  return team.map((m, i) => {
+    const { request, min, reasons, info } = baseRequest(m.hero, m.hd, m.current, community[m.hero.id], allowEquipped);
+    const builds = community[m.hero.id];
+    if (builds?.length) applyTopTargets(request, min, reasons, info.archetype, eliteProfile(builds, 0.01));
     if (hasAura) request.extraBonuses = extra;
     if (minSpeed[m.hero.id]) request.min = { ...(request.min ?? {}), spd: Math.max(request.min?.spd ?? 0, minSpeed[m.hero.id]) };
     return { request, priority: team.length - i };
   });
-  const account = optimizeAccount(team.map((m) => m.hero), heroData, items, { heroes: reqs, objective: "balanced", speedOrder: speedRules(team) }, opts);
+}
+
+/** Recommended builds for a team, solved together so heroes don't fight over gear. */
+export function planTeam(team: TeamCandidate[], items: Item[], heroData: (h: Hero) => HeroData | undefined, opts: OptimizeOptions = {}, allowEquipped = true, minSpeed: Record<string, number> = {}, community: Record<string, CommunityBuild[]> = {}): TeamPlan {
+  const reqs = teamRequests(team, allowEquipped, minSpeed, community);
+  const account = optimizeAccount(team.map((m) => m.hero), heroData, items, { heroes: reqs, objective: "balanced", speedOrder: teamSpeedRules(team) }, opts);
   const perHero = team.map((m) => {
     const a = account.assignments.find((x) => x.heroId === m.hero.id);
     const target = a?.build?.stats;
@@ -196,7 +209,7 @@ export function planTeam(team: TeamCandidate[], items: Item[], heroData: (h: Her
 }
 
 /** Pushers/buffers should act before the DPS they enable (5% margin for speed RNG). */
-function speedRules(team: TeamCandidate[]) {
+export function teamSpeedRules(team: TeamCandidate[]) {
   const rules: { faster: string; slower: string; margin: number }[] = [];
   const pushers = team.filter((m) => m.hd.tags.includes("cr_push") || m.hd.tags.includes("speed_buff") || m.hd.tags.includes("def_break") && m.archetype !== "crit_dps");
   const dps = team.filter((m) => m.archetype === "crit_dps" || m.archetype === "speed_dps");

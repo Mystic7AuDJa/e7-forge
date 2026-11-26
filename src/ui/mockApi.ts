@@ -101,7 +101,7 @@ export function createMockApi(): ForgeApi {
     teams: (p) => later(() => buildTeams(candidatesFrom(need().heroes, hdOf, need().items), p.content, p.options).map((t) => ({ heroIds: t.members.map((m) => m.hero.id), archetypes: t.members.map((m) => m.archetype), report: t.report }))),
     planTeam: (p) => later(() => {
       const c = candidatesFrom(need().heroes.filter((h) => p.heroIds.includes(h.id)), hdOf, need().items);
-      return planTeam(p.heroIds.map((id: string) => c.find((x) => x.hero.id === id)!), need().items, hdOf, { timeLimitMs: 4000 }, p.allowEquipped ?? true, p.minSpeed ?? {});
+      return planTeam(p.heroIds.map((id: string) => c.find((x) => x.hero.id === id)!), need().items, hdOf, { timeLimitMs: 4000 }, p.allowEquipped ?? true, p.minSpeed ?? {}, p.community ?? {});
     }),
     counters: (p) => later(() => {
       const estimates = p.enemies.map((e: any) => estimateEnemy(e.name, findHeroData(db, e.name), e.builds ?? [], e.band));

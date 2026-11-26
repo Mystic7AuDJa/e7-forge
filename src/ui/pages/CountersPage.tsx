@@ -7,6 +7,15 @@ import { GEAR_SLOTS } from "../../engine/types";
 import { classLabel, elementLabel } from "../../engine/labels";
 import { ImprintAuras } from "./metaShared";
 
+/** Community builds for your heroes, keyed by hero id; PvP gear plans aim at their top 1%. */
+export async function communityFor(api: { community(p: { hero: string }): Promise<{ builds: any[] }> }, heroes: { id: string; name: string }[]) {
+  const out: Record<string, any[]> = {};
+  await Promise.all(heroes.map(async (h) => {
+    try { out[h.id] = (await api.community({ hero: h.name })).builds; } catch { /* no community data: falls back to archetype weights */ }
+  }));
+  return out;
+}
+
 export default function CountersPage() {
   const { account, api, toast, init, heroById, itemById } = useForge();
   const [mode, setMode] = useState<CounterMode>("arena");
@@ -51,12 +60,14 @@ export default function CountersPage() {
     const fastest = t.race.perHero.reduce((a: any, b: any) => (b.spd > a.spd ? b : a), t.race.perHero[0]);
     const idx = t.race.perHero.indexOf(fastest);
     const minSpeed = { [t.heroIds[idx]]: t.race.needed };
-    setBusy("Building gear for the counter team…");
+    setBusy("Pulling community top 1% stat lines for your team…");
     try {
-      let data = await api.planTeam({ heroIds: t.heroIds, allowEquipped: true, minSpeed });
+      const community = await communityFor(api, t.heroIds.map((id: string) => heroById.get(id)!).filter(Boolean));
+      setBusy("Building gear for the counter team…");
+      let data = await api.planTeam({ heroIds: t.heroIds, allowEquipped: true, minSpeed, community });
       if (!data.account.assignments.find((x: any) => x.heroId === t.heroIds[idx])?.build) {
         toast(`No gear gets ${fastest.name} to ${t.race.needed} speed; showing the best build without the speed floor.`, true);
-        data = await api.planTeam({ heroIds: t.heroIds, allowEquipped: true });
+        data = await api.planTeam({ heroIds: t.heroIds, allowEquipped: true, community });
       }
       setPlan({ teamIdx: i, data });
     }

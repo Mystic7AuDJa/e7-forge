@@ -21,3 +21,31 @@ describe("guild war counters", () => {
     expect(teams[0].elementAdv).toBeGreaterThanOrEqual(3);
   });
 });
+
+import { teamRequests, teamSpeedRules, planTeam } from "../src/engine/teams";
+import { DEFAULT_PVE_SPEED_GAP } from "../src/engine/speedtune";
+
+describe("PvP gear plans", () => {
+  // 1000 builds; the best 1% by gear score all run 260 speed and 320 crit damage.
+  const community = Array.from({ length: 1000 }, (_, i) => ({
+    gs: i < 10 ? 400 : 200 + (i % 50), spd: i < 10 ? 260 : 180, atk: 3500, hp: 15000, def: 900,
+    chc: 100, chd: i < 10 ? 320 : 220, eff: 0, efr: 0, sets: { set_cri_dmg: "4", set_speed: "2" },
+  })) as any;
+
+  it("aim each hero at the community top 1% stat line", () => {
+    const team = cands.slice(0, 3);
+    const reqs = teamRequests(team, true, {}, Object.fromEntries(team.map((m) => [m.hero.id, community])));
+    for (const r of reqs) {
+      expect(r.request.targets?.stats.spd).toBe(260);
+      expect(r.request.targets?.stats.cd).toBe(320);
+    }
+  });
+
+  it("never carry the PvE turn-order gap", () => {
+    const team = cands.slice(0, 3);
+    for (const rule of teamSpeedRules(team)) expect(rule.margin).toBe(0);
+    expect(DEFAULT_PVE_SPEED_GAP).toBeGreaterThan(0);
+    const plan = planTeam(team, account.items, (h) => findHeroData(db, h.name), { timeLimitMs: 1500 }, true, {}, Object.fromEntries(team.map((m) => [m.hero.id, community])));
+    expect(plan.account.assignments).toHaveLength(3);
+  }, 30000);
+});

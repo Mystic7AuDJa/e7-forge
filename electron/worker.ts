@@ -63,7 +63,7 @@ parentPort!.on("message", (msg: any) => {
         const acc = need();
         const cands = candidatesFrom(acc.heroes.filter((h) => payload.heroIds.includes(h.id)), hdOf, acc.items);
         const ordered = payload.heroIds.map((id: string) => cands.find((c) => c.hero.id === id)).filter(Boolean);
-        return reply(planTeam(ordered, acc.items, hdOf, { timeLimitMs: 6000 }, payload.allowEquipped ?? true, payload.minSpeed ?? {}));
+        return reply(planTeam(ordered, acc.items, hdOf, { timeLimitMs: 6000 }, payload.allowEquipped ?? true, payload.minSpeed ?? {}, payload.community ?? {}));
       }
       case "counters": {
         const acc = need();
