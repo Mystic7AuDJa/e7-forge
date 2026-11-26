@@ -17,6 +17,7 @@ import type { Account, Build, GearSlot } from "../src/engine/types";
 import { CaptureService, type CaptureSettings } from "./capture";
 import { Store } from "./store";
 import { SessionGuard } from "./singleton";
+import { artifactTraits } from "../src/engine/counters";
 
 const isDev = !!process.env.VITE_DEV;
 // Smoke-test mode (CI/dev only): isolated profile, scripted run, screenshot, exit.
@@ -89,7 +90,7 @@ function startWorkers() {
   // worker_threads and sql.js need real files, so these live outside the asar archive when packaged.
   const file = path.join(__dirname, "worker.js").replace("app.asar" + path.sep, "app.asar.unpacked" + path.sep);
   for (let i = 0; i < POOL; i++) {
-    const w = new Worker(file, { workerData: { herodata: gameData.herodata, tags: gameData.tags, imprints: gameData.imprints, kits: gameData.kits } });
+    const w = new Worker(file, { workerData: { herodata: gameData.herodata, tags: gameData.tags, imprints: gameData.imprints, kits: gameData.kits, artTraits: artifactTraits(gameData.artifacts, gameData.artifactInfo) } });
     w.on("message", (m) => {
       const p = pending.get(m.id);
       if (!p) return;
@@ -520,7 +521,7 @@ function registerIpc() {
     if (artifacts) fs.writeFileSync(path.join(userDataDir, "artifactdata.json"), JSON.stringify(artifacts));
     store.set("data_source", `${source} (${new Date().toISOString().slice(0, 10)})`);
     loadGameData();
-    await broadcast("setData", { herodata: gameData.herodata, tags: gameData.tags, imprints: gameData.imprints, kits: gameData.kits });
+    await broadcast("setData", { herodata: gameData.herodata, tags: gameData.tags, imprints: gameData.imprints, kits: gameData.kits, artTraits: artifactTraits(gameData.artifacts, gameData.artifactInfo) });
     const newHeroes = Object.keys(herodata).filter((k) => !gameData.tags[k] || !gameData.tags[k].length);
     return { source, heroes: gameData.heroCount, added: gameData.heroCount - before, newHeroes: check.added, untagged: newHeroes };
   });
@@ -538,7 +539,7 @@ function registerIpc() {
       await new Promise((r) => setTimeout(r, 1200)); // be polite to epic7db
     }
     loadGameData();
-    await broadcast("setData", { herodata: gameData.herodata, tags: gameData.tags, imprints: gameData.imprints, kits: gameData.kits });
+    await broadcast("setData", { herodata: gameData.herodata, tags: gameData.tags, imprints: gameData.imprints, kits: gameData.kits, artTraits: artifactTraits(gameData.artifacts, gameData.artifactInfo) });
     return done;
   });
 

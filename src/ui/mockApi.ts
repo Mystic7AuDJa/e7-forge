@@ -16,7 +16,7 @@ import { optimizeAccount } from "../engine/account";
 import { recommend } from "../engine/recommend";
 import { buildTeams, candidatesFrom, planTeam } from "../engine/teams";
 import { editItem, upgradeQueue } from "../engine/roi";
-import { counterTeams, estimateEnemy } from "../engine/counters";
+import { artifactTraits, counterTeams, estimateEnemy } from "../engine/counters";
 import { parseRtaMeta } from "../engine/meta";
 import { mapCamping } from "../engine/camping";
 import tiersJson from "../../data/epic7db-tiers.json";
@@ -104,8 +104,9 @@ export function createMockApi(): ForgeApi {
       return planTeam(p.heroIds.map((id: string) => c.find((x) => x.hero.id === id)!), need().items, hdOf, { timeLimitMs: 4000 }, p.allowEquipped ?? true, p.minSpeed ?? {}, p.community ?? {});
     }),
     counters: (p) => later(() => {
-      const estimates = p.enemies.map((e: any) => estimateEnemy(e.name, findHeroData(db, e.name), e.builds ?? [], e.band));
-      const { threats, teams } = counterTeams(candidatesFrom(need().heroes, hdOf, need().items), estimates, p.mode, { top: 5, mustInclude: p.mustInclude });
+      const traits = artifactTraits(artifactJson as any, artifactDict.artifacts as any);
+      const estimates = p.enemies.map((e: any) => estimateEnemy(e.name, findHeroData(db, e.name), e.builds ?? [], e.band, traits));
+      const { threats, teams } = counterTeams(candidatesFrom(need().heroes, hdOf, need().items), estimates, p.mode, { top: 5, mustInclude: p.mustInclude, pairs: p.pairs });
       return { estimates: estimates.map(({ hd, ...e }: any) => ({ ...e, tags: hd?.tags ?? [], attribute: hd?.attribute, role: hd?.role })), threats, teams };
     }),
     upgradeQueue: (p) => later(() => upgradeQueue(need().items, p.options ?? {}, p.max ?? 150).map((x) => ({ itemId: x.item.id, f: x.f }))),

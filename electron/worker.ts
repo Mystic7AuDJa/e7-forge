@@ -10,6 +10,7 @@ import { counterTeams, estimateEnemy } from "../src/engine/counters";
 import type { Account, Hero } from "../src/engine/types";
 
 let db: HeroDb = buildHeroDb(workerData.herodata, workerData.tags, workerData.imprints, workerData.kits);
+let artTraits: Record<string, string[]> = workerData.artTraits ?? {};
 let account: Account | null = null;
 const hdOf = (h: Hero) => findHeroData(db, h.dataKey || h.name);
 
@@ -19,7 +20,7 @@ parentPort!.on("message", (msg: any) => {
   const fail = (e: unknown) => parentPort!.postMessage({ id, ok: false, error: (e as Error)?.message ?? String(e) });
   try {
     switch (type) {
-      case "setData": db = buildHeroDb(payload.herodata, payload.tags, payload.imprints, payload.kits); return reply(true);
+      case "setData": db = buildHeroDb(payload.herodata, payload.tags, payload.imprints, payload.kits); artTraits = payload.artTraits ?? artTraits; return reply(true);
       case "setAccount": account = payload; return reply(true);
       case "optimize": {
         const acc = need();
@@ -67,9 +68,9 @@ parentPort!.on("message", (msg: any) => {
       }
       case "counters": {
         const acc = need();
-        const estimates = payload.enemies.map((e: any) => estimateEnemy(e.name, findHeroData(db, e.name), e.builds ?? [], e.band));
+        const estimates = payload.enemies.map((e: any) => estimateEnemy(e.name, findHeroData(db, e.name), e.builds ?? [], e.band, artTraits));
         const cands = candidatesFrom(acc.heroes, hdOf, acc.items);
-        const { threats, teams } = counterTeams(cands, estimates, payload.mode, { top: 5, mustInclude: payload.mustInclude, rng: payload.rng });
+        const { threats, teams } = counterTeams(cands, estimates, payload.mode, { top: 5, mustInclude: payload.mustInclude, rng: payload.rng, pairs: payload.pairs });
         return reply({ estimates: estimates.map(({ hd, ...e }: any) => ({ ...e, tags: hd?.tags ?? [], attribute: hd?.attribute, role: hd?.role })), threats, teams });
       }
       case "upgradeQueue": {
