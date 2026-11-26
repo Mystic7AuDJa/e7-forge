@@ -291,7 +291,7 @@ export function parseSkillText(description: string, soulburnText?: string | null
             if (kind === "buff" && /^(?:increas)/i.test(m[0]) && !/\b(?:of|to)\b/i.test(after.slice(0, 20)) && !/grant|increasing|increases/i.test(m[0] + before)) continue;
             // "Increases Attack by 30%" is a passive stat line, read by the stat rule below
             if (kind === "buff" && /^\s*by \d+%/i.test(after)) continue;
-            if (/not\s+(?:be\s+)?$|cannot\s+$|cannot trigger (?:a )?$|unaffected by\s+$|immune to\s+$/i.test(before)) continue;
+            if (/not\s+(?:be\s+)?$|cannot\s+$|cannot trigger (?:a )?$|(?:not|cannot be) (?:activated|triggered) by (?:a |an )?$|unaffected by\s+$|immune to\s+$/i.test(before)) continue;
             let who = whoIn(after.split(/,| and | before /i)[0]) ?? whoIn(before.split(/,| and /).pop() ?? "");
             if (kind === "debuff") who = who && who !== "self" && who !== "target" && !["ally", "all_allies", "allies_except_self"].includes(who) ? who : (who === "self" ? "self" : attacks ?? sentEnemy ?? "target");
             else who = who ?? sentAlly ?? "self";
