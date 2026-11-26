@@ -194,6 +194,7 @@ export default function CountersPage() {
           <p className="muted" style={{ marginTop: 0 }}>Your fastest hero was given a speed floor of {res.teams[plan.teamIdx].race.needed} to outspeed {res.teams[plan.teamIdx].race.enemyFastest.name} (est. {res.teams[plan.teamIdx].race.enemyFastest.spd}) through speed RNG. If no gear reaches it, the best available build is used.</p>
           <table><thead><tr><th>#</th><th>Hero</th><th>Biggest gap</th></tr></thead>
             <tbody>{plan.data.upgradePriority.map((p: any, i: number) => <tr key={p.heroId}><td>{i + 1}</td><td>{p.name}</td><td>{p.reason}</td></tr>)}</tbody></table>
+          {plan.data.formation?.length > 0 && <p className="muted">Formation for imprint auras: {plan.data.formation.map((f: any) => `${f.name} ${f.slot}`).join(", ")}. The gear plan assumes this placement.</p>}
           <div className="grid g2" style={{ marginTop: 12 }}>{plan.data.account.assignments.map((a: any) => (
             <div key={a.heroId} className="card" style={{ background: "var(--panel-2)" }}>
               <HeroName hero={heroById.get(a.heroId)!} />

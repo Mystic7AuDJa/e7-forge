@@ -114,3 +114,20 @@ describe("counter planner, catalogue-aware", () => {
     for (const t of without.teams) for (const n of t.names) expect(teams[0].names).not.toContain(n);
   });
 });
+
+import { bestFormation } from "../src/engine/imprint";
+
+describe("formation for slot auras", () => {
+  it("stands the DPS where an attack aura lands", () => {
+    const dps = cands.find((c) => c.archetype === "crit_dps")!;
+    const [giver, tank] = cands.filter((c) => c !== dps && c.archetype !== "crit_dps").slice(0, 2);
+    // A made-up Release aura: +12% Attack to the left and bottom slots.
+    const aura = { release: { stat: "atkPct", label: "Attack", grades: { SSS: 12 }, position: "lb" } };
+    const g = { ...giver, hero: { ...giver.hero, imprint: { mode: "release", grade: "SSS" } } as any, hd: { ...giver.hd, imprints: aura } as any };
+    const plain = (c: typeof dps) => ({ ...c, hero: { ...c.hero, imprint: undefined } });
+    const f = bestFormation([g, { ...plain(dps), archetype: "crit_dps" }, plain(tank)]);
+    expect(f.placed).toHaveLength(1);
+    expect(["l", "b"]).toContain(f.slots[1]);
+    expect(f.bonuses[1].atkPct).toBe(12);
+  });
+});

@@ -7,7 +7,7 @@ import { eliteProfile, type CommunityBuild } from "./benchmark";
 import { TAG_LABELS } from "./tagger";
 import type { DerivedStats, Hero, HeroData, Item } from "./types";
 import { elementLabel } from "./labels";
-import { auraBonuses, fmtImprint, teamAuras } from "./imprint";
+import { bestFormation, fmtImprint, positionLabel, teamAuras } from "./imprint";
 
 export type Content = "arena" | "rta" | "gw_offense" | "gw_defense" | "pve";
 
@@ -163,6 +163,8 @@ export interface TeamPlan {
   account: AccountResult;
   perHero: { heroId: string; name: string; archetype: Archetype; missing: { stat: StatKey; target: number; current: number }[] }[];
   upgradePriority: { heroId: string; name: string; reason: string; gapScore: number }[];
+  /** Where to stand each hero so slot-limited imprint auras land; empty when no aura cares. */
+  formation: { heroId: string; name: string; slot: string }[];
 }
 
 /**
@@ -172,13 +174,13 @@ export interface TeamPlan {
  * before DPS; the PvE turn-order gap is applied by the PvE pages alone.
  */
 export function teamRequests(team: TeamCandidate[], allowEquipped = true, minSpeed: Record<string, number> = {}, community: Record<string, CommunityBuild[]> = {}) {
-  const extra = auraBonuses(teamAuras(team));
-  const hasAura = Object.keys(extra).length > 0;
+  const formation = bestFormation(team);
   return team.map((m, i) => {
+    const extra = formation.bonuses[i];
     const { request, min, reasons, info } = baseRequest(m.hero, m.hd, m.current, community[m.hero.id], allowEquipped);
     const builds = community[m.hero.id];
     if (builds?.length) applyTopTargets(request, min, reasons, info.archetype, eliteProfile(builds, 0.01));
-    if (hasAura) request.extraBonuses = extra;
+    if (extra && Object.keys(extra).length) request.extraBonuses = extra;
     if (minSpeed[m.hero.id]) request.min = { ...(request.min ?? {}), spd: Math.max(request.min?.spd ?? 0, minSpeed[m.hero.id]) };
     return { request, priority: team.length - i };
   });
@@ -205,7 +207,9 @@ export function planTeam(team: TeamCandidate[], items: Item[], heroData: (h: Her
       return { heroId: p.heroId, name: p.name, gapScore: Math.round(gap * 100) / 100, reason: top ? `${STAT_SHORT[top.stat] ?? top.stat} ${top.current} → ${top.target}` : "Already at target" };
     })
     .sort((a, b) => b.gapScore - a.gapScore);
-  return { account, perHero, upgradePriority };
+  const f = bestFormation(team);
+  const formation = f.placed.length ? team.map((m, i) => ({ heroId: m.hero.id, name: m.hero.name, slot: positionLabel(f.slots[i]).replace(/^allies in the | slots?$/g, "") })) : [];
+  return { account, perHero, upgradePriority, formation };
 }
 
 /** Pushers/buffers should act before the DPS they enable (5% margin for speed RNG). */

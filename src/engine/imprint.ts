@@ -120,6 +120,61 @@ export function auraBonuses(auras: TeamAura[]): Partial<HeroBonuses> {
   return b;
 }
 
+export const SLOTS = ["t", "l", "r", "b"] as const;
+
+/** How much a percent of each stat is worth to a hero of each archetype, for placing slot auras. */
+const AURA_WEIGHT: Record<string, Partial<Record<keyof HeroBonuses, number>>> = {
+  crit_dps: { atkPct: 1, cr: 1, cd: 0.7, spd: 2.5, hpPct: 0.3, defPct: 0.3, res: 0.2 },
+  speed_dps: { atkPct: 1, cr: 1, cd: 0.7, spd: 2.5, hpPct: 0.3, defPct: 0.3, res: 0.2 },
+  hp_bruiser: { hpPct: 1, cr: 0.7, cd: 0.5, spd: 2.5, atkPct: 0.2, defPct: 0.5, res: 0.4 },
+  def_bruiser: { defPct: 1, hpPct: 0.7, cr: 0.6, cd: 0.4, spd: 2.5, res: 0.4 },
+  debuffer: { eff: 1, spd: 2.5, hpPct: 0.6, defPct: 0.5, res: 0.5 },
+  support: { hpPct: 1, defPct: 1, res: 1, spd: 2.5, eff: 0.4 },
+  tank: { hpPct: 1, defPct: 1, res: 1, spd: 2, eff: 0.3 },
+};
+
+export interface Formation {
+  /** Slot code per member, in member order. */
+  slots: string[];
+  /** Bonus each member gets: "all" auras plus the slot auras covering its slot. */
+  bonuses: Partial<HeroBonuses>[];
+  /** Slot auras that reach someone with this placement. */
+  placed: TeamAura[];
+}
+
+/**
+ * Formation that gets the most out of slot-limited Release auras. A giver
+ * standing in one of its own slots counts as covered, which is how the
+ * in-game formation preview shows it. With no slot auras every member keeps
+ * the "all" bonuses and slots are just t, l, r, b in order.
+ */
+export function bestFormation(members: { hero: Hero; hd: HeroData; archetype?: string }[]): Formation {
+  const auras = teamAuras(members);
+  const all = auraBonuses(auras);
+  const local = auras.filter((a) => a.position !== "all");
+  const n = Math.min(members.length, SLOTS.length);
+  const plain = (slots: string[]) => ({ slots, bonuses: members.map(() => ({ ...all })), placed: [] as TeamAura[] });
+  if (!local.length) return plain(SLOTS.slice(0, n) as unknown as string[]);
+  let best = { v: -1, slots: [] as string[] };
+  const used = new Set<string>(), cur: string[] = [];
+  const value = (slots: string[]) => {
+    let v = 0;
+    slots.forEach((sl, i) => { for (const a of local) if (a.position.includes(sl)) v += a.value * (AURA_WEIGHT[members[i].archetype ?? "support"]?.[a.stat] ?? 0.3); });
+    return v;
+  };
+  const rec = () => {
+    if (cur.length === n) { const v = value(cur); if (v > best.v) best = { v, slots: [...cur] }; return; }
+    for (const sl of SLOTS) if (!used.has(sl)) { used.add(sl); cur.push(sl); rec(); cur.pop(); used.delete(sl); }
+  };
+  rec();
+  const bonuses = best.slots.map((sl) => {
+    const b: Partial<HeroBonuses> = { ...all };
+    for (const a of local) if (a.position.includes(sl)) b[a.stat] = (b[a.stat] ?? 0) + a.value;
+    return b;
+  });
+  return { slots: best.slots, bonuses, placed: local.filter((a) => best.slots.some((sl) => a.position.includes(sl))) };
+}
+
 export function fmtImprint(stat: keyof HeroBonuses, label: string, v: number) {
   const pct = ["atkPct", "hpPct", "defPct", "cr", "cd", "eff", "res"].includes(stat);
   return `${label} +${v}${pct ? "%" : ""}`;
