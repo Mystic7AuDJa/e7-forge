@@ -66,3 +66,37 @@ export function checkUpdate(current: Record<string, unknown>, next: Record<strin
   if (!added.length && !missing.length && !changed) return { ok: false, same: true, missing: [], message: `Already up to date (${have} heroes).` };
   return { ok: true, added, removed: missing, changed };
 }
+
+/**
+ * Keeps the herodata fields E7 Forge reads (stats, skills, imprint, EE, icon)
+ * and drops the rest (internal ids, zodiac, large portrait links). Applied to
+ * the bundled file and to every update, so both have the same shape.
+ */
+export function slimHerodata(raw: Record<string, any>): Record<string, any> {
+  const out: Record<string, any> = {};
+  for (const name of Object.keys(raw).sort((a, b) => a.localeCompare(b))) {
+    const h = raw[name];
+    if (!h || typeof h !== "object") continue;
+    const cs = h.calculatedStatus ?? {};
+    out[name] = {
+      name: h.name ?? name, code: h.code, rarity: h.rarity, attribute: h.attribute, role: h.role,
+      calculatedStatus: { lv50FiveStarFullyAwakened: cs.lv50FiveStarFullyAwakened, lv60SixStarFullyAwakened: cs.lv60SixStarFullyAwakened },
+      ...(h.self_devotion ? { self_devotion: h.self_devotion } : {}),
+      ...(h.ex_equip?.length ? { ex_equip: h.ex_equip } : {}),
+      skills: h.skills ?? {},
+      ...(h.assets?.icon ? { assets: { icon: h.assets.icon } } : {}),
+    };
+  }
+  return out;
+}
+
+/** Artifacts keep name, class and the stat curve E7 Forge adds to heroes. */
+export function slimArtifacts(raw: Record<string, any>): Record<string, any> {
+  const out: Record<string, any> = {};
+  for (const name of Object.keys(raw).sort((a, b) => a.localeCompare(b))) {
+    const a = raw[name];
+    if (!a?.stats) continue;
+    out[name] = { code: a.code, name: a.name ?? name, rarity: a.rarity, role: a.role, stats: { attack: a.stats.attack, health: a.stats.health, defense: a.stats.defense } };
+  }
+  return out;
+}

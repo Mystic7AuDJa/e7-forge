@@ -11,7 +11,7 @@ import { preferredSnapshot } from "../src/engine/e7analyzer";
 import { editItem } from "../src/engine/roi";
 import { dedupeHeroes, dedupeItems, keepManualFixes, removeItem } from "../src/engine/inventory";
 import { mapCamping } from "../src/engine/camping";
-import { checkUpdate, dataFileUrl, DATA_REPO, looksLikeHerodata, newestTags, S3_DATA_URL } from "../src/engine/gameData";
+import { checkUpdate, dataFileUrl, DATA_REPO, looksLikeHerodata, newestTags, S3_DATA_URL, slimArtifacts, slimHerodata } from "../src/engine/gameData";
 import { deriveTags, epic7dbSlug, parseEpic7dbHeroPage } from "../src/engine/tagger";
 import type { Account, Build, GearSlot } from "../src/engine/types";
 import { CaptureService, type CaptureSettings } from "./capture";
@@ -61,6 +61,9 @@ function dataFile(name: string) {
   const user = path.join(userDataDir, name);
   return fs.existsSync(user) ? user : path.join(bundledData, name);
 }
+function bundledSource() {
+  try { return readJson(path.join(bundledData, "game-data.json")).source as string; } catch { return "RexQian fork"; }
+}
 function loadGameData() {
   const herodata = readJson(dataFile("herodata.json"));
   const tags = { ...readJson(dataFile("hero-tags.json")), ...store.heroTags() };
@@ -69,7 +72,7 @@ function loadGameData() {
   // Bundled only: "Update hero data" refreshes artifact stats, not this effect text.
   let artifactInfo = {};
   try { artifactInfo = readJson(path.join(bundledData, "artifact-dictionary.json")).artifacts; } catch { /* effect text is optional */ }
-  const source = fs.existsSync(path.join(userDataDir, "herodata.json")) ? store.get("data_source", "updated") : "bundled (RexQian fork v1.12.9-offline)";
+  const source = fs.existsSync(path.join(userDataDir, "herodata.json")) ? store.get("data_source", "updated") : `bundled (${bundledSource()})`;
   gameData = { herodata, tags, imprints, artifacts, artifactInfo, source, heroCount: Object.keys(herodata).length };
 }
 
@@ -484,20 +487,20 @@ function registerIpc() {
         if (!h.ok) continue;
         const json = await h.json();
         if (!looksLikeHerodata(json)) continue;
-        herodata = json; source = `RexQian fork ${tag}`;
-        if (a.ok) artifacts = await a.json();
+        herodata = slimHerodata(json); source = `RexQian fork ${tag}`;
+        if (a.ok) artifacts = slimArtifacts(await a.json());
         break;
       }
     } catch (e) { tried.push(`GitHub: ${(e as Error).message}`); }
     if (!herodata) {
       tried.push("Fribbels S3");
       const h = await fetch(S3_DATA_URL + "herodata.json").catch(() => null);
-      if (h?.ok) { const json = await h.json(); if (looksLikeHerodata(json)) { herodata = json; source = "Fribbels S3"; } }
+      if (h?.ok) { const json = await h.json(); if (looksLikeHerodata(json)) { herodata = slimHerodata(json); source = "Fribbels S3"; } }
       const a = await fetch(S3_DATA_URL + "artifactdata.json").catch(() => null);
-      if (herodata && a?.ok) artifacts = await a.json();
+      if (herodata && a?.ok) artifacts = slimArtifacts(await a.json());
     }
     if (!herodata) throw new Error(`No valid hero data found (tried ${tried.join("; ")})`);
-    const check = checkUpdate(gameData.herodata, herodata, `${source}'s data`);
+    const check = checkUpdate(slimHerodata(gameData.herodata), herodata, `${source}'s data`);
     if (!check.ok) {
       if (check.same) return { source: gameData.source, heroes: gameData.heroCount, added: 0, untagged: [], upToDate: true };
       throw new Error(check.message);
