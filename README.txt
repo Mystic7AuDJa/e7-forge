@@ -5,14 +5,14 @@ Gear optimizer for Epic Seven on Windows, built because Fribbels stopped
 getting updates. It reads gear and heroes from game traffic, so there's no
 export/import step.
 
-Version 0.1.6.
+Version 0.1.7.
 
 Install (portable build)
 ------------------------
 
 1. Extract E7-Forge-win-x64.zip anywhere, e.g. C:\Tools\E7 Forge. For updates,
    delete the old folder and extract fresh. Your data is in
-   %APPDATA%\e7-forge, not the app folder, so nothing is lost.
+   %APPDATA%\E7 Forge, not the app folder, so nothing is lost.
 2. Run E7 Forge.exe.
 3. Live Sync needs three things, once:
    - Python 3 from python.org, with "Add python.exe to PATH" ticked.
@@ -81,6 +81,10 @@ PvE
   the 13 data.
 - Labyrinth & Azmakalis Raid, Dimensional Exploration: teams ranked on camp
   morale (CeciliaBot Camp Simulator rules) and sustain.
+- Hunt and Labyrinth teams show a turn order: speed pushers, then debuffers,
+  then buffers and healers, damage last (a guide's own speed order wins).
+  Opening a team in the Account-Wide Optimizer keeps each step 15% faster
+  than the next. Settings has 20% or off.
 - Abyss: pick a floor range and floor.
 
 Team suggestions show the Imprint Release each team gives. Auras that cover
@@ -117,9 +121,10 @@ Data sources
 
 App Info in the app lists every source, what it's used for, and its license.
 
-- Hero stats and skill multipliers: RexQian fork v1.12.9-offline
-  herodata.json. Settings -> Update hero data pulls newer releases, falling
-  back to Fribbels' S3.
+- Hero stats and skill multipliers: RexQian fork v1.12.10-offline
+  herodata.json, trimmed to the fields E7 Forge uses. Settings -> Update hero
+  data pulls the newest tagged release, falling back to Fribbels' S3, and
+  won't replace your data with a release that has fewer heroes.
 - Role tags: EXCOFF E7 Builder hero-effects.json (MIT) plus epic7db skill
   pages.
 - PvP: epic7db RTA tier list (bundled) and epic7rtastats.com Champion+ rates
@@ -199,6 +204,10 @@ Troubleshooting
 - Nothing decodes: VPNs and Hyper-V virtual switches can hide traffic, so try
   without them. If the decoder is down, use file import until it's back (the
   URL is in Settings).
+- "Couldn't save your E7 Forge data ... in use by another program": something
+  else has the database file (e7forge.sqlite in %APPDATA%\E7 Forge) open, such
+  as antivirus, a backup tool or a cloud sync client. E7 Forge keeps retrying
+  and keeps your changes in memory meanwhile; it says when it has saved again.
 - "Time limit hit" in the optimizer: you're seeing the best found so far.
   Narrow sets or main stats, or add bounds.
 - On start, E7 Forge closes any previous E7 Forge window and leftover sniffer
@@ -217,6 +226,15 @@ Node 20+. The first run downloads the Electron runtime (~120 MB).
 
 Changelog
 ---------
+
+0.1.7
+- Fix: Live Sync could fail with "UNIQUE constraint failed: heroes.id" and drop the synced heroes. A synced hero is now matched to your saved one by its in-game id first (then by name), so a hero whose name changed is updated instead of added twice. Your bonuses, Memory Imprint, artifact and team setup are kept. A list that repeats a hero id keeps one copy.
+- Fix: after that error, the next save crashed with "Unable to export: SQLite is busy or locked". Saves now land completely or not at all, so a failed save leaves your previous data as it was and nothing half-done behind.
+- Saving to disk retries when another program briefly holds the database file (OneDrive, antivirus). If it keeps failing you get a message instead of an error dialog, your changes stay in memory, and a note shows when it's saved again. Closing the app retries for about two seconds before giving up.
+- Fix: Settings -> Update hero data took GitHub's "Latest" release, which is months old, and would have dropped five recent heroes. It now takes the newest tagged release and refuses one with fewer heroes than you have. When nothing changed it says you're up to date; otherwise it names the new heroes.
+- Game data updated to RexQian v1.12.10-offline: Bunny Girl Maid Cecilia, the Covert Service artifact, the Death Dealer Ray rework and a few skill and exclusive equipment changes. Cecilia has no role tags or portrait upstream yet; Settings -> Fetch missing role tags fills the tags.
+- Labyrinth camping: heroes are matched to CeciliaBot's data by game code before name, so a mislabeled entry upstream can't attach to the wrong hero.
+- Hunts and Labyrinth: speed tuning with a 15% gap between turns (20% or off in Settings). See PvE above.
 
 0.1.6
 - Hero Optimizer: new Team imprints section. Pick up to three teammates; their Memory Imprint Release auras (plus this hero's own) are added to the hero's stats while optimizing, along with any other team buffs you type in (crit chance, crit damage, Atk/HP/Def %, Speed, Eff, Res). Slot-limited auras count when you tick that the hero stands in that slot. Results, targets and "Now" all include them, so a team that gives crit chance stops the build overshooting 100%. Saved per hero.
