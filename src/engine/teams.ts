@@ -36,7 +36,7 @@ const ARCH_VALUE: Record<Content, Partial<Record<Archetype, number>>> = {
 /** attacker element -> element it beats. herodata uses "wind" for Earth. */
 const STAT_SHORT: Record<string, string> = { spd: "Spd", cr: "CR", eff: "Eff", res: "Res", hp: "HP", atk: "Atk", def: "Def" };
 
-const ELEMENT_ADV: Record<string, string> = { fire: "wind", wind: "ice", ice: "fire", light: "dark", dark: "light" };
+export const ELEMENT_ADV: Record<string, string> = { fire: "wind", wind: "ice", ice: "fire", light: "dark", dark: "light" };
 /** Normalizes guide spellings (earth, water, ...) to herodata elements. */
 export function normElement(e?: string | null): string | undefined {
   if (!e) return undefined;

@@ -6,7 +6,7 @@
 // band you pick. Everything here is labelled as an estimate in the UI.
 import { communitySets, type CommunityBuild } from "./benchmark";
 import { simulate, type TurnEffect, type Unit } from "./speedtune";
-import { analyzeTeam, type TeamCandidate } from "./teams";
+import { analyzeTeam, ELEMENT_ADV, type TeamCandidate } from "./teams";
 import { TAG_LABELS } from "./tagger";
 import type { HeroData } from "./types";
 
@@ -146,8 +146,6 @@ export function speedRace(mine: { name: string; spd: number; hd?: HeroData }[], 
     sample,
   };
 }
-
-const ELEMENT_ADV: Record<string, string> = { fire: "earth", earth: "ice", ice: "fire", light: "dark", dark: "light" };
 
 export interface CounterTeam {
   heroIds: string[];
