@@ -4,7 +4,8 @@ import { buildHeroDb, findHeroData, type HeroDb } from "../src/engine/data";
 import { optimizeHero } from "../src/engine/optimizer";
 import { accountCandidates, optimizeAccount } from "../src/engine/account";
 import { recommend } from "../src/engine/recommend";
-import { buildTeams, candidatesFrom, planTeam } from "../src/engine/teams";
+import { buildTeams, candidatesFrom, planTeam, planWarGear } from "../src/engine/teams";
+import { planWar } from "../src/engine/warPlanner";
 import { upgradeQueue } from "../src/engine/roi";
 import { counterTeams, estimateEnemy } from "../src/engine/counters";
 import type { Account, Hero } from "../src/engine/types";
@@ -72,6 +73,18 @@ parentPort!.on("message", (msg: any) => {
         const cands = candidatesFrom(acc.heroes, hdOf, acc.items);
         const { threats, teams } = counterTeams(cands, estimates, payload.mode, { top: 5, mustInclude: payload.mustInclude, rng: payload.rng, pairs: payload.pairs });
         return reply({ estimates: estimates.map(({ hd, ...e }: any) => ({ ...e, tags: hd?.tags ?? [], attribute: hd?.attribute, role: hd?.role })), threats, teams });
+      }
+      case "warPlan": {
+        const acc = need();
+        const cands = candidatesFrom(acc.heroes, hdOf, acc.items);
+        const defenses = payload.defenses.map((d: any) => ({ label: d.label, enemies: d.enemies.map((e: any) => estimateEnemy(e.name, findHeroData(db, e.name), e.builds ?? [], e.band, artTraits)) }));
+        return reply(planWar(cands, defenses, { locked: payload.locked, exclude: payload.exclude, pairs: payload.pairs, rng: payload.rng }));
+      }
+      case "warGear": {
+        const acc = need();
+        const cands = candidatesFrom(acc.heroes.filter((h) => payload.teams.flat().includes(h.id)), hdOf, acc.items);
+        const teams = payload.teams.map((ids: string[]) => ids.map((id) => cands.find((c) => c.hero.id === id)).filter(Boolean));
+        return reply(planWarGear(teams, acc.items, hdOf, { timeLimitMs: 12000 }, payload.allowEquipped ?? true, payload.minSpeed ?? {}, payload.community ?? {}));
       }
       case "upgradeQueue": {
         const acc = need();

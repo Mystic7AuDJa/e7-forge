@@ -212,6 +212,21 @@ export function planTeam(team: TeamCandidate[], items: Item[], heroData: (h: Her
   return { account, perHero, upgradePriority, formation };
 }
 
+/**
+ * Gear for several teams at once (a Guild War plan): every hero draws from one
+ * pool, so two teams never count on the same item. Earlier teams get priority.
+ */
+export function planWarGear(teams: TeamCandidate[][], items: Item[], heroData: (h: Hero) => HeroData | undefined, opts: OptimizeOptions = {}, allowEquipped = true, minSpeed: Record<string, number> = {}, community: Record<string, CommunityBuild[]> = {}) {
+  const reqs = teams.flatMap((t, ti) => teamRequests(t, allowEquipped, minSpeed, community).map((r) => ({ ...r, priority: (teams.length - ti) * 10 + r.priority })));
+  const heroes = teams.flat().map((m) => m.hero);
+  const account = optimizeAccount(heroes, heroData, items, { heroes: reqs, objective: "balanced", speedOrder: teams.flatMap(teamSpeedRules) }, opts);
+  const formations = teams.map((t) => {
+    const f = bestFormation(t);
+    return f.placed.length ? t.map((m, i) => ({ heroId: m.hero.id, name: m.hero.name, slot: positionLabel(f.slots[i]).replace(/^allies in the | slots?$/g, "") })) : [];
+  });
+  return { account, formations };
+}
+
 /** Pushers/buffers should act before the DPS they enable (5% margin for speed RNG). */
 export function teamSpeedRules(team: TeamCandidate[]) {
   const rules: { faster: string; slower: string; margin: number }[] = [];
