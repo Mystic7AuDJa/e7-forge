@@ -225,8 +225,10 @@ function saveSyncSample(raw: any) {
       itemFields: [...new Set((raw?.data ?? []).flatMap((i: any) => Object.keys(i ?? {})))].sort(),
       items: (raw?.data ?? []).slice(0, 3),
       // Gear the converter drops, and level-88+ gear (new pack pieces), whole, to check how it's read.
-      skippedItems: (raw?.data ?? []).filter((i: any) => skipReason(i)).slice(0, 30).map((i: any) => ({ reason: skipReason(i), item: i })),
-      newGear: (raw?.data ?? []).filter((i: any) => !(Number(i?.level) < 88)).slice(0, 40),
+      // Artifacts come through as set-less items; they're counted, not listed.
+      artifactsSeen: (raw?.data ?? []).filter((i: any) => !i?.f).length,
+      skippedItems: (raw?.data ?? []).filter((i: any) => i?.f && skipReason(i)).slice(0, 30).map((i: any) => ({ reason: skipReason(i), item: i })),
+      newGear: (raw?.data ?? []).filter((i: any) => i?.f && (Number(i?.level) >= 88 || !/^e[a-z]{2}\d/.test(String(i?.code ?? "")))).slice(0, 40),
       gearWornByNewHeroes: units.filter((u: any) => u?.name && !gameData.herodata[u.name]).map((u: any) => ({ name: u.name, items: (raw?.data ?? []).filter((i: any) => String(i?.p) === String(u.id)) })),
     }, null, 1));
   } catch (e) { console.error("sync sample", e); }

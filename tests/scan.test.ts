@@ -121,3 +121,14 @@ describe("items the converter can't read", () => {
     expect(convertDecoderResponse({ status: "SUCCESS", data: [rawSword], units: [] }, { minEnhance: 99 }).skipped).toEqual({ "below +99 (Settings)": 1 });
   });
 });
+
+describe("special pack gear", () => {
+  it("reads the slot from codes like emp16_w", async () => {
+    const { slotFromCode } = await import("../src/engine/scan");
+    expect(["emp16_w", "emp16_h", "emp16_a", "emp16_b"].map(slotFromCode)).toEqual(["Weapon", "Helmet", "Armor", "Boots"]);
+    const wings = { id: 501, code: "emp16_w", f: "set_shield", g: 5, op: [["att", 103], ["att_rate", 0.09], ["max_hp_rate", 0.34], ["speed", 8], ["res", 0.17]] };
+    const r = convertDecoderResponse({ status: "SUCCESS", data: [wings], units: [] });
+    expect(r.items[0]).toMatchObject({ gear: "Weapon", set: "ProtectionSet", rank: "Epic" });
+    expect(r.skipped).toEqual({});
+  });
+});

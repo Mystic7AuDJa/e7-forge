@@ -220,6 +220,8 @@ Changelog
 ---------
 
 0.1.8
+- Fix: special pack gear (codes like emp16_w, e.g. Psyche's Sublime Radiance set and Deferred Ascension Wings) was skipped as "unknown slot". The slot is now read from the end of the code.
+- The sync log calls set-less items what they are: artifacts, which aren't gear.
 - Fix: heroes added after your last "Update hero data" (Psyche, Nil, Bunny Girl Maid Cecilia) showed "no data", no element or class, and no build, because the downloaded copy of the hero data replaced the newer bundled one. The two are now merged: the larger set is used and heroes only the other knows are added.
 - Psyche has a portrait (Fribbels' image cache has none for her yet).
 - Live Sync: gear that can't be read is no longer dropped silently. The sync log lists how many items were skipped and why (unknown set, grade or slot, or below your minimum enhance), and last-sync-sample.json now keeps those items plus all level-88 gear and the gear of heroes the hero data doesn't know, so they can be checked.

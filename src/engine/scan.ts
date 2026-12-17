@@ -20,6 +20,18 @@ const COUNT_BY_RANK: Record<string, number> = { Normal: 5, Good: 6, Rare: 7, Her
 const OFFSET_BY_RANK: Record<string, number> = { Normal: 0, Good: 1, Rare: 2, Heroic: 3, Epic: 4 };
 const GEAR_BY_TYPE: Record<string, string> = { weapon: "Weapon", helm: "Helmet", armor: "Armor", neck: "Necklace", ring: "Ring", boot: "Boots" };
 const GEAR_BY_LETTER: Record<string, string> = { w: "Weapon", h: "Helmet", a: "Armor", n: "Necklace", r: "Ring", b: "Boots" };
+/**
+ * Gear slot from an item code. Regular gear ends its first part in the slot
+ * letter ("ecw6r_…" style); special pack gear puts it after an underscore
+ * ("emp16_w", "emp16_h").
+ */
+export function slotFromCode(code: unknown): string | undefined {
+  if (typeof code !== "string" || !code) return undefined;
+  const parts = code.split("_");
+  for (const p of parts.slice(1).reverse()) if (p.length === 1 && GEAR_BY_LETTER[p]) return GEAR_BY_LETTER[p];
+  return GEAR_BY_LETTER[parts[0][parts[0].length - 1]];
+}
+
 const SET_BY_INGAME: Record<string, string> = {
   set_acc: "HitSet", set_att: "AttackSet", set_coop: "UnitySet", set_counter: "CounterSet", set_cri_dmg: "DestructionSet",
   set_cri: "CriticalSet", set_def: "DefenseSet", set_immune: "ImmunitySet", set_max_hp: "HealthSet", set_penetrate: "PenetrationSet",
@@ -35,11 +47,10 @@ export interface DecoderResponse { status: string; data?: any[]; units?: any[][]
 /** Why convertRawItem would drop an item, or null if it reads fine. */
 export function skipReason(raw: any): string | null {
   if (!raw || !Array.isArray(raw.op) || !raw.op.length) return "no stats";
-  if (!raw.f) return "no set";
+  if (!raw.f) return "artifacts (not gear)";
   if (!SET_BY_INGAME[raw.f]) return `unknown set "${raw.f}"`;
   if (!(RANK_BY_GRADE[raw.g] && raw.g > 0)) return `unknown grade ${JSON.stringify(raw.g)}`;
-  const base = typeof raw.code === "string" ? raw.code.split("_")[0] : "";
-  if (!(raw.type && GEAR_BY_TYPE[raw.type]) && !GEAR_BY_LETTER[base[base.length - 1]]) return `unknown slot (type ${JSON.stringify(raw.type)}, code ${JSON.stringify(raw.code)})`;
+  if (!(raw.type && GEAR_BY_TYPE[raw.type]) && !slotFromCode(raw.code)) return `unknown slot (type ${JSON.stringify(raw.type)}, code ${JSON.stringify(raw.code)})`;
   return null;
 }
 
@@ -47,7 +58,7 @@ export function convertRawItem(raw: any): any | null {
   if (!raw || !raw.f || !Array.isArray(raw.op) || !raw.op.length) return null;
   const rank = RANK_BY_GRADE[raw.g] ?? "Unknown";
   let gear = raw.type ? GEAR_BY_TYPE[raw.type] : undefined;
-  if (!gear && typeof raw.code === "string") { const base = raw.code.split("_")[0]; gear = GEAR_BY_LETTER[base[base.length - 1]]; }
+  if (!gear) gear = slotFromCode(raw.code);
   const set = SET_BY_INGAME[raw.f];
   if (!gear || !set || rank === "Unknown") return null;
   const [mType, mBase] = raw.op[0];
