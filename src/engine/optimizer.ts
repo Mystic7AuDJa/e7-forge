@@ -107,6 +107,30 @@ function setDeficit(counts: Int32Array, combos: number[][] | null): number {
   return best;
 }
 
+/**
+ * Pieces still needed so every piece sits in a finished set: a 4-piece set must
+ * have exactly 4 (so it can't double as a 2-piece), a 2-piece set an even count.
+ * Infinity when a 4-piece set already has more than 4.
+ */
+export function fullSetDeficit(counts: ArrayLike<number>): number {
+  let d = 0;
+  for (let i = 0; i < counts.length; i++) {
+    const c = counts[i];
+    if (!c) continue;
+    if (SETS[SET_NAMES[i]].pieces === 4) { if (c > 4) return Infinity; d += 4 - c; } else d += c % 2;
+  }
+  return d;
+}
+
+/** True for 4+2 and 2+2+2 builds (a 2-piece set may count twice). */
+export function isFullSetBuild(sets: string[], items: Item[]): boolean {
+  if (items.length !== 6) return false;
+  const counts = new Array(SET_NAMES.length).fill(0);
+  for (const it of items) { const si = SET_INDEX[it.set]; if (si == null) return false; counts[si]++; }
+  void sets;
+  return fullSetDeficit(counts) === 0;
+}
+
 export function candidateItems(hero: Hero, items: Item[], req: OptimizeRequest, reserved?: Set<string>): Record<GearSlot, Item[]> {
   const ex = new Set(req.exclude ?? []);
   const out = Object.fromEntries(GEAR_SLOTS.map((s) => [s, [] as Item[]])) as Record<GearSlot, Item[]>;
@@ -183,6 +207,11 @@ export function optimizeHero(hero: Hero, hd: HeroData, items: Item[], req: Optim
     // keep top N overall + top few of each required set + any item currently on the hero
     const keep = new Set<Cand>(list.slice(0, topPerSlot));
     for (const s of requiredSets) list.filter((c) => c.item.set === s).slice(0, Math.ceil(topPerSlot / 3)).forEach((c) => keep.add(c));
+    // Full sets need pieces of whichever sets can be finished, not just the strongest pieces overall.
+    if (req.fullSets) {
+      const perSet = new Map<number, number>();
+      for (const c of list) { const n = perSet.get(c.set) ?? 0; if (c.set >= 0 && n < FULL_SET_PER_SLOT) { keep.add(c); perSet.set(c.set, n + 1); } }
+    }
     list.filter((c) => c.item.id === hero.equipment[slot]).forEach((c) => keep.add(c));
     slotCands.push(pruneDominated([...keep].sort((a, b) => b.h - a.h), relevantDims, limit, hasMax));
     candCounts[slot] = slotCands[slotCands.length - 1].length;
@@ -247,11 +276,13 @@ export function optimizeHero(hero: Hero, hd: HeroData, items: Item[], req: Optim
     const acc = accStack[depth];
     const remaining = 6 - depth;
     if (setDeficit(setCounts, combos) > remaining) return;
+    if (req.fullSets && fullSetDeficit(setCounts) > remaining) return;
 
     if (depth === 6) {
       const stats = evalFast(acc, setCounts, scratch);
       if (!meetsBounds(stats, req)) return;
       if (combos && setDeficit(setCounts, combos) > 0) return;
+      if (req.fullSets && (fullSetDeficit(setCounts) > 0 || setCounts.reduce((a, b) => a + b, 0) !== 6)) return;
       const sc = score(stats);
       if (heap.length < limit || sc > heap[0].score) pushResult(sc, picks, { ...stats });
       return;
@@ -306,6 +337,9 @@ export function optimizeHero(hero: Hero, hd: HeroData, items: Item[], req: Optim
  * objectives when there are no max bounds: swapping in a dominating item never
  * lowers any stat, so a dominated item cannot appear in the top-k.
  */
+/** With fullSets, the best few pieces of every set are kept in each slot so sets can be finished. */
+const FULL_SET_PER_SLOT = 3;
+
 export function pruneDominated<T extends { acc: Float64Array; set: number; item: Item }>(list: T[], dims: number[], k: number, hasMax: boolean): T[] {
   if (hasMax || !dims.length || list.length <= k + 1) return list;
   const out: T[] = [];

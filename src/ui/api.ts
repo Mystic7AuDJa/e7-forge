@@ -14,6 +14,8 @@ export interface Settings {
   roiFocus?: string;
   /** Guild War defense teams the player has set. */
   gwDefTeams?: import("../engine/defenseTeams").DefenseTeam[];
+  /** Account-Wide Optimizer "Use sets" (default on). */
+  accountUseSets?: boolean;
 }
 
 export interface InitData {

@@ -41,6 +41,7 @@ interface Settings {
   roiTiers?: { S: number; A: number; B: number };
   roiFocus?: string;
   gwDefTeams?: { id: string; heroIds: string[]; setAt: string }[];
+  accountUseSets?: boolean;
 }
 const DEFAULT_SETTINGS: Settings = {
   capture: {

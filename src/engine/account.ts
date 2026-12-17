@@ -26,6 +26,62 @@ export interface AccountRequest {
   speedOrder?: SpeedOrderRule[];
   /** Candidate builds kept per hero (default 60). */
   buildsPerHero?: number;
+  /** Prefer full sets (4+2 or 2+2+2) unless they cost more than SET_TOLERANCE on a target stat. */
+  useSets?: boolean;
+}
+
+/** How much lower (as a fraction) a target stat may be with full sets before sets are broken. */
+export const SET_TOLERANCE = 0.15;
+
+const STAT_LABEL: Record<string, string> = {
+  atk: "Attack", hp: "Health", def: "Defense", spd: "Speed", cr: "Crit Chance", cd: "Crit Damage", eff: "Effectiveness", res: "Effect Resist",
+  cp: "CP", ehp: "EHP", dmg: "Damage", gs: "Gear score",
+};
+
+/** The stats a request cares about: its weighted stats and its minimums. */
+export function targetStatKeys(req: OptimizeRequest): string[] {
+  const keys = new Set<string>();
+  for (const [k, w] of Object.entries(req.weights ?? {})) if (w) keys.add(k);
+  for (const [k, v] of Object.entries(req.min ?? {})) if (v != null) keys.add(k);
+  for (const k of Object.keys(req.targets?.stats ?? {})) keys.add(k);
+  return [...keys];
+}
+
+/**
+ * Compares the best full-set build with the best unrestricted one on the target
+ * stats. Returns the stat (and shortfall) that breaks the tolerance, or null
+ * when full sets are close enough. Crit chance counts only up to 100%.
+ */
+export function setShortfall(full: Build, free: Build, keys: string[], tolerance = SET_TOLERANCE): { key: string; pct: number } | null {
+  let worst: { key: string; pct: number } | null = null;
+  for (const k of keys) {
+    const cap = (v: number) => (k === "cr" ? Math.min(100, v) : v);
+    const a = cap(Number((free.stats as any)[k] ?? 0)), b = cap(Number((full.stats as any)[k] ?? 0));
+    if (!(a > 0)) continue;
+    const pct = (a - b) / a;
+    if (pct > tolerance && (!worst || pct > worst.pct)) worst = { key: k, pct };
+  }
+  return worst;
+}
+
+const setsText = (b: Build) => b.sets.map((x) => x.replace(/Set$/, "")).reduce<Record<string, number>>((m, x) => ({ ...m, [x]: (m[x] ?? 0) + 1 }), {});
+const describeSets = (b: Build) => Object.entries(setsText(b)).map(([k, n]) => (n > 1 ? `${k} ×${n}` : k)).join(" + ");
+
+/**
+ * Builds for one hero with "Use sets": full-set builds only, unless the best of
+ * them is more than SET_TOLERANCE lower on a target stat than the best
+ * unrestricted build, or no full-set build exists. Each build gets a setNote.
+ */
+export function setAwareBuilds(hero: Hero, hd: HeroData, items: Item[], request: OptimizeRequest, limit: number, opts: OptimizeOptions): Build[] {
+  const free = optimizeHero(hero, hd, items, { ...request, limit }, opts).builds;
+  if (request.sets?.length) return free; // the row already names its sets
+  const full = optimizeHero(hero, hd, items, { ...request, fullSets: true, limit }, opts).builds;
+  if (!full.length) return free.map((b) => ({ ...b, setNote: "No full-set build with this gear; sets are mixed." }));
+  if (!free.length) return full.map((b) => ({ ...b, setNote: `Full sets (${describeSets(b)}).` }));
+  const short = setShortfall(full[0], free[0], targetStatKeys(request));
+  if (!short) return full.map((b) => ({ ...b, setNote: `Full sets (${describeSets(b)}).` }));
+  const why = `Sets broken: ${STAT_LABEL[short.key] ?? short.key} would be ${Math.round(short.pct * 100)}% lower with full sets.`;
+  return [...free.map((b) => ({ ...b, setNote: why })), ...full.map((b) => ({ ...b, setNote: `Full sets (${describeSets(b)}).` }))].sort((a, b) => b.score - a.score).slice(0, limit);
 }
 
 export interface AccountAssignment {
@@ -56,10 +112,10 @@ export function lockedOutsideSet(items: Item[], req: AccountRequest): Set<string
 export function accountCandidates(hero: Hero, hd: HeroData, items: Item[], req: AccountRequest, heroIndex: number, opts: OptimizeOptions = {}): Build[] {
   const e = req.heroes[heroIndex];
   const K = req.buildsPerHero ?? 60;
-  const r = optimizeHero(hero, hd, items, { topPerSlot: 16, ...e.request, allowEquipped: true, limit: K }, {
-    ...opts, reserved: e.request.allowEquipped ? undefined : lockedOutsideSet(items, req),
-  });
-  return r.builds;
+  const request = { topPerSlot: 16, ...e.request, allowEquipped: true, limit: K };
+  const o = { ...opts, reserved: e.request.allowEquipped ? undefined : lockedOutsideSet(items, req) };
+  if (req.useSets) return setAwareBuilds(hero, hd, items, request, K, o);
+  return optimizeHero(hero, hd, items, request, o).builds;
 }
 
 export function optimizeAccount(
@@ -164,9 +220,10 @@ export function optimizeAccount(
         if (r.faster === c.e.hero.id) { const o = assignedSpd.get(r.slower); if (o != null) min.spd = Math.max(min.spd ?? 0, Math.ceil(o * m)); }
         if (r.slower === c.e.hero.id) { const o = assignedSpd.get(r.faster); if (o != null) max.spd = Math.min(max.spd ?? Infinity, Math.floor(o / m)); }
       }
-      let r = optimizeHero(c.e.hero, c.hd, items, { ...c.e.request, min, max, allowEquipped: true, limit: 1 }, { ...opts, reserved });
-      if (!r.builds.length && (min.spd != null || max.spd != null)) r = optimizeHero(c.e.hero, c.hd, items, { ...c.e.request, allowEquipped: true, limit: 1 }, { ...opts, reserved });
-      build = r.builds[0] ?? null;
+      const solve = (rq: OptimizeRequest) => (req.useSets ? setAwareBuilds(c.e.hero, c.hd, items, rq, 1, { ...opts, reserved }) : optimizeHero(c.e.hero, c.hd, items, rq, { ...opts, reserved }).builds);
+      let r = solve({ ...c.e.request, min, max, allowEquipped: true, limit: 1 });
+      if (!r.length && (min.spd != null || max.spd != null)) r = solve({ ...c.e.request, allowEquipped: true, limit: 1 });
+      build = r[0] ?? null;
       note = build ? "Solved after higher-priority heroes (top builds conflicted)." : "No build meets this hero's constraints with the remaining gear.";
       if (build) Object.values(build.items).forEach((x) => reserved.add(x as string));
       else violations.push(`${c.e.hero.name}: no valid build`);
@@ -174,7 +231,7 @@ export function optimizeAccount(
     if (build) assignedSpd.set(c.e.hero.id, build.stats.spd);
     assignments.push({
       heroId: c.e.hero.id, build, normScore: build ? Math.round((build.score / c.best) * 1000) / 1000 : 0,
-      movedIn: build ? movesFor(build, c.e.hero.id, itemOwner) : [], note,
+      movedIn: build ? movesFor(build, c.e.hero.id, itemOwner) : [], note: [build?.setNote, note].filter(Boolean).join(" ") || undefined,
     });
   });
 

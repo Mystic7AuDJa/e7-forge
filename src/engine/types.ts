@@ -121,6 +121,8 @@ export interface OptimizeRequest {
   max?: Partial<Record<keyof DerivedStats, number>>;
   /** Allowed set combos; each entry is a list of required sets (e.g. ["SpeedSet","CriticalSet"]). Empty = any. */
   sets?: string[][];
+  /** Only builds whose six pieces form finished sets: one 4-piece + one 2-piece, or three 2-piece bonuses. */
+  fullSets?: boolean;
   /** Weights for the objective; keys are DerivedStats fields. */
   weights?: Partial<Record<keyof DerivedStats, number>>;
   /** Allowed main stats per slot for Necklace/Ring/Boots. */
@@ -152,4 +154,6 @@ export interface Build {
   stats: DerivedStats;
   sets: string[];
   score: number;
+  /** Account-Wide Optimizer with "Use sets": why this build does or doesn't use full sets. */
+  setNote?: string;
 }

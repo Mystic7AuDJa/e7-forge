@@ -5,7 +5,7 @@ Gear optimizer for Epic Seven on Windows, built because Fribbels stopped
 getting updates. It reads gear and heroes from game traffic, so there's no
 export/import step.
 
-Version 0.1.8.
+Version 0.1.9.
 
 Install (portable build)
 ------------------------
@@ -218,6 +218,9 @@ Node 20+. The first run downloads the Electron runtime (~120 MB).
 
 Changelog
 ---------
+
+0.1.9
+- Account-Wide Optimizer: "Use sets" (on by default, remembered). Each hero gets full sets, one 4-piece plus one 2-piece set or three 2-piece bonuses (a 2-piece set may count twice), unless that leaves one of its target stats (weighted stats and minimums) more than 15% lower than the best mixed-set build. Part of a 4-piece set never counts. Each result says which happened, e.g. "Full sets (Destruction + Critical)" or "Sets broken: Speed would be 18% lower with full sets". Runs take about 1.5x as long, since each hero is solved both ways.
 
 0.1.8
 - Fix: special pack gear (codes like emp16_w, e.g. Psyche's Sublime Radiance set and Deferred Ascension Wings) was skipped as "unknown slot". The slot is now read from the end of the code.

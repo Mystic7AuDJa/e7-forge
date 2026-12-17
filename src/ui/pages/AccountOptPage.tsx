@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { HeroRoster } from "../HeroRoster";
 import { useForge } from "../state";
+import { SET_TOLERANCE } from "../../engine/account";
 import { Busy, fmt, HeroName, HeroSelect, ItemSummary, NoAccount, Num, Section, Toggle, SlotLabel, SetIcons } from "../components";
 import { baseRequest } from "../../engine/recommend";
 import type { OptimizeRequest } from "../../engine/types";
@@ -10,7 +11,9 @@ import { auraBonuses, fmtImprint, teamAuras } from "../../engine/imprint";
 interface Row { heroId: string; priority: number; request: OptimizeRequest; note: string }
 
 export default function AccountOptPage() {
-  const { account, heroById, hd, stats, api, toast, itemById, checked, setChecked, pageArg } = useForge();
+  const { account, heroById, hd, stats, api, toast, itemById, checked, setChecked, pageArg, settings, setSettings } = useForge();
+  // On unless turned off; the choice is saved between sessions.
+  const useSets = settings.accountUseSets ?? true;
   const [rows, setRows] = useState<Row[]>([]);
   const [objective, setObjective] = useState<"balanced" | "power" | "gs">("balanced");
   const [penalty, setPenalty] = useState(0.02);
@@ -56,7 +59,7 @@ export default function AccountOptPage() {
     try {
       const out = await api.optimizeAccount({ request: {
         heroes: rows.map((r) => ({ request: { ...r.request, allowEquipped: takeOutside, extraBonuses: auras.length ? extra : undefined }, priority: r.priority })),
-        objective, movePenalty: penalty, speedOrder: rules, buildsPerHero: 60,
+        objective, movePenalty: penalty, speedOrder: rules, buildsPerHero: 60, useSets,
       } });
       setRes(out);
     } catch (e: any) { toast(e.message, true); } finally { setBusy(false); }
@@ -98,6 +101,9 @@ export default function AccountOptPage() {
               </select>
             </label>
             <label className="field">Gear-move penalty (per item pulled from another hero)<Num value={penalty} step={0.01} onChange={(v) => setPenalty(v ?? 0)} /></label>
+            <span title={`Each hero gets full sets (4+2 or 2+2+2) unless that leaves one of its target stats more than ${Math.round(SET_TOLERANCE * 100)}% lower than the best mixed-set build.`}>
+              <Toggle on={useSets} onChange={(v) => setSettings({ accountUseSets: v })} label={`Use sets (full sets unless a target stat drops over ${Math.round(SET_TOLERANCE * 100)}%)`} />
+            </span>
             <Toggle on={takeOutside} onChange={setTakeOutside} label="Allow taking gear from heroes not selected" />
             {teamSized && <Toggle on={useAuras} onChange={setUseAuras} label="Treat as one team: apply Imprint Release from these heroes" />}
             {teamSized && useAuras && <span className="muted" style={{ fontSize: 12 }}>{auras.length
