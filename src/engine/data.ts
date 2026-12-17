@@ -56,3 +56,16 @@ export function pickGameData<T extends { herodata: Record<string, unknown> | nul
   const valid = results.filter((r): r is T & { herodata: Record<string, unknown> } => !!r.herodata && Object.keys(r.herodata).length >= 300);
   return valid.sort((a, b) => Object.keys(b.herodata).length - Object.keys(a.herodata).length)[0] ?? null;
 }
+
+/**
+ * Combines a downloaded data file with the bundled one. The set that knows more
+ * entries is the base (the download on a tie), and entries only the other one
+ * has are added, so an older download never hides heroes a newer app bundles.
+ */
+export function mergeGameData<T>(downloaded: Record<string, T> | null, bundled: Record<string, T>): Record<string, T> {
+  if (!downloaded) return bundled;
+  const [base, extra] = Object.keys(downloaded).length >= Object.keys(bundled).length ? [downloaded, bundled] : [bundled, downloaded];
+  const out = { ...base };
+  for (const [k, v] of Object.entries(extra)) if (!(k in out)) out[k] = v;
+  return out;
+}

@@ -22,6 +22,13 @@ and Bunny Girl Maid Cecilia. Earlier versions came from the RexQian fork
 (https://github.com/RexQian/Fribbels-Epic-7-Optimizer). No license declared
 upstream, so all rights stay with the authors.
 
+src/ui/public/portraits/Psyche.png
+----------------------------------
+
+Psyche's roster portrait, cropped from Epic Seven game art the user supplied,
+because Fribbels' image cache has no portrait for her yet. © Smilegate
+Megaport / Super Creative; personal use.
+
 data/imprints.json and data/hero-tags.json (Psyche)
 ---------------------------------------------------
 

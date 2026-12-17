@@ -4,13 +4,13 @@ import os from "node:os";
 import path from "node:path";
 import { Worker } from "node:worker_threads";
 import { importFribbels } from "../src/engine/importer";
-import { mergeScan, DEFAULT_CAPTURE_PORTS, DEFAULT_DECODER_URL } from "../src/engine/scan";
+import { mergeScan, skipReason, DEFAULT_CAPTURE_PORTS, DEFAULT_DECODER_URL } from "../src/engine/scan";
 import { parseRtaMeta } from "../src/engine/meta";
 import { parseMetaSnapshot } from "../src/engine/metaHistory";
 import { preferredSnapshot } from "../src/engine/e7analyzer";
 import { editItem } from "../src/engine/roi";
 import { keepManualFixes, removeItem } from "../src/engine/inventory";
-import { pickGameData } from "../src/engine/data";
+import { mergeGameData, pickGameData } from "../src/engine/data";
 import { mapCamping } from "../src/engine/camping";
 import { deriveTags, epic7dbSlug, parseEpic7dbHeroPage } from "../src/engine/tagger";
 import type { Account, Build, GearSlot } from "../src/engine/types";
@@ -62,10 +62,17 @@ function dataFile(name: string) {
   const user = path.join(userDataDir, name);
   return fs.existsSync(user) ? user : path.join(bundledData, name);
 }
+/** Hero and artifact data: "Update hero data" saves a copy in userData, merged with the bundled one (see mergeGameData). */
+function gameDataFile(name: string) {
+  const user = path.join(userDataDir, name);
+  let downloaded: Record<string, any> | null = null;
+  try { if (fs.existsSync(user)) downloaded = readJson(user); } catch { /* unreadable download: use the bundled copy */ }
+  return mergeGameData(downloaded, readJson(path.join(bundledData, name)));
+}
 function loadGameData() {
-  const herodata = readJson(dataFile("herodata.json"));
+  const herodata = gameDataFile("herodata.json");
   const tags = { ...readJson(dataFile("hero-tags.json")), ...store.heroTags() };
-  const artifacts = readJson(dataFile("artifactdata.json"));
+  const artifacts = gameDataFile("artifactdata.json");
   const imprints = readJson(dataFile("imprints.json"));
   // Bundled only: "Update hero data" refreshes artifact stats, not this effect text.
   let artifactInfo = {};
@@ -198,7 +205,7 @@ app.whenReady().then(async () => {
     saveSyncSample(raw);
     const { account: merged, report } = mergeScan(account, scan);
     setAccount(merged);
-    send("capture:synced", { trigger, report, buffers, kb, items: scan.items.length, heroes: scan.heroes.length, at: new Date().toISOString() });
+    send("capture:synced", { trigger, report, buffers, kb, items: scan.items.length, heroes: scan.heroes.length, skipped: scan.skipped, at: new Date().toISOString() });
   });
   registerIpc();
   await createWindow();
@@ -217,6 +224,10 @@ function saveSyncSample(raw: any) {
       units: top.map(scalars),
       itemFields: [...new Set((raw?.data ?? []).flatMap((i: any) => Object.keys(i ?? {})))].sort(),
       items: (raw?.data ?? []).slice(0, 3),
+      // Gear the converter drops, and level-88+ gear (new pack pieces), whole, to check how it's read.
+      skippedItems: (raw?.data ?? []).filter((i: any) => skipReason(i)).slice(0, 30).map((i: any) => ({ reason: skipReason(i), item: i })),
+      newGear: (raw?.data ?? []).filter((i: any) => !(Number(i?.level) < 88)).slice(0, 40),
+      gearWornByNewHeroes: units.filter((u: any) => u?.name && !gameData.herodata[u.name]).map((u: any) => ({ name: u.name, items: (raw?.data ?? []).filter((i: any) => String(i?.p) === String(u.id)) })),
     }, null, 1));
   } catch (e) { console.error("sync sample", e); }
 }

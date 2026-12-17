@@ -92,7 +92,9 @@ export function ForgeProvider({ children }: { children: React.ReactNode }) {
         setCapture((c) => ({ ...c, lastSync: s }));
         const r = s.report;
         const text = `${r.partial ? "Partial update: " : ""}${r.added} new, ${r.updated} updated${r.partial ? "" : `, ${r.removed} removed`} items · ${r.heroesAdded} new / ${r.heroesUpdated} updated heroes`;
-        logEntry({ at: s.at, trigger: s.trigger, ok: true, buffers: s.buffers, kb: s.kb, text });
+        const skips = Object.entries((s.skipped ?? {}) as Record<string, number>).map(([why, n]) => `${n} ${why}`);
+        const fullText = skips.length ? `${text} · items not imported: ${skips.join(", ")}` : text;
+        logEntry({ at: s.at, trigger: s.trigger, ok: true, buffers: s.buffers, kb: s.kb, text: fullText });
         toast(`Live Sync: ${text}`);
       });
       // Auto-syncs fire on any quiet spell in the game's traffic, so a miss is normal and only logged; Sync now reports it.

@@ -35,9 +35,15 @@ export function SlotLabel({ slot }: { slot: string }) {
   return <span className="slot-label"><SlotIcon slot={slot} />{slot}</span>;
 }
 
+/**
+ * Portraits shipped with the app, for heroes whose image Fribbels' cache doesn't
+ * have yet. Cropped from game art the user supplied; see THIRD_PARTY_NOTICES.txt.
+ */
+const LOCAL_PORTRAITS: Record<string, string> = { Psyche: "./portraits/Psyche.png" };
+
 export function HeroIcon({ name }: { name: string }) {
   const { init } = useForge();
-  const src = init.gameData.herodata[name]?.assets?.icon;
+  const src = LOCAL_PORTRAITS[name] ?? init.gameData.herodata[name]?.assets?.icon;
   return src ? <img src={src} alt="" loading="lazy" onError={(e) => ((e.target as HTMLImageElement).style.visibility = "hidden")} /> : <img alt="" />;
 }
 

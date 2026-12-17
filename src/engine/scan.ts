@@ -32,6 +32,17 @@ const r10 = (x: number) => Math.round(x * 10) / 10;
 
 export interface DecoderResponse { status: string; data?: any[]; units?: any[][] }
 
+/** Why convertRawItem would drop an item, or null if it reads fine. */
+export function skipReason(raw: any): string | null {
+  if (!raw || !Array.isArray(raw.op) || !raw.op.length) return "no stats";
+  if (!raw.f) return "no set";
+  if (!SET_BY_INGAME[raw.f]) return `unknown set "${raw.f}"`;
+  if (!(RANK_BY_GRADE[raw.g] && raw.g > 0)) return `unknown grade ${JSON.stringify(raw.g)}`;
+  const base = typeof raw.code === "string" ? raw.code.split("_")[0] : "";
+  if (!(raw.type && GEAR_BY_TYPE[raw.type]) && !GEAR_BY_LETTER[base[base.length - 1]]) return `unknown slot (type ${JSON.stringify(raw.type)}, code ${JSON.stringify(raw.code)})`;
+  return null;
+}
+
 export function convertRawItem(raw: any): any | null {
   if (!raw || !raw.f || !Array.isArray(raw.op) || !raw.op.length) return null;
   const rank = RANK_BY_GRADE[raw.g] ?? "Unknown";
@@ -88,7 +99,15 @@ export interface ScanConvertOptions {
 /** Decoder response -> Fribbels-format export usable by importFribbels(). */
 export function convertDecoderResponse(resp: DecoderResponse, o: ScanConvertOptions = {}) {
   if (resp.status !== "SUCCESS") throw new Error(`Decoder couldn't read the captured data. ${RELOAD_HINT}`);
-  const items = (resp.data ?? []).map(convertRawItem).filter((x) => x && x.enhance >= (o.minEnhance ?? 0));
+  // Count what gets dropped and why, so a sync that misses gear says so.
+  const skipped: Record<string, number> = {};
+  const items: any[] = [];
+  for (const raw of resp.data ?? []) {
+    const it = convertRawItem(raw);
+    if (!it) { const r = skipReason(raw) ?? "unreadable"; skipped[r] = (skipped[r] ?? 0) + 1; continue; }
+    if (it.enhance < (o.minEnhance ?? 0)) { const r = `below +${o.minEnhance} (Settings)`; skipped[r] = (skipped[r] ?? 0) + 1; continue; }
+    items.push(it);
+  }
   // Several unit lists can be captured; the longest is the full roster.
   const units = (resp.units ?? []).reduce<any[]>((best, u) => (Array.isArray(u) && u.length > best.length ? u : best), []);
   const wearing = new Set(items.map((i: any) => i.ingameEquippedId).filter(Boolean));
@@ -110,7 +129,7 @@ export function convertDecoderResponse(resp: DecoderResponse, o: ScanConvertOpti
     return { id, name: u.name, stars: u.g, awaken: u.z, level: u.lv ?? u.level ?? u.l, equipment, gameCp: gameCpOf(u) };
   });
   for (const it of items) it.equippedById = it.ingameEquippedId ?? null;
-  return { items, heroes };
+  return { items, heroes, skipped };
 }
 
 /** The decoder reads the data the game sends while loading in; screens opened later don't resend it. */

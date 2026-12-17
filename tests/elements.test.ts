@@ -58,3 +58,16 @@ describe("hero data update source", () => {
     expect(pickGameData([{ herodata: null, source: "a" }, { herodata: set(12), source: "b" }])).toBeNull();
   });
 });
+
+import { mergeGameData } from "../src/engine/data";
+describe("downloaded vs bundled hero data", () => {
+  it("never lets an older download hide heroes the app bundles", () => {
+    const bundled = { A: 1, B: 1, Psyche: 1 };
+    const download = { A: 2, B: 2 };
+    expect(mergeGameData(download, bundled)).toEqual({ A: 1, B: 1, Psyche: 1 });
+  });
+  it("keeps a newer, larger download and adds anything only the bundle has", () => {
+    expect(mergeGameData({ A: 2, B: 2, C: 2 }, { A: 1, Z: 1 })).toEqual({ A: 2, B: 2, C: 2, Z: 1 });
+    expect(mergeGameData(null, { A: 1 })).toEqual({ A: 1 });
+  });
+});

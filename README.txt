@@ -5,7 +5,7 @@ Gear optimizer for Epic Seven on Windows, built because Fribbels stopped
 getting updates. It reads gear and heroes from game traffic, so there's no
 export/import step.
 
-Version 0.1.7.
+Version 0.1.8.
 
 Install (portable build)
 ------------------------
@@ -218,6 +218,11 @@ Node 20+. The first run downloads the Electron runtime (~120 MB).
 
 Changelog
 ---------
+
+0.1.8
+- Fix: heroes added after your last "Update hero data" (Psyche, Nil, Bunny Girl Maid Cecilia) showed "no data", no element or class, and no build, because the downloaded copy of the hero data replaced the newer bundled one. The two are now merged: the larger set is used and heroes only the other knows are added.
+- Psyche has a portrait (Fribbels' image cache has none for her yet).
+- Live Sync: gear that can't be read is no longer dropped silently. The sync log lists how many items were skipped and why (unknown set, grade or slot, or below your minimum enhance), and last-sync-sample.json now keeps those items plus all level-88 gear and the gear of heroes the hero data doesn't know, so they can be checked.
 
 0.1.7
 - Aether element (Psyche): new filter chip and element colour, Aether in the Hunts/Abyss element lists, and element match-ups for all six elements (Aether beats Light and Dark; Fire, Ice and Earth beat Aether).

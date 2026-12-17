@@ -110,3 +110,14 @@ describe("partial gear scans", () => {
     expect(account.items).toHaveLength(most.length);
   });
 });
+
+describe("items the converter can't read", () => {
+  it("are counted by reason instead of vanishing", () => {
+    const odd = { id: 77, type: "weapon", f: "set_brand_new", g: 5, op: [["att", 103], ["speed", 4]] };
+    const nograde = { id: 78, type: "helm", f: "set_shield", g: 9, op: [["max_hp", 400], ["speed", 4]] };
+    const r = convertDecoderResponse({ status: "SUCCESS", data: [rawSword, odd, nograde], units: [] }, { minEnhance: 0 });
+    expect(r.items).toHaveLength(1);
+    expect(r.skipped).toEqual({ 'unknown set "set_brand_new"': 1, "unknown grade 9": 1 });
+    expect(convertDecoderResponse({ status: "SUCCESS", data: [rawSword], units: [] }, { minEnhance: 99 }).skipped).toEqual({ "below +99 (Settings)": 1 });
+  });
+});

@@ -65,7 +65,14 @@ export function createMockApi(): ForgeApi {
       for (const b of builds) { const h = acc.heroes.find((x) => x.id === b.heroId)!; for (const [s, id] of Object.entries(b.items)) { for (const o of acc.heroes) if (o.equipment[s as keyof Hero["equipment"]] === id) delete o.equipment[s as keyof Hero["equipment"]]; (h.equipment as any)[s] = id; const it = acc.items.find((i) => i.id === id); if (it) it.equippedById = h.id; } }
       emit("account:changed", {}); return true;
     },
-    addHero: async () => true,
+    addHero: async (name: string) => {
+      const h = (herodata as any)[name];
+      if (!h) throw new Error("Unknown hero");
+      need().heroes.push({ id: `local-${Date.now()}`, name, dataKey: name, rarity: h.rarity, attribute: h.attribute, role: h.role,
+        bonuses: { atk: 0, hp: 0, def: 0, atkPct: 0, hpPct: 0, defPct: 0, spd: 0, cr: 0, cd: 0, eff: 0, res: 0, finalAtkMult: 0, finalHpMult: 0, finalDefMult: 0 }, equipment: {} } as any);
+      emit("account:changed", {});
+      return true;
+    },
     snapshots: async () => [{ id: 1, at: account?.importedAt, source: "sample", heroes: account?.heroes.length, items: account?.items.length, avgGs: 0 }],
     restoreSnapshot: async () => true,
     captureDiagnostics: async () => ({ python: null, pythonVersion: null, scapy: null, npcap: null, platform: "browser", admin: null }),
