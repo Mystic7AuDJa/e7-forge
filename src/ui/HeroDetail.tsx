@@ -39,14 +39,14 @@ export function HeroHeader({ heroId, right }: { heroId: string; right?: React.Re
         </div>
         {right}
       </div>
-      {hero.artifactName && <ArtifactLine name={hero.artifactName} level={hero.artifact?.level} stats={hero.artifact} role={d?.role ?? hero.role} info={init.gameData.artifactInfo?.[hero.artifactName]} />}
+      {hero.artifactName && <ArtifactLine name={hero.artifactName} level={hero.artifact?.level} stats={hero.artifact} role={d?.role ?? hero.role} info={init.gameData.artifactInfo?.[hero.artifactName]} assumed={hero.artifact?.levelAssumed} />}
       <h3 style={{ marginTop: 10 }}>Current build</h3>
       <StatLine s={s} />
       {hero.gameCp != null && <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>In-game Combat Power: <b>{hero.gameCp.toLocaleString("en-US")}</b> (from the last Live Sync; it counts more than stats, so it runs higher than E7 Forge's CP).</div>}
       <div className="row" style={{ marginTop: 8 }}>
         <button className="small ghost" onClick={() => setShowGear(!showGear)}>{showGear ? "Hide" : "Show"} equipped gear</button>
         <button className="small ghost" onClick={() => setShowImprint(!showImprint)}>Memory Imprint: {imprintText(hero.imprint, d)}</button>
-        <button className="small ghost" onClick={() => setShowArtifact(!showArtifact)}>Artifact: {hero.artifact ? `${hero.artifact.name} +${hero.artifact.level}` : "not set"}</button>
+        <button className="small ghost" onClick={() => setShowArtifact(!showArtifact)}>Artifact: {hero.artifact ? `${hero.artifact.name} +${hero.artifact.level}${hero.artifact.levelAssumed ? " (level?)" : ""}` : "not set"}</button>
         <button className="small ghost" onClick={() => setShowBonus(!showBonus)}>{showBonus ? "Hide" : "Edit"} EE / other bonuses</button>
       </div>
       {showImprint && <ImprintEditor heroId={hero.id} key={"imp" + hero.id} />}
@@ -57,12 +57,13 @@ export function HeroHeader({ heroId, right }: { heroId: string; right?: React.Re
   );
 }
 
-function ArtifactLine({ name, level, stats, role, info }: { name: string; level?: number; stats?: { atk: number; hp: number; def: number }; role?: string; info?: import("../engine/dictionary").ArtifactInfo }) {
+function ArtifactLine({ name, level, stats, role, info, assumed }: { name: string; level?: number; stats?: { atk: number; hp: number; def: number }; role?: string; info?: import("../engine/dictionary").ArtifactInfo; assumed?: boolean }) {
   const fits = artifactFits(info, role);
   return (
     <div style={{ marginTop: 8, fontSize: 13 }}>
       <b>Artifact:</b> {name}{level != null && ` +${level}`}{info && <span className="muted"> ({info.class}, {info.stars}★)</span>}
       {stats && <span className="muted"> · {artifactStatText(stats)}</span>}
+      {assumed && <div className="warn" style={{ fontSize: 12 }}>Level not known: Live Sync sends artifact experience, not level, so +30 is assumed. Set the real level with the Artifact button.</div>}
       {info && <div className="muted" style={{ fontSize: 12 }}>{info.effect}</div>}
       {!fits && <div className="warn" style={{ fontSize: 12 }}>This artifact is for {info!.class} heroes: only its stats apply, not its effect.</div>}
     </div>

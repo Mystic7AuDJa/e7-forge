@@ -4,6 +4,7 @@
 // scanner.js (RexQian fork v1.12.9).
 import { importFribbels } from "./importer";
 import { keepManualFixes } from "./inventory";
+import { applyScannedArtifacts, type ArtifactBase, type ScannedArtifact } from "./artifact";
 import type { Account, Hero, Item } from "./types";
 
 export const DEFAULT_DECODER_URL = "https://krivpfvxi0.execute-api.us-west-2.amazonaws.com/dev/getItems";
@@ -47,7 +48,7 @@ export interface DecoderResponse { status: string; data?: any[]; units?: any[][]
 /** Why convertRawItem would drop an item, or null if it reads fine. */
 export function skipReason(raw: any): string | null {
   if (!raw || !Array.isArray(raw.op) || !raw.op.length) return "no stats";
-  if (!raw.f) return "artifacts (not gear)";
+  if (!raw.f) return "artifacts (read onto heroes, not gear)";
   if (!SET_BY_INGAME[raw.f]) return `unknown set "${raw.f}"`;
   if (!(RANK_BY_GRADE[raw.g] && raw.g > 0)) return `unknown grade ${JSON.stringify(raw.g)}`;
   if (!(raw.type && GEAR_BY_TYPE[raw.type]) && !slotFromCode(raw.code)) return `unknown slot (type ${JSON.stringify(raw.type)}, code ${JSON.stringify(raw.code)})`;
@@ -113,6 +114,11 @@ export function convertDecoderResponse(resp: DecoderResponse, o: ScanConvertOpti
   // Count what gets dropped and why, so a sync that misses gear says so.
   const skipped: Record<string, number> = {};
   const items: any[] = [];
+  // Artifacts arrive as set-less items with an "ef…" code; note who wears which.
+  const artifactsByWearer = new Map<string, ScannedArtifact>();
+  for (const raw of resp.data ?? []) {
+    if (!raw?.f && typeof raw?.code === "string" && /^ef/.test(raw.code) && raw.p) artifactsByWearer.set(String(raw.p), { code: raw.code, stars: raw.g, exp: Number(raw.e) || 0 });
+  }
   for (const raw of resp.data ?? []) {
     const it = convertRawItem(raw);
     if (!it) { const r = skipReason(raw) ?? "unreadable"; skipped[r] = (skipped[r] ?? 0) + 1; continue; }
@@ -137,7 +143,7 @@ export function convertDecoderResponse(resp: DecoderResponse, o: ScanConvertOpti
     const id = String(u.id);
     const equipment: Record<string, any> = {};
     for (const it of items) if (it.ingameEquippedId === id) equipment[it.gear] = it.id;
-    return { id, name: u.name, stars: u.g, awaken: u.z, level: u.lv ?? u.level ?? u.l, equipment, gameCp: gameCpOf(u) };
+    return { id, name: u.name, stars: u.g, awaken: u.z, level: u.lv ?? u.level ?? u.l, equipment, gameCp: gameCpOf(u), artifact: artifactsByWearer.get(id) ?? null };
   });
   for (const it of items) it.equippedById = it.ingameEquippedId ?? null;
   return { items, heroes, skipped };
@@ -146,7 +152,7 @@ export function convertDecoderResponse(resp: DecoderResponse, o: ScanConvertOpti
 /** The decoder reads the data the game sends while loading in; screens opened later don't resend it. */
 export const RELOAD_HINT = "The game sends your gear and heroes while loading into the lobby; opening Inventory or Heroes later doesn't resend them. With Live Sync on, go back to the title screen (or restart the game) and load in again.";
 
-export interface MergeReport { added: number; updated: number; removed: number; heroesAdded: number; heroesUpdated: number; partial?: boolean }
+export interface MergeReport { added: number; updated: number; removed: number; heroesAdded: number; heroesUpdated: number; partial?: boolean; artifacts?: number }
 
 /**
  * A gear scan with fewer items than this share of what's stored is treated as a
@@ -160,11 +166,14 @@ export const FULL_SCAN_SHARE = 0.6;
  * - Gear-only scans (no units) replace the item list and keep hero records, re-linking equipment by in-game ID.
  * - Hero scans add/update heroes by name; existing bonuses (artifact, imprint) entered by hand are kept.
  */
-export function mergeScan(existing: Account | null, scan: { items: any[]; heroes: any[] }): { account: Account; report: MergeReport } {
+export function mergeScan(existing: Account | null, scan: { items: any[]; heroes: any[] }, artifactsByCode?: Record<string, ArtifactBase>): { account: Account; report: MergeReport } {
   const { account: incoming } = importFribbels({ items: scan.items, heroes: scan.heroes }, "live-capture");
   const report: MergeReport = { added: 0, updated: 0, removed: 0, heroesAdded: 0, heroesUpdated: 0 };
+  // Hero name -> artifact worn in game (null = none), for heroes this scan carried.
+  const worn = new Map<string, ScannedArtifact | null>(scan.heroes.filter((h) => "artifact" in h).map((h) => [h.name, h.artifact ?? null]));
   if (!existing) {
     report.added = incoming.items.length; report.heroesAdded = incoming.heroes.length;
+    if (artifactsByCode) report.artifacts = applyScannedArtifacts(incoming.heroes, worn, artifactsByCode);
     return { account: incoming, report };
   }
   const oldIds = new Set(existing.items.map((i) => i.id));
@@ -202,6 +211,7 @@ export function mergeScan(existing: Account | null, scan: { items: any[]; heroes
       report.heroesAdded++;
     }
   }
+  if (artifactsByCode) report.artifacts = applyScannedArtifacts(heroes, worn, artifactsByCode);
   // Re-link equipment. In-game equipped IDs win; otherwise keep the previous assignment if the item still exists.
   const hasIngameLinks = items.some((i) => i.ingameEquippedId);
   if (incoming.items.length || (incoming.heroes.length && hasIngameLinks)) {

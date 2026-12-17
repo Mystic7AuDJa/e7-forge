@@ -220,6 +220,7 @@ Changelog
 ---------
 
 0.1.9
+- Live Sync reads artifacts: each hero gets the artifact it wears in game, matched by its code. Live Sync sends an artifact's experience, not its level, so an unenhanced one is +0 and an enhanced one is assumed +30 and flagged "(level?)" until you set the real level with the Artifact button; that level is then kept. An artifact you picked by hand is only replaced when the game shows the hero wearing a different one.
 - Account-Wide Optimizer: "Use sets" (on by default, remembered). Each hero gets full sets, one 4-piece plus one 2-piece set or three 2-piece bonuses (a 2-piece set may count twice), unless that leaves one of its target stats (weighted stats and minimums) more than 15% lower than the best mixed-set build. Part of a 4-piece set never counts. Each result says which happened, e.g. "Full sets (Destruction + Critical)" or "Sets broken: Speed would be 18% lower with full sets". Runs take about 1.5x as long, since each hero is solved both ways.
 
 0.1.8

@@ -91,7 +91,7 @@ export function ForgeProvider({ children }: { children: React.ReactNode }) {
       a.on("capture:synced", (s) => {
         setCapture((c) => ({ ...c, lastSync: s }));
         const r = s.report;
-        const text = `${r.partial ? "Partial update: " : ""}${r.added} new, ${r.updated} updated${r.partial ? "" : `, ${r.removed} removed`} items · ${r.heroesAdded} new / ${r.heroesUpdated} updated heroes`;
+        const text = `${r.partial ? "Partial update: " : ""}${r.added} new, ${r.updated} updated${r.partial ? "" : `, ${r.removed} removed`} items · ${r.heroesAdded} new / ${r.heroesUpdated} updated heroes${r.artifacts ? ` · ${r.artifacts} artifacts set` : ""}`;
         const skips = Object.entries((s.skipped ?? {}) as Record<string, number>).map(([why, n]) => `${n} ${why}`);
         const fullText = skips.length ? `${text} · items not imported: ${skips.join(", ")}` : text;
         logEntry({ at: s.at, trigger: s.trigger, ok: true, buffers: s.buffers, kb: s.kb, text: fullText });

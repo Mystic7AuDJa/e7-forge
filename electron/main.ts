@@ -204,7 +204,8 @@ app.whenReady().then(async () => {
   capture.on("autoOff", (e) => send("capture:autoOff", e));
   capture.on("scan", ({ scan, trigger, raw, buffers, kb }) => {
     saveSyncSample(raw);
-    const { account: merged, report } = mergeScan(account, scan);
+    const byCode = Object.fromEntries(Object.values(gameData.artifacts ?? {}).map((x: any) => [x.code, x]));
+    const { account: merged, report } = mergeScan(account, scan, byCode);
     setAccount(merged);
     send("capture:synced", { trigger, report, buffers, kb, items: scan.items.length, heroes: scan.heroes.length, skipped: scan.skipped, at: new Date().toISOString() });
   });

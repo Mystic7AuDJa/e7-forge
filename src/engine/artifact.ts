@@ -4,7 +4,13 @@
 import type { Hero } from "./types";
 
 export interface ArtifactBase { code: string; name: string; rarity: number; role: string; stats: { attack: number; health: number; defense: number } }
-export interface HeroArtifact { name: string; level: number; atk: number; hp: number; def: number }
+export interface HeroArtifact {
+  name: string; level: number; atk: number; hp: number; def: number;
+  /** "sync" when Live Sync put it on the hero; absent when chosen by hand or imported from a file. */
+  source?: "sync";
+  /** The level wasn't known (Live Sync sends artifact experience, not level) and +30 was assumed. */
+  levelAssumed?: boolean;
+}
 
 export const ARTIFACT_MAX_LEVEL = 30;
 /** Levels offered in the picker: every limit break (+3). */
@@ -21,4 +27,36 @@ export function artifactStats(a: ArtifactBase, level: number): HeroArtifact {
 /** Flat stats the hero's artifact adds (0 when none is set). */
 export function artifactBonus(hero: Pick<Hero, "artifact">) {
   return { atk: hero.artifact?.atk ?? 0, hp: hero.artifact?.hp ?? 0, def: hero.artifact?.def ?? 0 };
+}
+
+/** An artifact Live Sync saw on a hero: its code, stars and enhancement experience. */
+export interface ScannedArtifact { code: string; stars?: number; exp?: number }
+
+/**
+ * Puts the artifact each hero wears in game on that hero. The level is kept when
+ * the hero already has the same artifact (so a level set by hand stays). A new
+ * artifact with no experience is +0; otherwise +30 is assumed and flagged, since
+ * the sync carries experience, not level. A hand-picked artifact is only
+ * replaced when the game shows a different one. Returns how many heroes changed.
+ */
+export function applyScannedArtifacts(heroes: Hero[], worn: Map<string, ScannedArtifact | null>, byCode: Record<string, ArtifactBase>): number {
+  let changed = 0;
+  for (const h of heroes) {
+    if (!worn.has(h.name)) continue;
+    const a = worn.get(h.name);
+    if (!a) {
+      // Wearing nothing in game: drop only an artifact Live Sync had put there.
+      if (h.artifact?.source === "sync") { delete h.artifact; delete h.artifactName; changed++; }
+      continue;
+    }
+    const base = byCode[a.code];
+    if (!base) continue;
+    if (h.artifact?.name === base.name) continue;
+    const known = !a.exp;
+    const next: HeroArtifact = { ...artifactStats(base, known ? 0 : ARTIFACT_MAX_LEVEL), source: "sync", ...(known ? {} : { levelAssumed: true }) };
+    h.artifact = next;
+    h.artifactName = base.name;
+    changed++;
+  }
+  return changed;
 }
