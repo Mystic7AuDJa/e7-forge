@@ -10,6 +10,7 @@ import { parseMetaSnapshot } from "../src/engine/metaHistory";
 import { preferredSnapshot } from "../src/engine/e7analyzer";
 import { editItem } from "../src/engine/roi";
 import { keepManualFixes, removeItem } from "../src/engine/inventory";
+import { pickGameData } from "../src/engine/data";
 import { mapCamping } from "../src/engine/camping";
 import { deriveTags, epic7dbSlug, parseEpic7dbHeroPage } from "../src/engine/tagger";
 import type { Account, Build, GearSlot } from "../src/engine/types";
@@ -39,6 +40,7 @@ interface Settings {
   speedRng: number;
   roiTiers?: { S: number; A: number; B: number };
   roiFocus?: string;
+  gwDefTeams?: { id: string; heroIds: string[]; setAt: string }[];
 }
 const DEFAULT_SETTINGS: Settings = {
   capture: {
@@ -68,7 +70,7 @@ function loadGameData() {
   // Bundled only: "Update hero data" refreshes artifact stats, not this effect text.
   let artifactInfo = {};
   try { artifactInfo = readJson(path.join(bundledData, "artifact-dictionary.json")).artifacts; } catch { /* effect text is optional */ }
-  const source = fs.existsSync(path.join(userDataDir, "herodata.json")) ? store.get("data_source", "updated") : "bundled (RexQian fork v1.12.9-offline)";
+  const source = fs.existsSync(path.join(userDataDir, "herodata.json")) ? store.get("data_source", "updated") : "bundled (Fribbels game data, 2026-12-11)";
   gameData = { herodata, tags, imprints, artifacts, artifactInfo, source, heroCount: Object.keys(herodata).length };
 }
 
@@ -453,26 +455,29 @@ function registerIpc() {
   // game data updates
   ipcMain.handle("data:update", async () => {
     const tried: string[] = [];
-    let herodata: any = null, artifacts: any = null, source = "";
-    try {
-      const rel = await (await fetch("https://api.github.com/repos/RexQian/Fribbels-Epic-7-Optimizer/releases/latest", { headers: { "User-Agent": "e7-forge" } })).json() as { tag_name?: string };
-      const tag = rel.tag_name;
-      if (tag) {
-        const base = `https://raw.githubusercontent.com/RexQian/Fribbels-Epic-7-Optimizer/${tag}/data/cache/`;
-        tried.push(base);
+    // Both Fribbels' own data and the RexQian fork are tried; whichever knows more
+    // heroes wins, so a source that stopped updating can't hide new heroes.
+    const sources: { name: string; load: () => Promise<{ herodata: any; artifacts: any }> }[] = [
+      { name: "Fribbels game data", load: async () => {
+        const s3 = "https://e7-optimizer-game-data.s3-accelerate.amazonaws.com/";
+        const [h, a] = await Promise.all([fetch(s3 + "herodata.json"), fetch(s3 + "artifactdata.json")]);
+        return { herodata: h.ok ? await h.json() : null, artifacts: a.ok ? await a.json() : null };
+      } },
+      { name: "RexQian fork", load: async () => {
+        const rel = await (await fetch("https://api.github.com/repos/RexQian/Fribbels-Epic-7-Optimizer/releases/latest", { headers: { "User-Agent": "e7-forge" } })).json() as { tag_name?: string };
+        if (!rel.tag_name) return { herodata: null, artifacts: null };
+        const base = `https://raw.githubusercontent.com/RexQian/Fribbels-Epic-7-Optimizer/${rel.tag_name}/data/cache/`;
         const [h, a] = await Promise.all([fetch(base + "herodata.json"), fetch(base + "artifactdata.json")]);
-        if (h.ok) { herodata = await h.json(); source = `RexQian fork ${tag}`; }
-        if (a.ok) artifacts = await a.json();
-      }
-    } catch (e) { tried.push(`GitHub: ${(e as Error).message}`); }
-    if (!herodata) {
-      const s3 = "https://e7-optimizer-game-data.s3-accelerate.amazonaws.com/";
-      tried.push(s3);
-      const h = await fetch(s3 + "herodata.json");
-      if (h.ok) { herodata = await h.json(); source = "Fribbels S3"; }
-      const a = await fetch(s3 + "artifactdata.json"); if (a.ok) artifacts = await a.json();
-    }
-    if (!herodata || Object.keys(herodata).length < 300) throw new Error(`No valid hero data found (${tried.join("; ")})`);
+        return { herodata: h.ok ? await h.json() : null, artifacts: a.ok ? await a.json() : null };
+      } },
+    ];
+    const results = await Promise.all(sources.map(async (s) => {
+      try { const r = await s.load(); if (!r.herodata) tried.push(`${s.name}: no hero data`); return { ...r, source: s.name }; }
+      catch (e) { tried.push(`${s.name}: ${(e as Error).message}`); return { herodata: null, artifacts: null, source: s.name }; }
+    }));
+    const best = pickGameData(results);
+    if (!best) throw new Error(`No valid hero data found (${tried.join("; ")})`);
+    const { herodata, artifacts, source } = best;
     const before = gameData.heroCount;
     fs.mkdirSync(userDataDir, { recursive: true });
     fs.writeFileSync(path.join(userDataDir, "herodata.json"), JSON.stringify(herodata));

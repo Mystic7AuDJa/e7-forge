@@ -5,10 +5,8 @@ export const CLASS_LABEL: Record<string, string> = {
   warrior: "Warrior", knight: "Knight", assassin: "Thief", ranger: "Ranger", mage: "Mage", manauser: "Soul Weaver",
 };
 
-// herodata calls Earth "wind"; guides say earth / water.
-export const ELEMENT_LABEL: Record<string, string> = {
-  fire: "Fire", ice: "Ice", wind: "Earth", earth: "Earth", water: "Ice", light: "Light", dark: "Dark",
-};
+import { ELEMENT_LABEL } from "./elements";
+export { ELEMENT_LABEL };
 
 export const classLabel = (r?: string | null) => (r ? CLASS_LABEL[r] ?? cap(r) : "");
 export const elementLabel = (e?: string | null) => (e ? ELEMENT_LABEL[e.toLowerCase()] ?? cap(e) : "");

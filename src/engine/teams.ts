@@ -1,3 +1,4 @@
+import { hasAdvantage, normElement } from "./elements";
 // Team score = role coverage for the content + pairwise synergies + element fit
 // + how geared each hero already is. Weights below are hand-tuned, not fitted.
 import { optimizeAccount, type AccountResult } from "./account";
@@ -33,16 +34,9 @@ const ARCH_VALUE: Record<Content, Partial<Record<Archetype, number>>> = {
   pve: { crit_dps: 1.6, hp_bruiser: 1.6, def_bruiser: 1.4, support: 1.8, tank: 1.2, debuffer: 1 },
 };
 
-/** attacker element -> element it beats. herodata uses "wind" for Earth. */
 const STAT_SHORT: Record<string, string> = { spd: "Spd", cr: "CR", eff: "Eff", res: "Res", hp: "HP", atk: "Atk", def: "Def" };
 
-const ELEMENT_ADV: Record<string, string> = { fire: "wind", wind: "ice", ice: "fire", light: "dark", dark: "light" };
-/** Normalizes guide spellings (earth, water, ...) to herodata elements. */
-export function normElement(e?: string | null): string | undefined {
-  if (!e) return undefined;
-  const x = e.toLowerCase();
-  return ({ earth: "wind", grass: "wind", nature: "wind", water: "ice", cold: "ice", red: "fire" } as Record<string, string>)[x] ?? x;
-}
+export { normElement };
 
 export interface TeamCandidate {
   hero: Hero; hd: HeroData; archetype: Archetype; current: DerivedStats; readiness: number;
@@ -93,8 +87,8 @@ export function analyzeTeam(members: TeamCandidate[], content: Content, enemyEle
   if (members.filter((m) => m.hd.tags.includes("provoke")).length > 1) warnings.push("Multiple provokers: only one provoke can be active.");
 
   if (enemyElement) {
-    const adv = members.filter((m) => ELEMENT_ADV[m.hd.attribute] === enemyElement).length;
-    const disadv = members.filter((m) => ELEMENT_ADV[enemyElement] === m.hd.attribute).length;
+    const adv = members.filter((m) => hasAdvantage(m.hd.attribute, enemyElement)).length;
+    const disadv = members.filter((m) => hasAdvantage(enemyElement, m.hd.attribute)).length;
     score += adv * 0.8 - disadv * 0.8;
     if (adv) synergies.push(`${adv} hero(es) with elemental advantage vs ${elementLabel(enemyElement)}.`);
     if (disadv) warnings.push(`${disadv} hero(es) at elemental disadvantage vs ${elementLabel(enemyElement)}.`);

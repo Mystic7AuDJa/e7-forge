@@ -92,6 +92,7 @@ export function effectiveBonuses(hero: Hero, hd: HeroData, extra?: Partial<HeroB
 const SLOT: Record<string, string> = { t: "top", b: "bottom", l: "left", r: "right" };
 export function positionLabel(code: string) {
   if (code === "all") return "all allies";
+  if (code === "?") return "allies on certain tiles (check the hero's imprint screen)";
   const slots = [...code].map((c) => SLOT[c]).filter(Boolean);
   return slots.length ? `allies in the ${slots.join(" and ")} slot${slots.length > 1 ? "s" : ""}` : `positions "${code}"`;
 }

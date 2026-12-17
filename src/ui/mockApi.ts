@@ -45,7 +45,7 @@ export function createMockApi(): ForgeApi {
   return {
     init: async () => ({
       version: "0.1.0-preview", workers: 1, runtime: { electron: "preview", chrome: navigator.userAgent.match(/Chrome\/([\d.]+)/)?.[1] ?? "?", node: "n/a" }, platform: "browser", settings, account,
-      gameData: { herodata: herodata as any, tags: heroTags as any, imprints: imprintsJson as any, artifacts: artifactJson as any, artifactInfo: artifactDict.artifacts as any, source: "bundled (RexQian fork v1.12.9-offline)", heroCount: Object.keys(herodata).length },
+      gameData: { herodata: herodata as any, tags: heroTags as any, imprints: imprintsJson as any, artifacts: artifactJson as any, artifactInfo: artifactDict.artifacts as any, source: "bundled (Fribbels game data, 2026-12-11)", heroCount: Object.keys(herodata).length },
       capture: { state: "off", error: null },
     }),
     setSettings: async (s) => (settings = { ...settings, ...s, capture: { ...settings.capture, ...(s.capture ?? {}) } }),

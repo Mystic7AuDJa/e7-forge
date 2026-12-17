@@ -1,3 +1,4 @@
+import { hasAdvantage } from "./elements";
 // Counter planner: Arena (vs AI defense, 4 heroes) and Guild War defense (3).
 //
 // Enemy builds: community builds carry no rank/points, so an enemy's build is
@@ -147,7 +148,6 @@ export function speedRace(mine: { name: string; spd: number; hd?: HeroData }[], 
   };
 }
 
-const ELEMENT_ADV: Record<string, string> = { fire: "earth", earth: "ice", ice: "fire", light: "dark", dark: "light" };
 
 export interface CounterTeam {
   heroIds: string[];
@@ -172,7 +172,7 @@ export function counterTeams(cands: TeamCandidate[], enemies: EnemyEstimate[], m
   const soloValue = (c: TeamCandidate) => {
     let v = c.readiness * 3;
     for (const t of threats) if (c.hd.tags.some((x) => t.answers.includes(x))) v += t.severity;
-    v += enemyEls.filter((el) => ELEMENT_ADV[c.hd.attribute] === el).length * 0.8 - enemyEls.filter((el) => ELEMENT_ADV[el] === c.hd.attribute).length * 0.8;
+    v += enemyEls.filter((el) => hasAdvantage(c.hd.attribute, el)).length * 0.8 - enemyEls.filter((el) => hasAdvantage(el, c.hd.attribute)).length * 0.8;
     return v;
   };
   const must = cands.filter((c) => o.mustInclude?.includes(c.hero.id));
@@ -198,7 +198,7 @@ export function counterTeams(cands: TeamCandidate[], enemies: EnemyEstimate[], m
       if (by.length) { answered.push({ threat: t.label, by }); s += t.severity * 1.6; } else { unanswered.push(t.label); s -= t.severity * 0.8; }
     }
     let adv = 0, dis = 0;
-    for (const m of team) for (const el of enemyEls) { if (ELEMENT_ADV[m.hd.attribute] === el) adv++; if (ELEMENT_ADV[el] === m.hd.attribute) dis++; }
+    for (const m of team) for (const el of enemyEls) { if (hasAdvantage(m.hd.attribute, el)) adv++; if (hasAdvantage(el, m.hd.attribute)) dis++; }
     s += adv * 0.5 - dis * 0.6;
     return { team, s, answered, unanswered, adv, dis, syn };
   };

@@ -2,15 +2,14 @@ import React, { useMemo, useState } from "react";
 import { fmt, HeroIcon } from "./components";
 import { useForge } from "./state";
 import type { Hero } from "../engine/types";
+import { ELEMENTS, ELEMENT_COLOR, ELEMENT_LABEL, normElement } from "../engine/elements";
 
-const ELEMENTS = ["fire", "ice", "earth", "light", "dark"] as const;
 const ROLES: { k: string; label: string }[] = [
   { k: "warrior", label: "Warrior" }, { k: "knight", label: "Knight" }, { k: "assassin", label: "Thief" },
   { k: "ranger", label: "Ranger" }, { k: "mage", label: "Mage" }, { k: "manauser", label: "Soul Weaver" },
 ];
-const EL_COLOR: Record<string, string> = { fire: "#e8664d", ice: "#5aa8f0", earth: "#6cc56a", wind: "#6cc56a", light: "#e9c95b", dark: "#a674e0" };
-// Game data calls Earth "wind".
-const elKey = (a?: string) => (a === "wind" ? "earth" : a ?? "");
+const EL_COLOR = ELEMENT_COLOR;
+const elKey = (a?: string) => normElement(a) ?? "";
 
 export function heroLevelText(h: Hero) {
   const parts: string[] = [];
@@ -66,10 +65,10 @@ export function HeroRoster(props: {
         <span className="muted">{rows.length} of {account?.heroes.length ?? 0}</span>
       </div>
       <input placeholder="Search heroes…" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: "100%" }} />
-      <div className="roster-filters">
+      <div className="roster-filters elements">
         {ELEMENTS.map((x) => (
           <button key={x} type="button" className={"chip" + (el === x ? " on" : "")} onClick={() => setEl(el === x ? "" : x)} title={x}>
-            <span className="el-dot" style={{ background: EL_COLOR[x] }} />{x[0].toUpperCase() + x.slice(1)}
+            <span className="el-dot" style={{ background: EL_COLOR[x] }} />{ELEMENT_LABEL[x]}
           </button>
         ))}
       </div>

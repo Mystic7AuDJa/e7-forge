@@ -50,3 +50,9 @@ export function findHeroData(db: HeroDb, name: string): HeroData | undefined {
   for (const [k, v] of db) if (norm(k) === n) return v;
   return undefined;
 }
+
+/** Of several downloaded hero data sets, the one that knows the most heroes (at least 300, to reject a broken download). */
+export function pickGameData<T extends { herodata: Record<string, unknown> | null }>(results: T[]): (T & { herodata: Record<string, unknown> }) | null {
+  const valid = results.filter((r): r is T & { herodata: Record<string, unknown> } => !!r.herodata && Object.keys(r.herodata).length >= 300);
+  return valid.sort((a, b) => Object.keys(b.herodata).length - Object.keys(a.herodata).length)[0] ?? null;
+}
