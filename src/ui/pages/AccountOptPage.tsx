@@ -10,6 +10,25 @@ import { auraBonuses, fmtImprint, teamAuras } from "../../engine/imprint";
 import { artifactsByCode, loadRecs, planArtifacts } from "../artifactPlan";
 import { ArtifactResult } from "../ArtifactResult";
 
+/** Per-hero stat bounds shown in the Selected heroes table (ER = Effect Resistance). */
+const BOUNDS: { k: "spd" | "hp" | "def" | "cr" | "cd" | "eff" | "res"; max: boolean; label: string; title: string }[] = [
+  { k: "spd", max: false, label: "Min Spd", title: "Minimum Speed" },
+  { k: "spd", max: true, label: "Max Spd", title: "Maximum Speed" },
+  { k: "hp", max: false, label: "Min HP", title: "Minimum Health" },
+  { k: "def", max: false, label: "Min Def", title: "Minimum Defense" },
+  { k: "cr", max: false, label: "Min CR", title: "Minimum Critical Hit Chance" },
+  { k: "cr", max: true, label: "Max CR", title: "Maximum Critical Hit Chance (e.g. to stay under 100% on a hero that doesn't need more)" },
+  { k: "eff", max: false, label: "Min Eff", title: "Minimum Effectiveness" },
+  { k: "res", max: false, label: "Min ER", title: "Minimum Effect Resistance" },
+  { k: "cd", max: false, label: "Min CD", title: "Minimum Critical Hit Damage" },
+];
+
+/** Drops cleared bounds so an empty box doesn't count as a limit. */
+const bounds = (o?: Record<string, number | undefined>) => {
+  const out = Object.fromEntries(Object.entries(o ?? {}).filter(([, v]) => v != null && !isNaN(v)));
+  return Object.keys(out).length ? out : undefined;
+};
+
 interface Row { heroId: string; priority: number; request: OptimizeRequest; note: string }
 
 export default function AccountOptPage() {
@@ -72,7 +91,7 @@ export default function AccountOptPage() {
       }
       setBusyLabel("Gearing heroes…");
       const out = await api.optimizeAccount({ request: {
-        heroes: rows.map((r) => ({ request: { ...r.request, allowEquipped: takeOutside, extraBonuses: auras.length ? extra : undefined, artifactCandidates: cands.get(r.heroId) }, priority: r.priority })),
+        heroes: rows.map((r) => ({ request: { ...r.request, min: bounds(r.request.min), max: bounds(r.request.max), allowEquipped: takeOutside, extraBonuses: auras.length ? extra : undefined, artifactCandidates: cands.get(r.heroId) }, priority: r.priority })),
         objective, movePenalty: penalty, speedOrder: rules, buildsPerHero: 60, useSets,
       } });
       setRes(out);
@@ -87,17 +106,16 @@ export default function AccountOptPage() {
       <Section title="Selected heroes" right={<span className="muted">Priority decides who wins shared gear</span>}>
         {!rows.length ? <span className="muted">Select heroes on the left to gear them together (e.g. your RTA roster). PvP and PvE pages can pre-select heroes here.</span> : (
           <table>
-            <thead><tr><th>Hero</th><th className="num">Priority</th><th className="num">Min Spd</th><th className="num">Max Spd</th><th className="num">Min CR</th><th className="num">Min Eff</th><th>Profile</th><th /></tr></thead>
+            <thead><tr><th>Hero</th><th className="num">Priority</th>{BOUNDS.map((c) => <th key={c.label} className="num" title={c.title}>{c.label}</th>)}<th className="profile-col">Profile</th><th /></tr></thead>
             <tbody>{rows.map((r, i) => (
               <tr key={r.heroId}>
-                <td><HeroName hero={heroById.get(r.heroId)!} /></td>
+                <td title={r.note}><HeroName hero={heroById.get(r.heroId)!} /></td>
                 <td className="num"><Num value={r.priority} width={60} onChange={(v) => upd(i, (x) => ({ ...x, priority: v ?? 1 }))} /></td>
-                {(["spd", "spd", "cr", "eff"] as const).map((k, j) => {
-                  const isMax = j === 1;
+                {BOUNDS.map(({ k, max: isMax, label }) => {
                   const bag = isMax ? r.request.max ?? {} : r.request.min ?? {};
-                  return <td key={j} className="num"><Num value={bag[k]} width={64} onChange={(v) => upd(i, (x) => ({ ...x, request: { ...x.request, [isMax ? "max" : "min"]: { ...(isMax ? x.request.max : x.request.min), [k]: v } } }))} /></td>;
+                  return <td key={label} className="num compact"><Num value={bag[k]} width={k === "hp" ? 64 : 50} onChange={(v) => upd(i, (x) => ({ ...x, request: { ...x.request, [isMax ? "max" : "min"]: { ...(isMax ? x.request.max : x.request.min), [k]: v } } }))} /></td>;
                 })}
-                <td className="muted" style={{ whiteSpace: "normal", maxWidth: 280 }}>{r.note}</td>
+                <td className="muted profile-col" style={{ whiteSpace: "normal", maxWidth: 240, fontSize: 12 }}>{r.note}</td>
                 <td><a onClick={() => setChecked(checked.filter((x) => x !== r.heroId))}>Remove</a></td>
               </tr>
             ))}</tbody>

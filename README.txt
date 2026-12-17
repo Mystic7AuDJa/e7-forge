@@ -5,7 +5,7 @@ Gear optimizer for Epic Seven on Windows, built because Fribbels stopped
 getting updates. It reads gear and heroes from game traffic, so there's no
 export/import step.
 
-Version 0.1.10.
+Version 0.1.11.
 
 Install (portable build)
 ------------------------
@@ -218,6 +218,12 @@ Node 20+. The first run downloads the Electron runtime (~120 MB).
 
 Changelog
 ---------
+
+0.1.11
+- Fix: recommended artifacts never showed in the desktop app. The app didn't pass the artifact list from the game data to its window, so no recommendation could be matched (the browser preview had it, which is why it passed there). This also left the hero Artifact picker's list and the artifact names on Compare Builds Against Community empty; both work now.
+- Account-Wide Optimizer, Selected heroes: new bounds Min HP, Min Def, Max CR, Min ER (Effect Resistance) and Min CD, beside Min/Max Spd, Min CR and Min Eff. An empty box is no limit.
+- In windows narrower than 1800 px the Profile column is hidden to make room; hover a hero's name to read it.
+- The desktop self-test now runs the Account-Wide Optimizer through the window and fails if a result has no artifact line.
 
 0.1.10
 - Recommended artifacts, on by default in the Account-Wide Optimizer ("Use recommended artifacts") and the Hero Optimizer ("Try recommended artifacts"); one setting for both, remembered. For each hero the top 5 artifacts are ranked from Champion+ RTA hero/artifact picks (weekly snapshot) and then the most-used artifacts in the community's builds for that hero. The highest-ranked one you own is used; if you own none of the five, the owned artifact nearest the top pick (same class or any class, similar Attack/Health balance) is used instead.

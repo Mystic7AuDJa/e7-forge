@@ -12,7 +12,7 @@ import { importFribbels } from "../src/engine/importer";
 import { planArtifacts } from "../src/ui/artifactPlan";
 import type { Hero } from "../src/engine/types";
 
-const byCode = Object.fromEntries(Object.values(artifactdata as Record<string, any>).map((a) => [a.code, a]));
+const byCode: Record<string, any> = Object.fromEntries(Object.values(artifactdata as Record<string, any>).map((a) => [a.code, a]));
 const warrior = { id: "h1", name: "Test Warrior", role: "warrior" } as unknown as Hero;
 const heroes = new Map([[warrior.id, warrior]]);
 const own = (code: string, id = code, exp = 100000, wearerId: string | null = null): OwnedArtifact => ({ id, code, stars: 5, exp, wearerId });

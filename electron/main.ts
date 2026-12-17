@@ -180,9 +180,20 @@ async function runSmoke(w: BrowserWindow, dir: string) {
   console.log("SMOKE account", JSON.stringify({ assigned: acc.assignments.filter((a: any) => a.build).length, moved: acc.movedItems, ms: acc.ms }));
   const teams = await js(`window.forge.teams({ content: "rta", options: { top: 2 } })`);
   console.log("SMOKE teams", teams.length, teams[0]?.report.score);
-  await js(`[...document.querySelectorAll(".nav")].find(n => n.textContent.startsWith("Heroes")).click()`);
+  await js(`[...document.querySelectorAll(".nav")].find(n => n.textContent.startsWith("Heroes"))?.click()`);
   await wait(1200); await shot("smoke-heroes");
   console.log("SMOKE snapshots", (await js("window.forge.snapshots()")).length);
+  // Account-Wide Optimizer through the real UI: every result should carry an artifact line.
+  await js(`[...document.querySelectorAll(".nav")].find(n => n.textContent.includes("Account-Wide"))?.click()`);
+  await wait(1200);
+  await js(`[...document.querySelectorAll(".roster-row")].slice(0, 3).forEach(r => r.click())`);
+  await wait(800);
+  await js(`[...document.querySelectorAll("button")].find(b => b.textContent === "Gear heroes").click()`);
+  for (let i = 0; i < 240 && !(await js(`!!document.querySelector(".pill.info") && document.body.innerText.includes("Team score")`)); i++) await wait(500);
+  const arts = await js(`[...document.querySelectorAll(".artifact-result")].map(e => e.textContent)`);
+  console.log("SMOKE awo artifacts", JSON.stringify(arts));
+  if (!arts.length) throw new Error("Account-Wide Optimizer results have no artifact line");
+  await shot("smoke-awo");
   store.flush();
   console.log("SMOKE OK");
   app.exit(0);
@@ -255,7 +266,7 @@ app.on("window-all-closed", () => { shutdown(); app.quit(); });
 function registerIpc() {
   ipcMain.handle("app:init", () => ({
     version: app.getVersion(), workers: POOL, killedPrior, runtime: { electron: process.versions.electron, chrome: process.versions.chrome, node: process.versions.node }, platform: process.platform, settings, account,
-    gameData: { herodata: gameData.herodata, tags: gameData.tags, imprints: gameData.imprints, source: gameData.source, heroCount: gameData.heroCount },
+    gameData: { herodata: gameData.herodata, tags: gameData.tags, imprints: gameData.imprints, artifacts: gameData.artifacts, artifactInfo: gameData.artifactInfo, source: gameData.source, heroCount: gameData.heroCount },
     capture: { state: capture.state, error: capture.lastError },
   }));
 
