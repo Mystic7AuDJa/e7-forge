@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { SETS, STAT_LABEL } from "../engine/constants";
 import type { DerivedStats, Hero, Item } from "../engine/types";
 import { useForge } from "./state";
@@ -208,5 +208,46 @@ export function SortTh({ k, label, sort, onSort, num, text, title }: {
     <th className={(num ? "num " : "") + "sortable" + (active ? " active" : "")} onClick={() => onSort(k, text)} title={title ?? "Click to sort"} aria-sort={active ? (sort.dir === 1 ? "ascending" : "descending") : "none"}>
       {label}<span className="sort-arrow">{active ? (sort.dir === 1 ? "▲" : "▼") : "↕"}</span>
     </th>
+  );
+}
+
+/**
+ * Page-level tabs that keep long pages within one screen. The chosen tab is
+ * remembered per page (memoryKey) in this browser profile.
+ */
+export function useTab<T extends string>(memoryKey: string, tabs: readonly T[], initial: T): [T, (t: T) => void] {
+  const [tab, setTabState] = useState<T>(() => {
+    try { const v = localStorage.getItem("tab:" + memoryKey) as T | null; return v && tabs.includes(v) ? v : initial; } catch { return initial; }
+  });
+  const setTab = (t: T) => { setTabState(t); try { localStorage.setItem("tab:" + memoryKey, t); } catch { /* not kept */ } };
+  return [tabs.includes(tab) ? tab : initial, setTab];
+}
+
+export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: T; label: React.ReactNode }[]; value: T; onChange: (t: T) => void }) {
+  return (
+    <div className="seg page-tabs" role="tablist">
+      {tabs.map((t) => <button key={t.id} role="tab" aria-selected={value === t.id} className={value === t.id ? "on" : ""} onClick={() => onChange(t.id)}>{t.label}</button>)}
+    </div>
+  );
+}
+
+/** Splits a list into pages; the page resets when the list's length changes. */
+export function usePaged<T>(rows: T[], size: number) {
+  const [page, setPage] = useState(0);
+  const pages = Math.max(1, Math.ceil(rows.length / size));
+  const p = Math.min(page, pages - 1);
+  useEffect(() => setPage(0), [rows.length, size]);
+  return { rows: rows.slice(p * size, p * size + size), page: p, pages, setPage, total: rows.length, size };
+}
+
+export function Pager({ paged, noun = "items" }: { paged: { page: number; pages: number; setPage: (n: number) => void; total: number; size: number }; noun?: string }) {
+  if (paged.pages <= 1) return null;
+  const from = paged.page * paged.size + 1, to = Math.min(paged.total, from + paged.size - 1);
+  return (
+    <span className="row pager" style={{ gap: 6 }}>
+      <button className="small ghost" disabled={paged.page === 0} onClick={() => paged.setPage(paged.page - 1)} aria-label="Previous page">◀</button>
+      <span className="muted" style={{ fontSize: 12 }}>{from}–{to} of {paged.total} {noun}</span>
+      <button className="small ghost" disabled={paged.page >= paged.pages - 1} onClick={() => paged.setPage(paged.page + 1)} aria-label="Next page">▶</button>
+    </span>
   );
 }

@@ -64,7 +64,7 @@ export default function AccountOptPage() {
 
   return (
     <div className="with-roster">
-    <HeroRoster mode="multi" checked={checked} onCheck={setChecked} title="Heroes to Gear" height="calc(100vh - 330px)" />
+    <HeroRoster mode="multi" checked={checked} onCheck={setChecked} title="Heroes to Gear" height="calc(100vh - 376px)" />
     <div className="stack">
       <div><h1>Account-Wide Optimizer</h1><p className="sub">Gear multiple heroes at once so they don't fight over the same gear. Higher priority wins conflicts; speed rules keep your tuning intact.</p></div>
       <Section title="Selected heroes" right={<span className="muted">Priority decides who wins shared gear</span>}>

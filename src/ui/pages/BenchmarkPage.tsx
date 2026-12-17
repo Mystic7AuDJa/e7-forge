@@ -62,9 +62,9 @@ export default function BenchmarkPage() {
               <table><tbody>{r.commonSets.map((s) => <tr key={s.sets}><td>{s.sets}</td><td style={{ width: "45%" }}><div className="bar"><span style={{ width: pct(s.share) }} /></div></td><td className="num">{pct(s.share)}</td></tr>)}</tbody></table>
             </Section>
             <Section title="Within your account">
-              <p>Speed: faster than {100 - localTop("spd")}% of your heroes' current builds.</p>
-              <p>Gear score: higher than {100 - localTop("gs")}% of your heroes.</p>
-              <p className="muted" style={{ fontSize: 12 }}>Most common artifacts: {r.commonArtifacts.length ? r.commonArtifacts.map((a, i) => {
+              <p style={{ margin: "0 0 6px" }}>Speed: faster than {100 - localTop("spd")}% of your heroes' current builds.</p>
+              <p style={{ margin: "0 0 6px" }}>Gear score: higher than {100 - localTop("gs")}% of your heroes.</p>
+              <p className="muted" style={{ fontSize: 12, margin: 0 }}>Most common artifacts: {r.commonArtifacts.length ? r.commonArtifacts.map((a, i) => {
                 const name = artifactName(a.code);
                 return <span key={a.code} title={init.gameData.artifactInfo?.[name]?.effect}>{i ? ", " : ""}{name} ({pct(a.share)})</span>;
               }) : "—"}</p>

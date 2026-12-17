@@ -120,7 +120,7 @@ export function cleaveViable(cands: TeamCandidate[]) {
   return dps.length >= 2 && enablers.length >= 1;
 }
 
-export function suggestPvp(cands: TeamCandidate[], meta: Map<string, MetaInfo>, mode: PvpMode, o: { style?: TeamStyle; top?: number; pool?: number; mustInclude?: string[]; draft?: DraftData | null } = {}) {
+export function suggestPvp(cands: TeamCandidate[], meta: Map<string, MetaInfo>, mode: PvpMode, o: { style?: TeamStyle; top?: number; pool?: number; mustInclude?: string[]; exclude?: string[]; draft?: DraftData | null } = {}) {
   const size = PVP_SIZE[mode];
   const content = CONTENT[mode];
   const mi = (c: TeamCandidate) => meta.get(c.hero.dataKey || c.hero.name) ?? meta.get(c.hd.name);
@@ -128,7 +128,9 @@ export function suggestPvp(cands: TeamCandidate[], meta: Map<string, MetaInfo>, 
   const viable = cleaveViable(cands);
   if (mode === "gw_off" && style === "auto") style = viable ? "cleave" : "bruiser";
 
-  let pool = cands.slice();
+  // Heroes already committed elsewhere (e.g. set Guild War defense teams) are never suggested.
+  const off = new Set(o.exclude ?? []);
+  let pool = cands.filter((c) => !off.has(c.hero.id));
   const excluded: string[] = [];
   if (mode === "gw_off" && style === "cleave") {
     for (const c of pool) if (isPureSustain(c)) excluded.push(c.hero.name);

@@ -16,9 +16,18 @@ Hero portraits are loaded from their URLs at runtime, not shipped.
 data/herodata.json, data/artifactdata.json
 ------------------------------------------
 
-From the RexQian fork of Fribbels Epic 7 Optimizer, v1.12.9-offline
+From Fribbels Epic 7 Optimizer's game data (the same files its app
+downloads), as of 2026-12-11, which adds Psyche (the first Aether hero), Nil
+and Bunny Girl Maid Cecilia. Earlier versions came from the RexQian fork
 (https://github.com/RexQian/Fribbels-Epic-7-Optimizer). No license declared
 upstream, so all rights stay with the authors.
+
+data/imprints.json and data/hero-tags.json (Psyche)
+---------------------------------------------------
+
+Psyche's Memory Imprint values and her role tags were entered by hand from
+the summary on e7gw.xyz (https://e7gw.xyz/hero/psyche) until epic7db lists
+her. Site content, no open license; only the derived values are stored.
 
 data/sample-fribbels-export.json
 --------------------------------

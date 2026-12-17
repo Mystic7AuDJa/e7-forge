@@ -30,7 +30,7 @@ export function DraftAssistant({ cands, data }: { cands: TeamCandidate[]; data: 
   const state: DraftState = { ...s, myPrebans: clean(s.myPrebans), enemyPrebans: clean(s.enemyPrebans), myPicks: clean(s.myPicks), enemyPicks: clean(s.enemyPicks) };
   const heroData = (n: string) => db.get(n);
   const turn = nextTurn(state);
-  const recs = useMemo(() => recommendPicks(state, cands, data, heroData, 8), [JSON.stringify(state), cands, data]);
+  const recs = useMemo(() => recommendPicks(state, cands, data, heroData, 6), [JSON.stringify(state), cands, data]);
   const bans = state.myPicks.length === 5 && state.enemyPicks.length === 5 ? banAdvice(state, data, heroData) : null;
 
   const setList = (key: keyof Omit<DraftState, "firstPick">, i: number, v: string) => setS((x) => { const a = [...(x[key] as string[])]; a[i] = v; return { ...x, [key]: a }; });
@@ -66,7 +66,7 @@ export function DraftAssistant({ cands, data }: { cands: TeamCandidate[]; data: 
       <button className="small ghost" onClick={() => setS({ ...EMPTY, firstPick: s.firstPick })}>Reset</button>
     </div>}>
       <datalist id="draft-heroes">{names.map((n) => <option key={n} value={n} />)}</datalist>
-      <p className="muted" style={{ marginTop: 0 }}>Enter the draft as it happens. Recommendations come from your own heroes and update after every pick.</p>
+      <p className="muted" style={{ marginTop: 0, marginBottom: 8 }}>Enter the draft as it happens. Recommendations come from your own heroes and update after every pick.</p>
       <div className="draft-board">
         <div className="draft-col">
           <h3>Pre-bans</h3>
@@ -116,11 +116,9 @@ export function DraftAssistant({ cands, data }: { cands: TeamCandidate[]; data: 
         </div>
       )}
 
-      <p className="muted" style={{ fontSize: 12, marginTop: 10 }}>
-        Score adds: top-player win edge over the average hero, proven pairs and trios with your picks, how well the kit answers what they've shown,
-        how often Champion+ players take the hero at this pick slot, and your gear. Answers to the enemy are judged from kits, since no source publishes hero-vs-hero results.
-        {data.sources.length ? ` Data: ${data.sources.join("; ")}.` : " No draft data loaded."}
-      </p>
-    </Section>
+      <p className="muted" style={{ fontSize: 12, marginTop: 8, marginBottom: 0 }}>
+        <span className="help" title={"Score adds: top-player win edge over the average hero, proven pairs and trios with your picks, how well the kit answers what they've shown, how often top players take the hero at this pick, and your gear. Answers to the enemy are judged from kits, since no source publishes hero-vs-hero results."}>How the score works ⓘ</span>
+        {data.sources.length ? ` · Data: ${data.sources.join("; ")}.` : " · No draft data loaded."}
+      </p>    </Section>
   );
 }

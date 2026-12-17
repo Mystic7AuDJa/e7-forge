@@ -1,6 +1,6 @@
 import React from "react";
 import { useForge } from "../state";
-import { Section } from "../components";
+import { Pager, Section, Tabs, usePaged, useTab } from "../components";
 
 interface Src { name: string; url?: string; license: string; tone: "good" | "warn" | "info"; use: string; shipped: string }
 
@@ -19,13 +19,13 @@ const SOFTWARE: Src[] = [
 
 const DATA: Src[] = [
   { name: "Fribbels Epic 7 Optimizer", url: "https://github.com/fribbels/Fribbels-Epic-7-Optimizer", license: "No license declared (all rights reserved by default)", tone: "warn",
-    use: "Reference for stat formulas, gear score weights, reforge tables, export format and decoder field mapping. Re-implemented, not copied wholesale. Hero portraits load from its public image cache.", shipped: "Formulas (re-implemented)" },
-  { name: "RexQian fork (v1.12.9-offline)", url: "https://github.com/RexQian/Fribbels-Epic-7-Optimizer", license: "No license declared (all rights reserved by default)", tone: "warn",
-    use: "Bundled herodata.json and artifactdata.json (hero base stats, skill multipliers) and the sample export used by the preview. 'Update hero data' pulls its latest release.", shipped: "Yes, data files" },
+    use: "Reference for stat formulas, gear score weights, reforge tables, export format and decoder field mapping. Re-implemented, not copied wholesale. Bundled herodata.json and artifactdata.json (hero base stats, skill multipliers, Psyche and other new heroes) come from its game data, which 'Update hero data' checks first. Hero portraits load from its public image cache.", shipped: "Formulas (re-implemented), data files" },
+  { name: "RexQian fork", url: "https://github.com/RexQian/Fribbels-Epic-7-Optimizer", license: "No license declared (all rights reserved by default)", tone: "warn",
+    use: "The sample export used by the preview. 'Update hero data' also checks its latest release and keeps whichever source knows more heroes.", shipped: "Yes, sample file" },
   { name: "Dodaca Linux fork", url: "https://github.com/Dodaca/Fribbels-Epic-7-Optimizer-linux", license: "No license declared (all rights reserved by default)", tone: "warn",
     use: "Reviewed for scanner behaviour and Steam support. Nothing taken.", shipped: "No" },
   { name: "Fribbels online services", url: "https://fribbels.github.io/e7/hero-library.html", license: "No published terms", tone: "warn",
-    use: "Hero library (community builds for benchmarks/targets, cached 3 days), Live Sync decoder (captured game traffic is sent here to be decoded), S3 hero-data fallback.", shipped: "No, online only" },
+    use: "Hero library (community builds for benchmarks/targets, cached 3 days), Live Sync decoder (captured game traffic is sent here to be decoded), hero data for 'Update hero data'.", shipped: "No, online only" },
   { name: "EXCOFF E7 Builder and Guides", url: "https://github.com/EXCOFFee/EXCOFF-E7-Builder-and-Guides", license: "MIT, © 2024 EXCOFFee", tone: "good",
     use: "Bundled hero-effects.json and effects.json (buffs/debuffs per skill) for role tags and team synergy.", shipped: "Yes, data files" },
   { name: "epic7db.com", url: "https://epic7db.com", license: "No open license (site content)", tone: "warn",
@@ -52,10 +52,16 @@ const GAME: Src[] = [
   { name: "Epic Seven game content", url: "https://epic7.onstove.com/", license: "© Smilegate Megaport / Super Creative. All rights reserved.", tone: "warn",
     use: "Hero names, stats and skill data (via the sources above), hero portraits, and the set and gear-slot icons (cropped from your own screenshots).", shipped: "Icons + data, personal use" },
   { name: "E7 Forge app icon", license: "Provided by you", tone: "good", use: "Taskbar, window and executable icon.", shipped: "Yes" },
+  { name: "e7gw.xyz (Psyche)", url: "https://e7gw.xyz/hero/psyche", license: "Site content, no open license", tone: "warn",
+    use: "Psyche's Memory Imprint values and skill summary, entered by hand into imprints.json and hero-tags.json until epic7db lists her.", shipped: "Derived values only" },
 ];
+
+type InfoTab = "software" | "data" | "game";
 
 export default function AppInfoPage() {
   const { init, api } = useForge();
+  const [tab, setTab] = useTab<InfoTab>("info", ["software", "data", "game"], "software");
+  const data = usePaged(DATA, 8);
   const rt = init.runtime;
   const Table = ({ rows }: { rows: Src[] }) => (
     <table className="info-table">
@@ -82,9 +88,10 @@ export default function AppInfoPage() {
           </p>
         </div>
       </div>
-      <Section title="Software"><Table rows={SOFTWARE} /></Section>
-      <Section title="Data, code references and online services"><Table rows={DATA} /></Section>
-      <Section title="Game content and artwork"><Table rows={GAME} /></Section>
+      <Tabs tabs={[{ id: "software", label: "Software" }, { id: "data", label: `Data and services (${DATA.length})` }, { id: "game", label: "Game content and notes" }]} value={tab} onChange={setTab} />
+      {tab === "software" && <Section title="Software"><Table rows={SOFTWARE} /></Section>}
+      {tab === "data" && <Section title="Data, code references and online services" right={<Pager paged={data} noun="sources" />}><Table rows={data.rows} /></Section>}
+      {tab === "game" && <><Section title="Game content and artwork"><Table rows={GAME} /></Section>
       <Section title="Notes">
         <ul className="steps">
           <li>E7 Forge itself is licensed GPL-3.0-or-later (LICENSE in the app folder). Bundled data and icons are not; THIRD_PARTY_NOTICES.txt lists their terms.</li>
@@ -92,7 +99,7 @@ export default function AppInfoPage() {
           <li>Live Sync sends captured game traffic only to the decoder URL in Settings, and only new buffers, over one connection that closes when Live Sync stops.</li>
           <li>Your account data stays on this PC (%APPDATA%\e7-forge). Community lookups send only the hero's name.</li>
         </ul>
-      </Section>
+      </Section></>}
     </div>
   );
 }

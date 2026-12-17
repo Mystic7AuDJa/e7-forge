@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { useForge } from "../state";
-import { Busy, fmt, HeroSelect, NoAccount, Section } from "../components";
+import { Busy, fmt, HeroSelect, NoAccount, Pager, Section, Tabs, usePaged, useTab } from "../components";
 import { buildTeams, normElement, type TeamCandidate } from "../../engine/teams";
+import { ELEMENTS, ELEMENT_LABEL } from "../../engine/elements";
 import { campTeams, type CampTeam } from "../../engine/camping";
 import { ImprintAuras, OpenInAccountOpt, TeamHeroes, useCandidates, useMeta, useOwnedByName } from "./metaShared";
 import { classLabel, elementLabel, tagLabel, tagList } from "../../engine/labels";
@@ -107,9 +108,12 @@ function PresetTeamCard({ t, n, owned, bps }: { t: PresetTeam; n: number; owned:
 
 function BuiltTeams({ cands, element, need, must }: { cands: TeamCandidate[]; element?: string | null; need?: string[]; must: string[] }) {
   const { heroById } = useForge();
-  const teams = useMemo(() => buildTeams(cands, "pve", { enemyElement: normElement(element), mustInclude: must, top: 4 }), [cands, element, must]);
+  const teams = useMemo(() => buildTeams(cands, "pve", { enemyElement: normElement(element), mustInclude: must, top: 6 }), [cands, element, must]);
+  const paged = usePaged(teams, CARDS);
   return (
-    <div className="grid g2">{teams.map((t, i) => {
+    <Section title="Teams built from your roster" right={<span className="row" style={{ gap: 10 }}><Pager paged={paged} noun="teams" /><span className="muted" style={{ fontSize: 12 }}>Role coverage, element and gear readiness</span></span>}>
+    {!teams.length ? <span className="muted">Not enough heroes to build a team.</span> : <div className="grid g3">{paged.rows.map((t, j) => {
+      const i = paged.page * CARDS + j;
       const tags = new Set(t.members.flatMap((m) => m.hd.tags));
       const missing = (need ?? []).filter((x) => !tags.has(x));
       return (
@@ -125,8 +129,19 @@ function BuiltTeams({ cands, element, need, must }: { cands: TeamCandidate[]; el
           <div className="row" style={{ justifyContent: "flex-end" }}><OpenInAccountOpt ids={t.members.map((m) => m.hero.id)} /></div>
         </div>
       );
-    })}</div>
+    })}</div>}
+    </Section>
   );
+}
+
+/** Cards per page on team lists, so a page of results fits one screen. */
+const CARDS = 3;
+type EncounterTab = "boss" | "presets" | "roster";
+const ENCOUNTER_TABS: EncounterTab[] = ["boss", "presets", "roster"];
+
+function EncounterTabs({ e, tab, setTab }: { e: Encounter; tab: EncounterTab; setTab: (t: EncounterTab) => void }) {
+  const tabs = [{ id: "boss" as const, label: "Fight" }, ...(e.teams?.length ? [{ id: "presets" as const, label: "Recommended teams" }] : []), { id: "roster" as const, label: "Your teams" }];
+  return <Tabs tabs={tabs} value={tabs.some((t) => t.id === tab) ? tab : "boss"} onChange={setTab} />;
 }
 
 function MustInclude({ must, setMust, max = 3 }: { must: string[]; setMust: (v: string[]) => void; max?: number }) {
@@ -137,10 +152,12 @@ function MustInclude({ must, setMust, max = 3 }: { must: string[]; setMust: (v: 
   </>;
 }
 
-function EncounterBody({ e, cands, owned, must, extraNote }: { e: Encounter; cands: TeamCandidate[]; owned: Map<string, TeamCandidate>; must: string[]; extraNote?: React.ReactNode }) {
+function EncounterBody({ e, cands, owned, must, extraNote, tab }: { e: Encounter; cands: TeamCandidate[]; owned: Map<string, TeamCandidate>; must: string[]; extraNote?: React.ReactNode; tab: EncounterTab }) {
   const bps = e.breakpoints ?? [];
+  const presets = usePaged(e.teams ?? [], 2);
+  const show = tab === "presets" && !e.teams?.length ? "boss" : tab;
   return <>
-    <Section title={e.name ?? "Encounter"}>
+    {show === "boss" && <Section title={e.name ?? "Encounter"}>
       <ElementLine e={e} />
       {extraNote}
       <Mechanics items={e.mechanics} />
@@ -151,15 +168,13 @@ function EncounterBody({ e, cands, owned, must, extraNote }: { e: Encounter; can
           <tbody>{bps.map((b, i) => <tr key={i}><td>{b.appliesTo.charAt(0).toUpperCase() + b.appliesTo.slice(1)}</td><td>{STAT_LABEL[b.stat] ?? b.stat}</td><td className="num">{b.op === ">=" ? "≥" : b.op} {b.value}</td><td>{b.required ? "Yes" : <span className="muted">Optional</span>}</td><td className="muted" style={{ whiteSpace: "normal" }}>{clean(b.note?.replace(/^OPTIONAL:\s*/i, ""))}</td></tr>)}</tbody></table>
       </>}
       {!!e.relative?.length && <ul className="mech">{e.relative.map((r: any, i: number) => <li key={i}>{clean(r.text)}</li>)}</ul>}
-    </Section>
-    {!!e.teams?.length && (
-      <Section title="Recommended teams vs. what you own" right={<span className="muted">Your best owned copy fills each slot; alternatives are used when you lack the main pick</span>}>
-        <div className="grid g2">{e.teams.map((t, i) => <PresetTeamCard key={i} n={i + 1} t={t} owned={owned} bps={bps} />)}</div>
+    </Section>}
+    {show === "presets" && (
+      <Section title="Recommended teams vs. what you own" right={<span className="row" style={{ gap: 10 }}><Pager paged={presets} noun="teams" /><span className="muted" style={{ fontSize: 12 }}>Your best owned copy fills each slot; alternatives are used when you lack the main pick</span></span>}>
+        <div className="grid g2">{presets.rows.map((t, j) => <PresetTeamCard key={presets.page * 2 + j} n={presets.page * 2 + j + 1} t={t} owned={owned} bps={bps} />)}</div>
       </Section>
     )}
-    <Section title="Teams built from your roster" right={<span className="muted">Role coverage, element and gear readiness</span>}>
-      <BuiltTeams cands={cands} element={e.element?.value} need={e.needTags} must={must} />
-    </Section>
+    {show === "roster" && <BuiltTeams cands={cands} element={e.element?.value} need={e.needTags} must={must} />}
   </>;
 }
 
@@ -171,6 +186,7 @@ export function HuntsPage() {
   const [hunt, setHunt] = useState("wyvern");
   const [tier, setTier] = useState<"13" | "hell">("13");
   const [must, setMust] = useState<string[]>([]);
+  const [tab, setTab] = useTab<EncounterTab>("pve-hunts", ENCOUNTER_TABS, "boss");
   if (!account) return <NoAccount />;
   if (!meta) return <Busy label="Loading PvE data…" />;
   const hunts: Encounter[] = meta.presets.hunts ?? [];
@@ -185,8 +201,10 @@ export function HuntsPage() {
           <button className={tier === "hell" ? "on" : ""} onClick={() => setTier("hell")}>Otherworldly / Hell</button>
         </div>
         <MustInclude must={must} setMust={setMust} />
+        <span style={{ flex: 1 }} />
+        <EncounterTabs e={e} tab={tab} setTab={setTab} />
       </div>
-      <EncounterBody e={e} cands={cands} owned={owned} must={must} extraNote={tier === "hell" ? <p className="callout">Otherworldly / Hell uses the stage 13 teams and breakpoints. Boss stats are higher, so treat the breakpoints as minimums and aim above them.</p> : null} />
+      <EncounterBody e={e} tab={tab} cands={cands} owned={owned} must={must} extraNote={tier === "hell" ? <p className="callout">Otherworldly / Hell uses the stage 13 teams and breakpoints. Boss stats are higher, so treat the breakpoints as minimums and aim above them.</p> : null} />
     </div>
   );
 }
@@ -200,6 +218,7 @@ export function AbyssPage() {
   const [floor, setFloor] = useState<number | null>(null);
   const [element, setElement] = useState("");
   const [must, setMust] = useState<string[]>([]);
+  const [tab, setTab] = useTab<EncounterTab>("pve-abyss", ENCOUNTER_TABS, "boss");
   if (!account) return <NoAccount />;
   if (!meta) return <Busy label="Loading PvE data…" />;
   const groups: { id: string; label: string; floors: any[] }[] = meta.presets.abyss?.groups ?? [];
@@ -212,23 +231,25 @@ export function AbyssPage() {
         <div className="seg">{groups.map((x) => <button key={x.id} className={g.id === x.id ? "on" : ""} onClick={() => { setGroup(x.id); setFloor(null); }}>{x.id}{x.floors.length ? "" : " ·"}</button>)}</div>
         {g.floors.length > 0 && <select value={f?.floor} onChange={(e) => setFloor(Number(e.target.value))}>{g.floors.map((x) => <option key={x.floor} value={x.floor}>Floor {x.floor}</option>)}</select>}
         <MustInclude must={must} setMust={setMust} />
+        {!f && <select value={element} onChange={(e) => setElement(e.target.value)} title="Enemy element"><option value="">Enemy: any element</option>{ELEMENTS.map((x) => <option key={x} value={x}>Enemy: {ELEMENT_LABEL[x]}</option>)}</select>}
+        <span style={{ flex: 1 }} />
+        {f && <EncounterTabs e={f} tab={tab} setTab={setTab} />}
       </div>
-      {f ? <EncounterBody e={{ ...f, name: `Floor ${f.floor}` }} cands={cands} owned={owned} must={must} /> : <>
-        <Section title={g.label}>
-          <p className="muted">No preset teams for these floors. Choose the enemy element to build a team from your roster.</p>
-          <select value={element} onChange={(e) => setElement(e.target.value)}><option value="">Any element</option>{["fire", "ice", "earth", "light", "dark"].map((x) => <option key={x}>{x}</option>)}</select>
-        </Section>
-        <Section title="Teams built from your roster"><BuiltTeams cands={cands} element={element || null} must={must} /></Section>
+      {f ? <EncounterBody e={{ ...f, name: `Floor ${f.floor}` }} tab={tab} cands={cands} owned={owned} must={must} /> : <>
+        <p className="muted" style={{ margin: 0 }}>{g.label}: no preset teams for these floors. Choose the enemy element to build a team from your roster.</p>
+        <BuiltTeams cands={cands} element={element || null} must={must} />
       </>}
     </div>
   );
 }
 
-function CampResults({ teams, moraleOk }: { teams: CampTeam[]; moraleOk: boolean }) {
+function CampResults({ title, teams, moraleOk }: { title: string; teams: CampTeam[]; moraleOk: boolean }) {
   const { heroById } = useForge();
-  if (!teams.length) return <span className="muted">Not enough heroes to build a team.</span>;
+  const paged = usePaged(teams, CARDS);
   return (
-    <div className="grid g2">{teams.map((t, i) => (
+    <Section title={title} right={<Pager paged={paged} noun="teams" />}>
+    <CampingCredit />
+    {!teams.length ? <span className="muted">Not enough heroes to build a team.</span> : <div className="grid g3">{paged.rows.map((t, j) => { const i = paged.page * CARDS + j; return (
       <div key={i} className="card" style={{ background: "var(--panel-2)" }}>
         <div className="row" style={{ justifyContent: "space-between" }}>
           <b>#{i + 1}</b>
@@ -240,7 +261,8 @@ function CampResults({ teams, moraleOk }: { teams: CampTeam[]; moraleOk: boolean
         {t.warnings.length > 0 && <ul className="warnings">{t.warnings.map((r, j) => <li key={j}>{r}</li>)}</ul>}
         <div className="row" style={{ justifyContent: "flex-end" }}><OpenInAccountOpt ids={t.heroIds} /></div>
       </div>
-    ))}</div>
+    ); })}</div>}
+    </Section>
   );
 }
 
@@ -271,6 +293,7 @@ export function LabyrinthPage() {
   const bosses: Encounter[] = meta?.presets.azmakalis?.bosses ?? [];
   const b = bosses.find((x) => x.id === boss);
   const teams = useCamp(cands, { size: 4, mustInclude: must, needTags: b?.needTags, enemyElement: normElement(b?.element?.value), sustainWeight: diff === "hell" ? 1.4 : 1, top: 6 });
+  const [tab, setTab] = useTab<"boss" | "camps">("pve-labyrinth", ["boss", "camps"], "camps");
   if (!account) return <NoAccount />;
   if (!meta) return <Busy label="Loading PvE data…" />;
   const presetTeams = (b?.teams ?? []).filter((t) => !t.difficulty || t.difficulty === diff);
@@ -287,8 +310,10 @@ export function LabyrinthPage() {
           <button className={diff === "hell" ? "on" : ""} onClick={() => setDiff("hell")}>Hell</button>
         </div>
         <MustInclude must={must} setMust={setMust} />
+        <span style={{ flex: 1 }} />
+        {b && <Tabs tabs={[{ id: "boss", label: "Boss" }, { id: "camps", label: "Best camps" }]} value={tab} onChange={setTab} />}
       </div>
-      {b && (
+      {b && tab === "boss" && (
         <Section title={b.name ?? "Boss"}>
           <ElementLine e={b} />
           <Mechanics items={b.mechanics} />
@@ -302,7 +327,7 @@ export function LabyrinthPage() {
           </>}
         </Section>
       )}
-      <Section title="Best camps from your roster"><CampingCredit /><CampResults teams={teams} moraleOk={!!meta.camping} /></Section>
+      {(!b || tab === "camps") && <CampResults title="Best camps from your roster" teams={teams} moraleOk={!!meta.camping} />}
     </div>
   );
 }
@@ -327,7 +352,7 @@ export function DimensionalPage() {
         </div>
         <MustInclude must={must} setMust={setMust} />
       </div>
-      <Section title="Best teams from your roster"><CampingCredit /><CampResults teams={teams} moraleOk={!!meta.camping} /></Section>
+      <CampResults title="Best teams from your roster" teams={teams} moraleOk={!!meta.camping} />
     </div>
   );
 }

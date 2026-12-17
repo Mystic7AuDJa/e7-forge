@@ -5,7 +5,7 @@ Gear optimizer for Epic Seven on Windows, built because Fribbels stopped
 getting updates. It reads gear and heroes from game traffic, so there's no
 export/import step.
 
-Version 0.1.6.
+Version 0.1.7.
 
 Install (portable build)
 ------------------------
@@ -117,9 +117,10 @@ Data sources
 
 App Info in the app lists every source, what it's used for, and its license.
 
-- Hero stats and skill multipliers: RexQian fork v1.12.9-offline
-  herodata.json. Settings -> Update hero data pulls newer releases, falling
-  back to Fribbels' S3.
+- Hero stats and skill multipliers: Fribbels' game data (bundled as of
+  2026-12-11, with Psyche, Nil and Bunny Girl Maid Cecilia). Settings ->
+  Update hero data checks both Fribbels' data and the RexQian fork and keeps
+  whichever knows more heroes.
 - Role tags: EXCOFF E7 Builder hero-effects.json (MIT) plus epic7db skill
   pages.
 - PvP: epic7db RTA tier list (bundled) and epic7rtastats.com Champion+ rates
@@ -217,6 +218,15 @@ Node 20+. The first run downloads the Electron runtime (~120 MB).
 
 Changelog
 ---------
+
+0.1.7
+- Aether element (Psyche): new filter chip and element colour, Aether in the Hunts/Abyss element lists, and element match-ups for all six elements (Aether beats Light and Dark; Fire, Ice and Earth beat Aether).
+- Bundled hero data updated to Fribbels' 2026-12-11 data: Psyche, Nil and Bunny Girl Maid Cecilia added. Psyche's Memory Imprints and role tags entered by hand (her Release applies to certain tiles, so tick it under Team imprints when it reaches the hero).
+- Update hero data now checks Fribbels' data and the RexQian fork and keeps the one with more heroes. The fork stopped updating in September, so before this new heroes never arrived.
+- Fix: the Counter Planner never counted Earth heroes' element advantage or disadvantage.
+- Guild War Defense: Set team on a suggestion commits it. Set teams are listed at the top with a remove button per hero and Dissolve; their heroes stay out of the suggestions until removed. Saved between sessions.
+- Pages fit the window without scrolling: Arena Defense, RTA Draft and Guild War pages have tabs (Teams / Hero pool, plus Live draft on RTA), team cards and the hero pool are paged, Hunts and Abyss have Fight / Recommended teams / Your teams tabs, Labyrinth has Boss / Best camps, and App Info is split into tabs. Each page remembers its last tab. Lists that grow with what you select (gear table, hero list, many heroes in the Account-Wide Optimizer) still scroll.
+- Hero Optimizer: Team imprints shows as a one-line bar until you press Edit.
 
 0.1.6
 - Hero Optimizer: new Team imprints section. Pick up to three teammates; their Memory Imprint Release auras (plus this hero's own) are added to the hero's stats while optimizing, along with any other team buffs you type in (crit chance, crit damage, Atk/HP/Def %, Speed, Eff, Res). Slot-limited auras count when you tick that the hero stands in that slot. Results, targets and "Now" all include them, so a team that gives crit chance stops the build overshooting 100%. Saved per hero.

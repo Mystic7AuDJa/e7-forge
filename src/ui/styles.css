@@ -23,7 +23,7 @@ a { color: var(--info); cursor: pointer; }
 h1 { font-size: 20px; margin: 0 0 4px; font-weight: 650; letter-spacing: .2px; }
 h2 { font-size: 15px; margin: 0 0 10px; font-weight: 600; }
 h3 { font-size: 13px; margin: 0 0 8px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
-.sub { color: var(--muted); margin: 0 0 16px; }
+.sub { color: var(--muted); margin: 0 0 10px; }
 
 .shell { display: grid; grid-template-columns: 244px 1fr; grid-template-rows: 56px 1fr; height: 100%; }
 .topbar { grid-column: 1 / 3; display: flex; align-items: center; gap: 16px; padding: 0 18px; border-bottom: 1px solid var(--line); background: linear-gradient(90deg, #121722, #10141b); }
@@ -32,10 +32,10 @@ h3 { font-size: 13px; margin: 0 0 8px; font-weight: 600; color: var(--muted); te
 .topbar .spacer { flex: 1; }
 .side { border-right: 1px solid var(--line); padding: 12px 10px; overflow: auto; background: #10141b; }
 .side .group { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .8px; margin: 14px 10px 6px; }
-.nav { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; color: var(--text); cursor: pointer; user-select: none; }
+.nav { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; color: var(--text); cursor: pointer; user-select: none; }
 .nav:hover { background: var(--panel); }
 .nav.active { background: var(--panel-2); box-shadow: inset 3px 0 0 var(--accent); }
-.main { overflow: auto; padding: 22px 26px 18px; }
+.main { overflow: auto; padding: 16px 26px 14px; }
 
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
 .grid { display: grid; gap: 14px; }
@@ -44,7 +44,7 @@ h3 { font-size: 13px; margin: 0 0 8px; font-weight: 600; color: var(--muted); te
 .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .col { display: flex; flex-direction: column; gap: 8px; }
-.stack > * + * { margin-top: 14px; }
+.stack > * + * { margin-top: 12px; }
 
 button { font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 13px; cursor: pointer; }
 button:hover:not(:disabled) { border-color: #3a4558; background: #212a3a; }
@@ -59,14 +59,14 @@ textarea { width: 100%; min-height: 120px; font-family: var(--mono); font-size: 
 label.field { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 12px; }
 
 table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 th { color: var(--muted); font-weight: 500; font-size: 12px; position: sticky; top: 0; background: var(--panel); }
 tr.sel td { background: #1f2a3a; }
 tbody tr:hover td { background: #192130; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .scroll { max-height: max(320px, calc(100vh - 330px)); overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
 /* Main list on a page: runs to the bottom of the window. */
-.fill { height: max(360px, calc(100vh - 222px)); max-height: none; }
+.fill { height: max(360px, calc(100vh - 248px)); max-height: none; }
 .side-panel { position: sticky; top: 0; align-self: start; }
 
 .pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 2px 9px; font-size: 12px; border: 1px solid var(--line); background: #121822; }
@@ -187,7 +187,7 @@ td.sub.hit { background: #2b2416 !important; }
 .roster-sub { font-size: 11.5px; }
 .roster-stats { display: flex; flex-direction: column; align-items: flex-end; font-size: 12px; }
 .roster-stats i { font-style: normal; color: var(--muted); font-size: 10px; }
-.with-roster { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 14px; align-items: start; }
+.with-roster { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 14px; align-items: start; }
 .with-roster > .roster { position: sticky; top: 0; }
 
 /* Item badge: +enhance over gear level, coloured by rank (like the in-game card) */
@@ -235,7 +235,7 @@ td .row img { width: 26px; height: 26px; }
 .help { cursor: help; }
 .draft-board { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr); gap: 16px; }
 .draft-col h3 { margin: 0 0 8px; }
-.draft-slot { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; padding: 4px 6px; border-radius: 8px; border: 1px solid transparent; }
+.draft-slot { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; padding: 2px 6px; border-radius: 8px; border: 1px solid transparent; }
 .draft-slot.active { border-color: var(--accent); background: #2a2416; }
 .draft-input { display: inline-flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
 .draft-input input { flex: 1; min-width: 0; }
@@ -258,3 +258,18 @@ button.danger:hover:not(:disabled) { background: #8f3636; }
 .drawer-head > span { flex: 1; text-align: right; }
 .drawer-body { overflow: auto; padding: 12px; flex: 1; }
 @media (prefers-reduced-motion: reduce) { .drawer { transition: none; } }
+.page-tabs button { padding: 6px 14px; }
+.defense-teams { display: flex; flex-direction: column; gap: 6px; }
+.defense-team { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.defense-team .tag { display: inline-flex; align-items: center; gap: 5px; margin: 0; padding: 3px 8px 3px 4px; font-size: 12px; }
+.defense-team .tag img { width: 22px; height: 22px; border-radius: 50%; }
+.defense-team .tag a { margin-left: 2px; font-size: 14px; line-height: 1; }
+.page-tabs { align-self: flex-start; flex-shrink: 0; }
+/* Six element chips (Aether included) on one line in the roster. */
+.roster-filters { gap: 4px; }
+.roster-filters .chip { padding: 3px 6px; }
+.roster-filters.elements { display: grid; grid-template-columns: repeat(6, auto); justify-content: start; gap: 3px; }
+.roster-filters.elements .chip { padding: 2px 5px; font-size: 11px; gap: 4px; justify-content: center; }
+.team-imprints-bar { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 16px; }
+td.compact { padding-top: 2px; padding-bottom: 2px; }
+td.compact input { padding-top: 3px; padding-bottom: 3px; }

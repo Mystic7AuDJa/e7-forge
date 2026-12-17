@@ -12,6 +12,8 @@ export interface Settings {
   /** Gear & Upgrade ROI: tier thresholds and forecast type, kept between sessions. */
   roiTiers?: { S: number; A: number; B: number };
   roiFocus?: string;
+  /** Guild War defense teams the player has set. */
+  gwDefTeams?: import("../engine/defenseTeams").DefenseTeam[];
 }
 
 export interface InitData {

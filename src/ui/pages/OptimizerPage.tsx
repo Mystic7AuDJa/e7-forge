@@ -171,7 +171,7 @@ export default function OptimizerPage() {
                         <td>{pri >= 0 && <span className="prio-rank sm">{pri + 1}</span>}{PRIORITY_STATS.find((p) => p.k === k)!.label}</td>
                         <td className="num muted">{fmt(profile.targets[k as keyof EliteProfile["targets"]])}</td>
                         <td className="num">{fmt(cur?.[k] as number)}</td>
-                        <td className="num"><Num value={targets[k]} width={92} onChange={(v) => setTargetOverride({ ...targetOverride, [k]: v })} /></td>
+                        <td className="num compact"><Num value={targets[k]} width={80} onChange={(v) => setTargetOverride({ ...targetOverride, [k]: v })} /></td>
                       </tr>
                     );
                   })}</tbody>
@@ -300,7 +300,7 @@ function TeamImprints({ heroId }: { heroId: string }) {
   const { heroById, hd, api, toast } = useForge();
   const hero = heroById.get(heroId)!;
   const [setup, setSetup] = useState<HeroTeamSetup>(hero.team ?? { mates: [] });
-  const [open, setOpen] = useState(!!hero.team?.mates.length || !!Object.values(hero.team?.manual ?? {}).some(Boolean));
+  const [open, setOpen] = useState(false);
   const timer = React.useRef(0);
   const save = (next: HeroTeamSetup) => {
     setSetup(next);
@@ -314,12 +314,20 @@ function TeamImprints({ heroId }: { heroId: string }) {
   const setMate = (i: number, id: string) => { const mates = [...setup.mates]; if (id) mates[i] = id; else mates.splice(i, 1); save({ ...setup, mates: mates.filter(Boolean).slice(0, 3) }); };
   const toggleSlot = (id: string) => save({ ...setup, slotAuras: setup.slotAuras?.includes(id) ? setup.slotAuras.filter((x) => x !== id) : [...(setup.slotAuras ?? []), id] });
   const noImprint = setup.mates.map((id) => heroById.get(id)).filter((m) => m && m.imprint?.mode !== "release");
+  if (!open) return (
+    <div className="row team-imprints-bar">
+      <b>Team imprints</b>
+      {preview.any ? <span className="ok" style={{ fontSize: 12 }}>Counted in every build: {preview.total.join(" · ")}</span> : <span className="muted" style={{ fontSize: 12 }}>None counted</span>}
+      <span style={{ flex: 1 }} />
+      <button className="small ghost" onClick={() => setOpen(true)}>Edit</button>
+    </div>
+  );
   return (
     <Section title="Team imprints" right={<span className="row" style={{ gap: 8 }}>
       {preview.any ? <span className="ok" style={{ fontSize: 12 }}>Counted in every build: {preview.total.join(" · ")}</span> : <span className="muted" style={{ fontSize: 12 }}>None counted</span>}
-      <button className="small ghost" onClick={() => setOpen(!open)}>{open ? "Hide" : "Edit"}</button>
+      <button className="small ghost" onClick={() => setOpen(false)}>Hide</button>
     </span>}>
-      {open && <>
+      {<>
         <div className="row" style={{ alignItems: "flex-start" }}>
           {[0, 1, 2].map((i) => (
             <label key={i} className="field">Teammate {i + 1}
