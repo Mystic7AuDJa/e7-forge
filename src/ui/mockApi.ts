@@ -11,6 +11,7 @@ import { buildHeroDb, findHeroData } from "../engine/data";
 import { importFribbels } from "../engine/importer";
 import { currentBuildStats, optimizeHero } from "../engine/optimizer";
 import { optimizeAccount } from "../engine/account";
+import { applyBuildArtifact } from "../engine/artifact";
 import { recommend } from "../engine/recommend";
 import { buildTeams, candidatesFrom, planTeam } from "../engine/teams";
 import { editItem, upgradeQueue } from "../engine/roi";
@@ -62,7 +63,7 @@ export function createMockApi(): ForgeApi {
     deleteItem: async ({ itemId }) => { const ok = removeItem(need(), itemId); if (ok) emit("account:changed", {}); return ok; },
     applyBuilds: async (builds) => {
       const acc = need();
-      for (const b of builds) { const h = acc.heroes.find((x) => x.id === b.heroId)!; for (const [s, id] of Object.entries(b.items)) { for (const o of acc.heroes) if (o.equipment[s as keyof Hero["equipment"]] === id) delete o.equipment[s as keyof Hero["equipment"]]; (h.equipment as any)[s] = id; const it = acc.items.find((i) => i.id === id); if (it) it.equippedById = h.id; } }
+      for (const b of builds) { const h = acc.heroes.find((x) => x.id === b.heroId)!; for (const [s, id] of Object.entries(b.items)) { for (const o of acc.heroes) if (o.equipment[s as keyof Hero["equipment"]] === id) delete o.equipment[s as keyof Hero["equipment"]]; (h.equipment as any)[s] = id; const it = acc.items.find((i) => i.id === id); if (it) it.equippedById = h.id; } if (b.artifact) applyBuildArtifact(acc, h.id, b.artifact); }
       emit("account:changed", {}); return true;
     },
     addHero: async (name: string) => {
@@ -121,12 +122,15 @@ export function createMockApi(): ForgeApi {
       if (!d) throw new Error("Unknown hero");
       const base = h ? currentBuildStats(h, d, need().items).stats
         : { atk: d.base.atk * 2.6, hp: d.base.hp * 2.2, def: d.base.def * 1.7, spd: d.base.spd * 1.85, cr: 85, cd: 240, eff: 60, res: 60, gs: 380 } as any;
+      // Preview only: artifacts of the hero's class, so the recommended-artifact path can be seen.
+      const pool = Object.values(artifactJson as any).filter((x: any) => x.rarity === 5 && (x.role === d.role || !x.role)).slice(0, 8).map((x: any) => x.code as string);
       let seed = 7; const r = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
       const builds = Array.from({ length: 600 }, () => {
         const q = 0.85 + r() * 0.35;
         return { atk: Math.round(base.atk * q), hp: Math.round(base.hp * q), def: Math.round(base.def * q), spd: Math.round(base.spd * (0.9 + r() * 0.3)),
           chc: Math.min(100, Math.round(base.cr * q)), chd: Math.round(base.cd * q), eff: Math.round(base.eff * q), efr: Math.round(base.res * q), gs: Math.round(base.gs * q),
-          sets: (r() > 0.4 ? { set_speed: "4", set_cri: "2" } : { set_cri_dmg: "4", set_cri: "2" }) as Record<string, string> };
+          sets: (r() > 0.4 ? { set_speed: "4", set_cri: "2" } : { set_cri_dmg: "4", set_cri: "2" }) as Record<string, string>,
+          artifactCode: pool.length ? pool[Math.floor(r() * r() * pool.length)] : undefined };
       });
       return { fetchedAt: new Date().toISOString(), builds, cached: true };
     },

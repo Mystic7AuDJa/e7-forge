@@ -145,7 +145,25 @@ export function candidateItems(hero: Hero, items: Item[], req: OptimizeRequest, 
   return out;
 }
 
+/**
+ * Best builds for one hero. With artifactCandidates, each artifact is solved in
+ * turn (its stats replace the hero's current artifact) and the builds are merged.
+ */
 export function optimizeHero(hero: Hero, hd: HeroData, items: Item[], req: OptimizeRequest, opts: OptimizeOptions = {}): OptimizeResult {
+  const cands = req.artifactCandidates;
+  if (!cands?.length) return optimizeHeroWith(hero, hd, items, req, opts, hero.artifact);
+  const runs = cands.map((a) => {
+    const r = optimizeHeroWith(hero, hd, items, req, opts, a);
+    return { ...r, builds: r.builds.map((b) => ({ ...b, artifact: a })) };
+  });
+  return {
+    builds: runs.flatMap((r) => r.builds).sort((x, y) => y.score - x.score).slice(0, req.limit ?? 50),
+    nodes: runs.reduce((n, r) => n + r.nodes, 0), candidates: runs[0].candidates,
+    truncated: runs.some((r) => r.truncated), ms: runs.reduce((n, r) => n + r.ms, 0),
+  };
+}
+
+function optimizeHeroWith(hero: Hero, hd: HeroData, items: Item[], req: OptimizeRequest, opts: OptimizeOptions, artifact: Hero["artifact"]): OptimizeResult {
   const t0 = Date.now();
   const mode = opts.mode ?? (req.predictUpgrades ? "projected" : "current");
   const calc = opts.calc ?? DEFAULT_CALC;
@@ -240,7 +258,7 @@ export function optimizeHero(hero: Hero, hd: HeroData, items: Item[], req: Optim
   }
 
   const needSkills = ["s1", "s2", "s3"].some((k) => (weights as any)[k] || (req.min as any)?.[k] != null || (req.max as any)?.[k] != null);
-  const bonuses = effectiveBonuses(hero, hd, req.extraBonuses);
+  const bonuses = effectiveBonuses({ ...hero, artifact }, hd, req.extraBonuses);
   const evalFast = makeEvaluator(hd, bonuses, calc, needSkills);
   const scratch = {} as DerivedStats;
   // max-bound check needs minimum remaining (0 is safe lower bound)

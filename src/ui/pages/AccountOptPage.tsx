@@ -7,13 +7,17 @@ import { baseRequest } from "../../engine/recommend";
 import type { OptimizeRequest } from "../../engine/types";
 import { GEAR_SLOTS } from "../../engine/types";
 import { auraBonuses, fmtImprint, teamAuras } from "../../engine/imprint";
+import { artifactsByCode, loadRecs, planArtifacts } from "../artifactPlan";
+import { ArtifactResult } from "../ArtifactResult";
 
 interface Row { heroId: string; priority: number; request: OptimizeRequest; note: string }
 
 export default function AccountOptPage() {
-  const { account, heroById, hd, stats, api, toast, itemById, checked, setChecked, pageArg, settings, setSettings } = useForge();
+  const { account, heroById, hd, stats, api, toast, itemById, checked, setChecked, pageArg, settings, setSettings, init, meta } = useForge();
   // On unless turned off; the choice is saved between sessions.
   const useSets = settings.accountUseSets ?? true;
+  const useArts = settings.useRecArtifacts ?? true;
+  const [busyLabel, setBusyLabel] = useState("Gearing heroes…");
   const [rows, setRows] = useState<Row[]>([]);
   const [objective, setObjective] = useState<"balanced" | "power" | "gs">("balanced");
   const [penalty, setPenalty] = useState(0.02);
@@ -57,8 +61,18 @@ export default function AccountOptPage() {
   const run = async () => {
     setBusy(true); setRes(null);
     try {
+      let cands = new Map<string, any[]>();
+      if (useArts) {
+        // One recommended artifact per hero; higher priority picks first so no artifact goes to two heroes.
+        setBusyLabel("Finding recommended artifacts…");
+        const byCode = artifactsByCode(init.gameData.artifacts);
+        const order = [...rows].sort((a, b) => b.priority - a.priority).map((r) => heroById.get(r.heroId)!).filter(Boolean).map((h) => ({ hero: h, hd: hd(h)! })).filter((m) => m.hd);
+        const recs = await loadRecs(api, order, meta ?? await api.meta({}).catch(() => null), byCode);
+        cands = planArtifacts(order, recs, account, byCode, 1, takeOutside);
+      }
+      setBusyLabel("Gearing heroes…");
       const out = await api.optimizeAccount({ request: {
-        heroes: rows.map((r) => ({ request: { ...r.request, allowEquipped: takeOutside, extraBonuses: auras.length ? extra : undefined }, priority: r.priority })),
+        heroes: rows.map((r) => ({ request: { ...r.request, allowEquipped: takeOutside, extraBonuses: auras.length ? extra : undefined, artifactCandidates: cands.get(r.heroId) }, priority: r.priority })),
         objective, movePenalty: penalty, speedOrder: rules, buildsPerHero: 60, useSets,
       } });
       setRes(out);
@@ -104,6 +118,9 @@ export default function AccountOptPage() {
             <span title={`Each hero gets full sets (4+2 or 2+2+2) unless that leaves one of its target stats more than ${Math.round(SET_TOLERANCE * 100)}% lower than the best mixed-set build.`}>
               <Toggle on={useSets} onChange={(v) => setSettings({ accountUseSets: v })} label={`Use sets (full sets unless a target stat drops over ${Math.round(SET_TOLERANCE * 100)}%)`} />
             </span>
+            <span title="Each hero gets one of the top 5 artifacts for it (Champion+ RTA picks, then the community's top builds) that you own, or the nearest one you own. Its Attack/Health/Defense count toward the build; no artifact goes to two heroes.">
+              <Toggle on={useArts} onChange={(v) => setSettings({ useRecArtifacts: v })} label="Use recommended artifacts" />
+            </span>
             <Toggle on={takeOutside} onChange={setTakeOutside} label="Allow taking gear from heroes not selected" />
             {teamSized && <Toggle on={useAuras} onChange={setUseAuras} label="Treat as one team: apply Imprint Release from these heroes" />}
             {teamSized && useAuras && <span className="muted" style={{ fontSize: 12 }}>{auras.length
@@ -126,7 +143,7 @@ export default function AccountOptPage() {
           <p className="muted" style={{ fontSize: 12 }}>5% margin guarantees the order through speed RNG. Use 0% to only require “faster”.</p>
         </Section>
       </div>
-      <div className="row">{busy ? <Busy label="Gearing heroes…" /> : <button className="primary" disabled={rows.length < 1} onClick={run}>Gear heroes</button>}</div>
+      <div className="row">{busy ? <Busy label={busyLabel} /> : <button className="primary" disabled={rows.length < 1} onClick={run}>Gear heroes</button>}</div>
       {res && (
         <Section title="Results" right={<div className="row">
           <span className="pill info">Team score {fmt(res.teamScore, 2)}</span><span className="pill">CP {fmt(res.totalCp)}</span><span className="pill">Avg GS {res.avgGs}</span>
@@ -142,6 +159,7 @@ export default function AccountOptPage() {
                 {a.note && <p className="muted">{a.note}</p>}
                 {a.build ? (
                   <>
+                    {a.build.artifact && <ArtifactResult artifact={a.build.artifact} current={h.artifact} />}
                     <div className="mono" style={{ margin: "8px 0" }}>Spd {a.build.stats.spd} · Atk {fmt(a.build.stats.atk)} · HP {fmt(a.build.stats.hp)} · Def {fmt(a.build.stats.def)} · CR {a.build.stats.cr} · CD {a.build.stats.cd} · Eff {a.build.stats.eff} · Res {a.build.stats.res}</div>
                     <table><tbody>{GEAR_SLOTS.map((s) => {
                       const id = a.build.items[s]; const mv = a.movedIn.find((m: any) => m.itemId === id && m.fromHeroId);

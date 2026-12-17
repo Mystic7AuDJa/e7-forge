@@ -5,7 +5,7 @@ Gear optimizer for Epic Seven on Windows, built because Fribbels stopped
 getting updates. It reads gear and heroes from game traffic, so there's no
 export/import step.
 
-Version 0.1.9.
+Version 0.1.10.
 
 Install (portable build)
 ------------------------
@@ -218,6 +218,13 @@ Node 20+. The first run downloads the Electron runtime (~120 MB).
 
 Changelog
 ---------
+
+0.1.10
+- Recommended artifacts, on by default in the Account-Wide Optimizer ("Use recommended artifacts") and the Hero Optimizer ("Try recommended artifacts"); one setting for both, remembered. For each hero the top 5 artifacts are ranked from Champion+ RTA hero/artifact picks (weekly snapshot) and then the most-used artifacts in the community's builds for that hero. The highest-ranked one you own is used; if you own none of the five, the owned artifact nearest the top pick (same class or any class, similar Attack/Health balance) is used instead.
+- The Account-Wide Optimizer gives each hero one artifact, higher priority first, and never gives one artifact to two heroes. The Hero Optimizer tries up to 3 and the results table says which artifact each build used (runs take up to 3x as long).
+- Each result shows the artifact, its level and stats, why it was chosen ("Recommended #2: community top builds, 23%" or "Nearest to X, which you don't own") and whether it's a swap. Only the artifact's Attack/Health/Defense are counted, not its effect.
+- "Save as planned" / "Save all as planned" also put the artifact on the hero, taking it off the hero that had it.
+- Live Sync now keeps every artifact it sees, worn or not. Until the next sync only artifacts set on heroes are known; with none known, the top pick is used at +30 and the result says to run Live Sync.
 
 0.1.9
 - Live Sync reads artifacts: each hero gets the artifact it wears in game, matched by its code. Live Sync sends an artifact's experience, not its level, so an unenhanced one is +0 and an enhanced one is assumed +30 and flagged "(level?)" until you set the real level with the Artifact button; that level is then kept. An artifact you picked by hand is only replaced when the game shows the hero wearing a different one.

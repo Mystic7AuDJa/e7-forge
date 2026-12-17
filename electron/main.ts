@@ -11,6 +11,7 @@ import { preferredSnapshot } from "../src/engine/e7analyzer";
 import { editItem } from "../src/engine/roi";
 import { keepManualFixes, removeItem } from "../src/engine/inventory";
 import { mergeGameData, pickGameData } from "../src/engine/data";
+import { applyBuildArtifact } from "../src/engine/artifact";
 import { mapCamping } from "../src/engine/camping";
 import { deriveTags, epic7dbSlug, parseEpic7dbHeroPage } from "../src/engine/tagger";
 import type { Account, Build, GearSlot } from "../src/engine/types";
@@ -42,6 +43,8 @@ interface Settings {
   roiFocus?: string;
   gwDefTeams?: { id: string; heroIds: string[]; setAt: string }[];
   accountUseSets?: boolean;
+  /** Account-Wide and Hero Optimizer: solve with recommended artifacts (default on). */
+  useRecArtifacts?: boolean;
 }
 const DEFAULT_SETTINGS: Settings = {
   capture: {
@@ -350,6 +353,7 @@ function registerIpc() {
         hero.equipment[slot] = itemId;
         item.equippedById = hero.id;
       }
+      if (b.artifact) applyBuildArtifact(account, hero.id, b.artifact);
     }
     setAccount(account, true);
     return summary();

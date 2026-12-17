@@ -273,3 +273,8 @@ button.danger:hover:not(:disabled) { background: #8f3636; }
 .team-imprints-bar { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 16px; }
 td.compact { padding-top: 2px; padding-bottom: 2px; }
 td.compact input { padding-top: 3px; padding-bottom: 3px; }
+
+/* Recommended artifact line on optimizer results */
+.artifact-result { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 2px; font-size: 13px; }
+.artifact-result .artifact-note { flex-basis: 100%; font-size: 12px; }
+td.ellip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

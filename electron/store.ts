@@ -58,7 +58,8 @@ export class Store {
     const items = this.db.exec("SELECT json FROM items")[0]?.values.map((v) => JSON.parse(String(v[0])) as Item) ?? [];
     if (!heroes.length && !items.length) return null;
     const meta = this.get<{ importedAt: string; source: string }>("account_meta", { importedAt: "", source: "" });
-    return { heroes, items, ...meta };
+    const artifacts = this.get<Account["artifacts"]>("account_artifacts", undefined);
+    return { heroes, items, ...meta, ...(artifacts ? { artifacts } : {}) };
   }
 
   saveAccount(acc: Account, snapshot = true) {
@@ -73,6 +74,7 @@ export class Store {
     si.free();
     this.db.run("COMMIT");
     this.set("account_meta", { importedAt: acc.importedAt, source: acc.source });
+    if (acc.artifacts) this.set("account_artifacts", acc.artifacts);
     if (snapshot) {
       const finished = acc.items.filter((i) => i.enhance >= 15);
       const avg = finished.length ? finished.reduce((a, i) => a + (i.gs ?? 0), 0) / finished.length : 0;

@@ -16,6 +16,8 @@ export interface Settings {
   gwDefTeams?: import("../engine/defenseTeams").DefenseTeam[];
   /** Account-Wide Optimizer "Use sets" (default on). */
   accountUseSets?: boolean;
+  /** Account-Wide and Hero Optimizer: solve with recommended artifacts (default on). */
+  useRecArtifacts?: boolean;
 }
 
 export interface InitData {

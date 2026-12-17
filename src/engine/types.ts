@@ -109,6 +109,8 @@ export interface HeroData {
 export interface Account {
   heroes: Hero[];
   items: Item[];
+  /** Every artifact Live Sync has seen, worn or not. */
+  artifacts?: import("./artifactPick").OwnedArtifact[];
   importedAt: string;
   source: string;
 }
@@ -123,6 +125,8 @@ export interface OptimizeRequest {
   sets?: string[][];
   /** Only builds whose six pieces form finished sets: one 4-piece + one 2-piece, or three 2-piece bonuses. */
   fullSets?: boolean;
+  /** Artifacts to try; each is solved separately and every build says which it used. */
+  artifactCandidates?: (import("./artifact").HeroArtifact & { note?: string })[];
   /** Weights for the objective; keys are DerivedStats fields. */
   weights?: Partial<Record<keyof DerivedStats, number>>;
   /** Allowed main stats per slot for Necklace/Ring/Boots. */
@@ -156,4 +160,6 @@ export interface Build {
   score: number;
   /** Account-Wide Optimizer with "Use sets": why this build does or doesn't use full sets. */
   setNote?: string;
+  /** The artifact this build was solved with (artifactCandidates), and why it was chosen. */
+  artifact?: import("./artifact").HeroArtifact & { note?: string };
 }

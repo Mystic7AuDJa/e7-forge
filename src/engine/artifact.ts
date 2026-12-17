@@ -10,6 +10,8 @@ export interface HeroArtifact {
   source?: "sync";
   /** The level wasn't known (Live Sync sends artifact experience, not level) and +30 was assumed. */
   levelAssumed?: boolean;
+  /** The owned artifact's in-game id, when known (Live Sync or a recommendation). */
+  ownedId?: string;
 }
 
 export const ARTIFACT_MAX_LEVEL = 30;
@@ -59,4 +61,28 @@ export function applyScannedArtifacts(heroes: Hero[], worn: Map<string, ScannedA
     changed++;
   }
   return changed;
+}
+
+/**
+ * Put a planned build's artifact on its hero (E7 Forge's plan only). An owned
+ * artifact moves: the hero that had it loses it, and the inventory's wearer follows.
+ */
+export function applyBuildArtifact(account: { heroes: Hero[]; artifacts?: { id: string; wearerId: string | null }[] }, heroId: string, art: HeroArtifact & { note?: string }) {
+  const hero = account.heroes.find((h) => h.id === heroId);
+  if (!hero) return;
+  const { note: _note, ...keep } = art;
+  if (art.ownedId) {
+    for (const h of account.heroes) if (h !== hero && h.artifact?.ownedId === art.ownedId) { delete h.artifact; delete h.artifactName; }
+    const inv = account.artifacts ?? [];
+    for (const a of inv) if (a.wearerId === heroId && a.id !== art.ownedId) a.wearerId = null;
+    const mine = inv.find((a) => a.id === art.ownedId);
+    if (mine) {
+      const prev = mine.wearerId && mine.wearerId !== heroId ? account.heroes.find((h) => h.id === mine.wearerId) : undefined;
+      if (prev?.artifact?.name === art.name) { delete prev.artifact; delete prev.artifactName; }
+      mine.wearerId = heroId;
+    }
+  }
+  hero.artifact = { ...keep, source: undefined };
+  delete hero.artifact.source;
+  hero.artifactName = art.name;
 }

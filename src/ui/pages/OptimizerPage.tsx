@@ -8,6 +8,8 @@ import { baseRequest, detectArchetype, type Archetype } from "../../engine/recom
 import { computeFor, currentBuildStats, targetMatch, type StatKey } from "../../engine/optimizer";
 import { benchmark, eliteProfile, type EliteProfile } from "../../engine/benchmark";
 import { TEAM_STATS, teamImprintBonus, type HeroTeamSetup } from "../../engine/teamImprint";
+import { artifactsByCode, loadRecs, planArtifacts } from "../artifactPlan";
+import { ArtifactResult } from "../ArtifactResult";
 import { GEAR_SLOTS, type Build, type GearSlot, type OptimizeRequest, type StatType } from "../../engine/types";
 
 const WEIGHT_KEYS: { k: StatKey; label: string }[] = [
@@ -28,7 +30,8 @@ const DEFAULT_PRIORITIES: Record<Archetype, StatKey[]> = {
 };
 
 export default function OptimizerPage() {
-  const { account, pageArg, heroById, hd, stats, api, toast, itemById, heroId, setHeroId } = useForge();
+  const { account, pageArg, heroById, hd, stats, api, toast, itemById, heroId, setHeroId, init, meta, settings, setSettings } = useForge();
+  const useArts = settings.useRecArtifacts ?? true;
   const [weights, setWeights] = useState<Partial<Record<StatKey, number>>>({ spd: 1 });
   const [min, setMin] = useState<Partial<Record<StatKey, number>>>({});
   const [max, setMax] = useState<Partial<Record<StatKey, number>>>({});
@@ -98,15 +101,23 @@ export default function OptimizerPage() {
     if (!hero) return;
     setBusy(true); setRes(null); setProgress(0); setPick(0); setRanMode(mode);
     try {
+      // Up to 3 recommended artifacts are tried; each result says which one it used.
+      let artifactCandidates: OptimizeRequest["artifactCandidates"];
+      const d = hd(hero);
+      if (useArts && d && account) {
+        const byCode = artifactsByCode(init.gameData.artifacts);
+        const recs = await loadRecs(api, [{ hero, hd: d }], meta ?? await api.meta({}).catch(() => null), byCode);
+        artifactCandidates = planArtifacts([{ hero, hd: d }], recs, account, byCode, 3, allowEquipped).get(hero.id);
+      }
       if (mode === "custom") {
-        const request: OptimizeRequest = { heroId: hero.id, weights, min: clean(min), max: clean(max), sets, mains, allowEquipped, predictUpgrades: predict, minEnhance, limit: 50, extraBonuses };
+        const request: OptimizeRequest = { heroId: hero.id, weights, min: clean(min), max: clean(max), sets, mains, allowEquipped, predictUpgrades: predict, minEnhance, limit: 50, extraBonuses, artifactCandidates };
         setRes(await api.optimize({ request }));
         return;
       }
       if (!targets) throw new Error("Community builds aren't loaded for this hero. Refresh, or switch to Custom.");
       const comboSets = useSets && profile ? comboPick.map((i) => profile.setCombos[i]?.sets).filter(Boolean) as string[][] : [];
       const request: OptimizeRequest = {
-        heroId: hero.id, targets: { stats: targets, priorities }, sets: comboSets, mains, allowEquipped, predictUpgrades: predict, minEnhance, limit: 50, extraBonuses,
+        heroId: hero.id, targets: { stats: targets, priorities }, sets: comboSets, mains, allowEquipped, predictUpgrades: predict, minEnhance, limit: 50, extraBonuses, artifactCandidates,
       };
       let out = await api.optimize({ request });
       if (!out.builds.length && comboSets.length) {
@@ -119,7 +130,7 @@ export default function OptimizerPage() {
 
   const indexed = React.useMemo(() => (res?.builds ?? []).map((bb: Build, i: number) => ({ bb, i })), [res]);
   const rSort = useSort(indexed, {
-    score: (r: any) => r.bb.score, sets: (r: any) => r.bb.sets.join(" "),
+    score: (r: any) => r.bb.score, sets: (r: any) => r.bb.sets.join(" "), art: (r: any) => r.bb.artifact?.name ?? "",
     ...Object.fromEntries(["spd", "atk", "hp", "def", "cr", "cd", "eff", "res", "gs"].map((k) => [k, (r: any) => r.bb.stats[k]])),
   }, { key: "score", dir: -1 });
   if (!account) return <NoAccount />;
@@ -193,6 +204,7 @@ export default function OptimizerPage() {
                 );
               }) : <span className="muted">No common set combo in the cohort.</span>)}
               <Toggle on={allowEquipped} onChange={setAllowEquipped} label="Use gear from other heroes" />
+              <Toggle on={useArts} onChange={(v) => setSettings({ useRecArtifacts: v })} label="Try recommended artifacts (top 3 you own)" />
               <Toggle on={predict} onChange={setPredict} label="Predict unfinished gear at +15 (and reforge 85s)" />
             </div>
           </Section>
@@ -224,6 +236,7 @@ export default function OptimizerPage() {
               </div>
             ))}
             <Toggle on={allowEquipped} onChange={setAllowEquipped} label="Use gear from other heroes" />
+              <Toggle on={useArts} onChange={(v) => setSettings({ useRecArtifacts: v })} label="Try recommended artifacts (top 3 you own)" />
             <Toggle on={predict} onChange={setPredict} label="Predict unfinished gear at +15 (and reforge 85s)" />
             <label className="field">Minimum enhance<Num value={minEnhance} onChange={(v) => setMinEnhance(v ?? 0)} /></label>
           </div>
@@ -236,10 +249,10 @@ export default function OptimizerPage() {
             <div className="grid" style={{ gridTemplateColumns: "minmax(0,1.3fr) minmax(0,1fr)" }}>
               <div className="scroll">
                 <table>
-                  <thead><tr><SortTh k="score" label={ranMode === "bench" ? "Match %" : "Score"} num sort={rSort.sort} onSort={rSort.toggle} /><SortTh k="sets" label="Sets" text sort={rSort.sort} onSort={rSort.toggle} />{["spd", "atk", "hp", "def", "cr", "cd", "eff", "res", "gs"].map((k) => <SortTh key={k} k={k} label={k.toUpperCase()} num sort={rSort.sort} onSort={rSort.toggle} />)}</tr></thead>
+                  <thead><tr><SortTh k="score" label={ranMode === "bench" ? "Match %" : "Score"} num sort={rSort.sort} onSort={rSort.toggle} /><SortTh k="sets" label="Sets" text sort={rSort.sort} onSort={rSort.toggle} />{res.builds.some((x: Build) => x.artifact) && <SortTh k="art" label="Artifact" text sort={rSort.sort} onSort={rSort.toggle} />}{["spd", "atk", "hp", "def", "cr", "cd", "eff", "res", "gs"].map((k) => <SortTh key={k} k={k} label={k.toUpperCase()} num sort={rSort.sort} onSort={rSort.toggle} />)}</tr></thead>
                   <tbody>{rSort.sorted.map(({ bb, i }: { bb: Build; i: number }) => (
                     <tr key={i} className={i === pick ? "sel" : ""} onClick={() => setPick(i)} style={{ cursor: "pointer" }}>
-                      <td className="num">{fmt(bb.score, 1)}</td><td><SetIcons sets={bb.sets} /></td>
+                      <td className="num">{fmt(bb.score, 1)}</td><td><SetIcons sets={bb.sets} /></td>{bb.artifact && <td className="ellip" style={{ maxWidth: 120 }} title={bb.artifact.name}>{bb.artifact.name}</td>}
                       {(["spd", "atk", "hp", "def", "cr", "cd", "eff", "res", "gs"] as const).map((k) => <td key={k} className="num">{fmt(bb.stats[k])}</td>)}
                     </tr>
                   ))}</tbody>
@@ -248,6 +261,7 @@ export default function OptimizerPage() {
               {b && (
                 <div className="col">
                   <StatLine s={b.stats} compare={cur} />
+                  {b.artifact && <ArtifactResult artifact={b.artifact} current={hero!.artifact} />}
                   {ranMode === "bench" && targets && <TargetCompare build={b.stats} current={cur} targets={targets} priorities={priorities} builds={community?.builds ?? []} />}
                   <table><tbody>{GEAR_SLOTS.map((s) => {
                     const it = itemById.get(b.items[s] ?? "");

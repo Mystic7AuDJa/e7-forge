@@ -5,6 +5,7 @@
 import { importFribbels } from "./importer";
 import { keepManualFixes } from "./inventory";
 import { applyScannedArtifacts, type ArtifactBase, type ScannedArtifact } from "./artifact";
+import type { OwnedArtifact } from "./artifactPick";
 import type { Account, Hero, Item } from "./types";
 
 export const DEFAULT_DECODER_URL = "https://krivpfvxi0.execute-api.us-west-2.amazonaws.com/dev/getItems";
@@ -116,8 +117,11 @@ export function convertDecoderResponse(resp: DecoderResponse, o: ScanConvertOpti
   const items: any[] = [];
   // Artifacts arrive as set-less items with an "ef…" code; note who wears which.
   const artifactsByWearer = new Map<string, ScannedArtifact>();
+  const artifacts: OwnedArtifact[] = [];
   for (const raw of resp.data ?? []) {
-    if (!raw?.f && typeof raw?.code === "string" && /^ef/.test(raw.code) && raw.p) artifactsByWearer.set(String(raw.p), { code: raw.code, stars: raw.g, exp: Number(raw.e) || 0 });
+    if (raw?.f || typeof raw?.code !== "string" || !/^ef/.test(raw.code)) continue;
+    artifacts.push({ id: String(raw.id), code: raw.code, stars: raw.g, exp: Number(raw.e) || 0, wearerId: raw.p ? String(raw.p) : null });
+    if (raw.p) artifactsByWearer.set(String(raw.p), { code: raw.code, stars: raw.g, exp: Number(raw.e) || 0 });
   }
   for (const raw of resp.data ?? []) {
     const it = convertRawItem(raw);
@@ -146,7 +150,7 @@ export function convertDecoderResponse(resp: DecoderResponse, o: ScanConvertOpti
     return { id, name: u.name, stars: u.g, awaken: u.z, level: u.lv ?? u.level ?? u.l, equipment, gameCp: gameCpOf(u), artifact: artifactsByWearer.get(id) ?? null };
   });
   for (const it of items) it.equippedById = it.ingameEquippedId ?? null;
-  return { items, heroes, skipped };
+  return { items, heroes, skipped, artifacts };
 }
 
 /** The decoder reads the data the game sends while loading in; screens opened later don't resend it. */
@@ -166,7 +170,7 @@ export const FULL_SCAN_SHARE = 0.6;
  * - Gear-only scans (no units) replace the item list and keep hero records, re-linking equipment by in-game ID.
  * - Hero scans add/update heroes by name; existing bonuses (artifact, imprint) entered by hand are kept.
  */
-export function mergeScan(existing: Account | null, scan: { items: any[]; heroes: any[] }, artifactsByCode?: Record<string, ArtifactBase>): { account: Account; report: MergeReport } {
+export function mergeScan(existing: Account | null, scan: { items: any[]; heroes: any[]; artifacts?: OwnedArtifact[] }, artifactsByCode?: Record<string, ArtifactBase>): { account: Account; report: MergeReport } {
   const { account: incoming } = importFribbels({ items: scan.items, heroes: scan.heroes }, "live-capture");
   const report: MergeReport = { added: 0, updated: 0, removed: 0, heroesAdded: 0, heroesUpdated: 0 };
   // Hero name -> artifact worn in game (null = none), for heroes this scan carried.
@@ -174,6 +178,7 @@ export function mergeScan(existing: Account | null, scan: { items: any[]; heroes
   if (!existing) {
     report.added = incoming.items.length; report.heroesAdded = incoming.heroes.length;
     if (artifactsByCode) report.artifacts = applyScannedArtifacts(incoming.heroes, worn, artifactsByCode);
+    if (scan.artifacts?.length) incoming.artifacts = scan.artifacts;
     return { account: incoming, report };
   }
   const oldIds = new Set(existing.items.map((i) => i.id));
@@ -235,5 +240,9 @@ export function mergeScan(existing: Account | null, scan: { items: any[]; heroes
     for (const it of items) if (it.equippedById && heroes.find((h) => h.id === it.equippedById)?.equipment[it.gear] !== it.id) it.equippedById = null;
     void itemIds;
   }
-  return { account: { heroes, items, importedAt: new Date().toISOString(), source: "live-capture" }, report };
+  // The artifact inventory follows the latest scan that carried artifacts; wearers use the stored hero ids.
+  const artifacts = scan.artifacts?.length
+    ? scan.artifacts.map((a) => ({ ...a, wearerId: a.wearerId ? idRemap.get(a.wearerId) ?? a.wearerId : null }))
+    : existing.artifacts;
+  return { account: { heroes, items, artifacts, importedAt: new Date().toISOString(), source: "live-capture" }, report };
 }
