@@ -27,7 +27,7 @@ export default function SettingsPage() {
             <label className="field">Min seconds between auto decodes<Num value={c.minAutoIntervalSec} onChange={(v) => setC({ minAutoIntervalSec: v ?? 20 })} /></label>
           </div>
           <div className="col" style={{ marginTop: 10 }}>
-            <Toggle on={c.autoSync} onChange={(v) => setC({ autoSync: v })} label="Auto-sync when a burst of game traffic settles" />
+            <Toggle on={c.autoSync} onChange={(v) => setC({ autoSync: v })} label="Auto-sync when a burst of game traffic settles (turns itself off after 2 empty auto-syncs in a row)" />
             <label className="field">Decoder URL<input value={c.decoderUrl} onChange={(e) => setC({ decoderUrl: e.target.value })} /></label>
             <div className="row"><button className="small ghost" onClick={() => setC({ decoderUrl: DEFAULT_DECODER_URL, ports: DEFAULT_CAPTURE_PORTS })}>Reset ports & decoder to defaults</button></div>
             <p className="muted" style={{ fontSize: 12 }}>Decoder etiquette: only new captured game buffers are sent (already-decoded and tiny keep-alive buffers are skipped), over one connection that is closed when Live Sync turns off. With no decoder exchange for the idle period, Live Sync switches itself off.</p>

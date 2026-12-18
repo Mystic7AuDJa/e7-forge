@@ -216,6 +216,12 @@ app.whenReady().then(async () => {
   capture.on("activity", (a) => send("capture:activity", a));
   capture.on("syncError", (e) => send("capture:syncError", e));
   capture.on("autoOff", (e) => send("capture:autoOff", e));
+  // Two auto-syncs in a row found nothing: stop auto-syncing (Live Sync keeps listening; Sync now still works).
+  capture.on("autoSyncOff", (e) => {
+    settings = deepMerge(settings, { capture: { autoSync: false } } as any);
+    store.set("settings", settings);
+    send("capture:autoSyncOff", { ...e, settings });
+  });
   capture.on("scan", ({ scan, trigger, raw, buffers, kb }) => {
     saveSyncSample(raw);
     const byCode = Object.fromEntries(Object.values(gameData.artifacts ?? {}).map((x: any) => [x.code, x]));
@@ -271,6 +277,7 @@ function registerIpc() {
   }));
 
   ipcMain.handle("settings:set", (_e, s: Partial<Settings>) => {
+    if ((s as any).capture?.autoSync === true && !settings.capture.autoSync) capture.resetEmptyAuto();
     settings = deepMerge(settings, s);
     store.set("settings", settings);
     return settings;

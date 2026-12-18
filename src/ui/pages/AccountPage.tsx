@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useForge } from "../state";
-import { fmt, Section } from "../components";
+import { fmt, Section, Toggle } from "../components";
+import { EMPTY_AUTO_LIMIT } from "../../engine/scan";
 
 export default function AccountPage() {
-  const { api, account, capture, toast, init } = useForge();
+  const { api, account, capture, toast, init, settings, setSettings } = useForge();
+  const autoSync = settings.capture.autoSync;
   const [diag, setDiag] = useState<any>(null);
   const [checking, setChecking] = useState(false);
   const [installing, setInstalling] = useState(false);
@@ -69,6 +71,13 @@ export default function AccountPage() {
         </Section>
 
         <Section title="Live Sync status">
+          {capture.autoSyncOffAt && !autoSync && (
+            <div className="card notice-warn">
+              Auto-sync was turned off for inactivity at {new Date(capture.autoSyncOffAt).toLocaleTimeString()}: the last {EMPTY_AUTO_LIMIT} auto-syncs found no gear or heroes.
+              Live Sync is still listening. Turn Auto-sync back on below; it turns off again after {EMPTY_AUTO_LIMIT} more empty auto-syncs in a row.
+            </div>
+          )}
+          <Toggle on={autoSync} onChange={(v) => setSettings({ capture: { ...settings.capture, autoSync: v } })} label={`Auto-sync (turns off after ${EMPTY_AUTO_LIMIT} empty auto-syncs in a row)`} />
           <table>
             <tbody>
               <tr><td>State</td><td><span className={"dot " + capture.state} style={{ display: "inline-block", marginRight: 6 }} />{capture.state}</td></tr>

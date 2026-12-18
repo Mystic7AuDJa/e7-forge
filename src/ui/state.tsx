@@ -6,7 +6,7 @@ import { getApi, type ForgeApi, type InitData, type MetaBundle, type Settings } 
 
 /** One Live Sync attempt, newest first in CaptureStatus.log (this session only). */
 export interface SyncLogEntry { at: string; trigger: "auto" | "manual"; ok: boolean; buffers?: number; kb?: number; text: string }
-export interface CaptureStatus { state: string; error?: string | null; bytes?: number; packets?: number; streams?: number; ifaces?: string[]; lastSync?: any; log?: SyncLogEntry[] }
+export interface CaptureStatus { state: string; error?: string | null; bytes?: number; packets?: number; streams?: number; ifaces?: string[]; lastSync?: any; log?: SyncLogEntry[]; autoSyncOffAt?: string | null }
 
 interface Ctx {
   api: ForgeApi;
@@ -102,6 +102,11 @@ export function ForgeProvider({ children }: { children: React.ReactNode }) {
         logEntry({ at: s.at ?? new Date().toISOString(), trigger: s.trigger, ok: false, buffers: s.buffers, kb: s.kb, text: s.error });
         if (s.trigger === "manual") toast(`Sync: ${s.error}`, true);
       });
+      a.on("capture:autoSyncOff", (s) => {
+        setSettingsState(s.settings);
+        setCapture((c) => ({ ...c, autoSyncOffAt: s.at }));
+        toast(`Auto-sync turned off for inactivity: the last ${s.empties} auto-syncs found no gear or heroes. Live Sync is still listening; turn Auto-sync back on from Account & Live Sync, or use Sync now after loading into the lobby.`, true);
+      });
       a.on("capture:autoOff", (s) => toast(`Live Sync turned off: no decoder activity for ${s.minutes} min. Connection closed.`));
     }).catch((e) => setError(String(e)));
   }, [toast]);
@@ -121,6 +126,7 @@ export function ForgeProvider({ children }: { children: React.ReactNode }) {
   const heroById = useMemo(() => new Map((account?.heroes ?? []).map((h) => [h.id, h])), [account]);
 
   const setSettings = useCallback(async (s: Partial<Settings>) => {
+    if ((s as any).capture?.autoSync) setCapture((c) => ({ ...c, autoSyncOffAt: null }));
     if (!api) return;
     setSettingsState(await api.setSettings(s));
   }, [api]);

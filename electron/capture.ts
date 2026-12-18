@@ -4,7 +4,7 @@ import { spawn, spawnSync, type ChildProcessWithoutNullStreams } from "node:chil
 import { EventEmitter } from "node:events";
 import fs from "node:fs";
 import readline from "node:readline";
-import { convertDecoderResponse, RELOAD_HINT, type DecoderResponse, type ScanConvertOptions } from "../src/engine/scan";
+import { convertDecoderResponse, RELOAD_HINT, EMPTY_AUTO_LIMIT, type DecoderResponse, type ScanConvertOptions } from "../src/engine/scan";
 import { DecoderClient } from "./decoder";
 
 export interface CaptureSettings {
@@ -40,6 +40,8 @@ export class CaptureService extends EventEmitter {
   private idleTimer: NodeJS.Timeout | null = null;
   private pendingFlush: ((bufs: string[]) => void) | null = null;
   private autoOffTimer: NodeJS.Timeout | null = null;
+  /** Auto-syncs in a row where the decoder found nothing; at EMPTY_AUTO_LIMIT, Auto-sync is turned off. */
+  private emptyAuto = 0;
   private lastAuto = 0;
   private decoder = new DecoderClient();
   lastError: string | null = null;
@@ -93,8 +95,12 @@ export class CaptureService extends EventEmitter {
     });
   }
 
+  /** Starts counting empty auto-syncs from zero (Live Sync or Auto-sync turned back on). */
+  resetEmptyAuto() { this.emptyAuto = 0; }
+
   start() {
     if (this.child) return;
+    this.emptyAuto = 0;
     const s = this.getSettings();
     const py = CaptureService.findPython(s.pythonPath);
     this.lastError = null;
@@ -200,13 +206,22 @@ export class CaptureService extends EventEmitter {
       this.armAutoOff();
       const opts: ScanConvertOptions = { minEnhance: s.minEnhance, minStars: s.minStars };
       const scan = convertDecoderResponse(json, opts);
-      if (!scan.items.length && !scan.heroes.length) throw new Error(`The decoder found no gear or heroes in this traffic. ${RELOAD_HINT}`);
+      if (!scan.items.length && !scan.heroes.length) {
+        if (trigger === "auto") this.emptyAuto++;
+        throw new Error(`The decoder found no gear or heroes in this traffic. ${RELOAD_HINT}`);
+      }
+      this.emptyAuto = 0;
       this.emit("scan", { scan, trigger, ...sent, raw: json });
       this.lastError = null;
     } catch (e: any) {
       if (this.decoder.lastExchange && Date.now() - this.decoder.lastExchange < 5000) this.armAutoOff();
       this.lastError = e?.message ?? String(e);
       this.emit("syncError", { trigger, error: this.lastError, ...sent, at: new Date().toISOString() });
+      if (trigger === "auto" && this.emptyAuto >= EMPTY_AUTO_LIMIT) {
+        this.emptyAuto = 0;
+        if (this.idleTimer) clearTimeout(this.idleTimer);
+        this.emit("autoSyncOff", { empties: EMPTY_AUTO_LIMIT, at: new Date().toISOString() });
+      }
     } finally {
       if (this.child) this.setState("listening");
     }

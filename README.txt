@@ -5,7 +5,7 @@ Gear optimizer for Epic Seven on Windows, built because Fribbels stopped
 getting updates. It reads gear and heroes from game traffic, so there's no
 export/import step.
 
-Version 0.1.13.
+Version 0.1.14.
 
 Install (portable build)
 ------------------------
@@ -218,6 +218,10 @@ Node 20+. The first run downloads the Electron runtime (~120 MB).
 
 Changelog
 ---------
+
+0.1.14
+- Live Sync: after 2 auto-syncs in a row where the decoder finds no gear or heroes, Auto-sync turns itself off, so the log no longer fills with those misses and no more traffic is sent to the decoder. A notification says it was turned off for inactivity, and Account & Live Sync shows when. Live Sync keeps listening, and Sync now still works.
+- Auto-sync now has a toggle on Account & Live Sync (it's also in Settings). Turning it back on, or turning Live Sync on, starts the count again: it turns off after 2 more empty auto-syncs in a row. A sync that finds data resets the count; manual Sync now attempts don't count.
 
 0.1.13
 - Account-Wide Optimizer, Selected heroes: Min Atk and Max Eff added (13 bounds in all). An empty box is no limit.

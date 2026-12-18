@@ -246,3 +246,6 @@ export function mergeScan(existing: Account | null, scan: { items: any[]; heroes
     : existing.artifacts;
   return { account: { heroes, items, artifacts, importedAt: new Date().toISOString(), source: "live-capture" }, report };
 }
+
+/** Live Sync: empty auto-syncs in a row (decoder found no gear or heroes) before Auto-sync turns itself off. */
+export const EMPTY_AUTO_LIMIT = 2;

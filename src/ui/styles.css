@@ -290,3 +290,4 @@ td.compact.num input[type="number"]::-webkit-inner-spin-button, td.compact.num i
   .bounds-table td.compact.num input[type="number"] { width: 44px !important; padding-left: 4px; padding-right: 4px; }
   .bounds-table td.compact.num.wide input[type="number"] { width: 56px !important; }
 }
+.card.notice-warn { border-color: #6b5a2f; background: rgba(214, 168, 58, 0.08); margin-bottom: 10px; font-size: 13px; white-space: normal; }
