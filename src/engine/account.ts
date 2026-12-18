@@ -26,62 +26,23 @@ export interface AccountRequest {
   speedOrder?: SpeedOrderRule[];
   /** Candidate builds kept per hero (default 60). */
   buildsPerHero?: number;
-  /** Prefer full sets (4+2 or 2+2+2) unless they cost more than SET_TOLERANCE on a target stat. */
+  /** Full sets only (4+2 or 2+2+2); mixed sets only for a hero with no full-set build at all. */
   useSets?: boolean;
-}
-
-/** How much lower (as a fraction) a target stat may be with full sets before sets are broken. */
-export const SET_TOLERANCE = 0.15;
-
-const STAT_LABEL: Record<string, string> = {
-  atk: "Attack", hp: "Health", def: "Defense", spd: "Speed", cr: "Crit Chance", cd: "Crit Damage", eff: "Effectiveness", res: "Effect Resist",
-  cp: "CP", ehp: "EHP", dmg: "Damage", gs: "Gear score",
-};
-
-/** The stats a request cares about: its weighted stats and its minimums. */
-export function targetStatKeys(req: OptimizeRequest): string[] {
-  const keys = new Set<string>();
-  for (const [k, w] of Object.entries(req.weights ?? {})) if (w) keys.add(k);
-  for (const [k, v] of Object.entries(req.min ?? {})) if (v != null) keys.add(k);
-  for (const k of Object.keys(req.targets?.stats ?? {})) keys.add(k);
-  return [...keys];
-}
-
-/**
- * Compares the best full-set build with the best unrestricted one on the target
- * stats. Returns the stat (and shortfall) that breaks the tolerance, or null
- * when full sets are close enough. Crit chance counts only up to 100%.
- */
-export function setShortfall(full: Build, free: Build, keys: string[], tolerance = SET_TOLERANCE): { key: string; pct: number } | null {
-  let worst: { key: string; pct: number } | null = null;
-  for (const k of keys) {
-    const cap = (v: number) => (k === "cr" ? Math.min(100, v) : v);
-    const a = cap(Number((free.stats as any)[k] ?? 0)), b = cap(Number((full.stats as any)[k] ?? 0));
-    if (!(a > 0)) continue;
-    const pct = (a - b) / a;
-    if (pct > tolerance && (!worst || pct > worst.pct)) worst = { key: k, pct };
-  }
-  return worst;
 }
 
 const setsText = (b: Build) => b.sets.map((x) => x.replace(/Set$/, "")).reduce<Record<string, number>>((m, x) => ({ ...m, [x]: (m[x] ?? 0) + 1 }), {});
 const describeSets = (b: Build) => Object.entries(setsText(b)).map(([k, n]) => (n > 1 ? `${k} ×${n}` : k)).join(" + ");
 
 /**
- * Builds for one hero with "Use sets": full-set builds only, unless the best of
- * them is more than SET_TOLERANCE lower on a target stat than the best
- * unrestricted build, or no full-set build exists. Each build gets a setNote.
+ * Builds for one hero with "Use sets": full-set builds only (4+2 or 2+2+2,
+ * never part of a 4-piece set). Mixed sets only when this gear has no
+ * full-set build at all. Each build gets a setNote.
  */
 export function setAwareBuilds(hero: Hero, hd: HeroData, items: Item[], request: OptimizeRequest, limit: number, opts: OptimizeOptions): Build[] {
-  const free = optimizeHero(hero, hd, items, { ...request, limit }, opts).builds;
-  if (request.sets?.length) return free; // the row already names its sets
+  if (request.sets?.length) return optimizeHero(hero, hd, items, { ...request, limit }, opts).builds; // the row already names its sets
   const full = optimizeHero(hero, hd, items, { ...request, fullSets: true, limit }, opts).builds;
-  if (!full.length) return free.map((b) => ({ ...b, setNote: "No full-set build with this gear; sets are mixed." }));
-  if (!free.length) return full.map((b) => ({ ...b, setNote: `Full sets (${describeSets(b)}).` }));
-  const short = setShortfall(full[0], free[0], targetStatKeys(request));
-  if (!short) return full.map((b) => ({ ...b, setNote: `Full sets (${describeSets(b)}).` }));
-  const why = `Sets broken: ${STAT_LABEL[short.key] ?? short.key} would be ${Math.round(short.pct * 100)}% lower with full sets.`;
-  return [...free.map((b) => ({ ...b, setNote: why })), ...full.map((b) => ({ ...b, setNote: `Full sets (${describeSets(b)}).` }))].sort((a, b) => b.score - a.score).slice(0, limit);
+  if (full.length) return full.map((b) => ({ ...b, setNote: `Full sets (${describeSets(b)}).` }));
+  return optimizeHero(hero, hd, items, { ...request, limit }, opts).builds.map((b) => ({ ...b, setNote: "No full-set build with this gear; sets are mixed." }));
 }
 
 export interface AccountAssignment {

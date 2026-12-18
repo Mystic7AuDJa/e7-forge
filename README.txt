@@ -5,7 +5,7 @@ Gear optimizer for Epic Seven on Windows, built because Fribbels stopped
 getting updates. It reads gear and heroes from game traffic, so there's no
 export/import step.
 
-Version 0.1.11.
+Version 0.1.12.
 
 Install (portable build)
 ------------------------
@@ -218,6 +218,9 @@ Node 20+. The first run downloads the Electron runtime (~120 MB).
 
 Changelog
 ---------
+
+0.1.12
+- Account-Wide Optimizer, "Use sets": the 15% rule is gone. With it on, every hero gets full sets only: one 4-piece plus one 2-piece set, or three 2-piece bonuses. Part of a 4-piece set is never used (e.g. 2 Injury pieces beside two 2-piece sets). A hero gets mixed sets only if its gear can't make any full-set build, and its result says so. Runs are also quicker, since each hero is no longer solved twice.
 
 0.1.11
 - Fix: recommended artifacts never showed in the desktop app. The app didn't pass the artifact list from the game data to its window, so no recommendation could be matched (the browser preview had it, which is why it passed there). This also left the hero Artifact picker's list and the artifact names on Compare Builds Against Community empty; both work now.

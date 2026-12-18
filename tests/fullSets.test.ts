@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fullSetDeficit, isFullSetBuild, optimizeHero } from "../src/engine/optimizer";
-import { optimizeAccount, setAwareBuilds, setShortfall, SET_TOLERANCE } from "../src/engine/account";
+import { optimizeAccount, setAwareBuilds } from "../src/engine/account";
 import { SET_INDEX, SET_NAMES } from "../src/engine/stats";
 import { buildHeroDb, findHeroData } from "../src/engine/data";
 import herodata from "../data/herodata.json";
@@ -32,18 +32,6 @@ describe("what counts as full sets", () => {
   });
 });
 
-describe("the 15% rule", () => {
-  const b = (spd: number, cr = 100) => ({ stats: { spd, cr } } as unknown as Build);
-  it("keeps sets within 15% and breaks them past it", () => {
-    expect(SET_TOLERANCE).toBe(0.15);
-    expect(setShortfall(b(172), b(200), ["spd"])).toBeNull();          // 14% lower
-    expect(setShortfall(b(168), b(200), ["spd"])?.key).toBe("spd");    // 16% lower
-  });
-  it("counts crit chance only up to 100%", () => {
-    expect(setShortfall(b(200, 100), b(200, 130), ["cr"])).toBeNull();
-  });
-});
-
 describe("Use sets on real gear", () => {
   const db = buildHeroDb(herodata as any, tags as any);
   const acc = importFribbels(sample as any).account;
@@ -57,10 +45,13 @@ describe("Use sets on real gear", () => {
     expect(r.builds.length).toBeGreaterThan(0);
     for (const b of r.builds) expect(isFullSetBuild(b.sets, Object.values(b.items).map((id) => byId.get(id as string)!))).toBe(true);
   });
-  it("labels every build with why its sets are what they are", () => {
+  it("returns only full-set builds whenever one exists, never a broken set", () => {
     const builds = setAwareBuilds(hero, hd(hero)!, acc.items, req, 10, { timeLimitMs: 20000 });
     expect(builds.length).toBeGreaterThan(0);
-    for (const x of builds) expect(x.setNote).toMatch(/^(Full sets|Sets broken|No full-set build)/);
+    for (const x of builds) {
+      expect(x.setNote).toMatch(/^Full sets/);
+      expect(isFullSetBuild(x.sets, Object.values(x.items).map((id) => byId.get(id as string)!))).toBe(true);
+    }
   });
   it("falls back to mixed sets when no set can be finished", () => {
     const fewSets = acc.items.filter((i) => i.set === "SpeedSet" || i.set === "AttackSet").filter((i, k, all) => all.findIndex((j) => j.gear === i.gear) === k);
@@ -71,7 +62,10 @@ describe("Use sets on real gear", () => {
     const heroes = acc.heroes.filter((h) => hd(h)).slice(0, 4);
     const res = optimizeAccount(acc.heroes, hd, acc.items, { heroes: heroes.map((h, i) => ({ request: { heroId: h.id, weights: { cp: 1, spd: 1 }, limit: 30 }, priority: 4 - i })), useSets: true, buildsPerHero: 30 }, { timeLimitMs: 20000 });
     expect(res.assignments.filter((a) => a.build)).toHaveLength(heroes.length);
-    for (const a of res.assignments) expect(a.note ?? "").toMatch(/Full sets|Sets broken|No full-set build/);
+    for (const a of res.assignments) {
+      expect(a.note ?? "").toMatch(/Full sets|No full-set build/);
+      if (/Full sets/.test(a.note ?? "")) expect(isFullSetBuild(a.build!.sets, Object.values(a.build!.items).map((id) => byId.get(id as string)!))).toBe(true);
+    }
     const used = res.assignments.flatMap((a) => Object.values(a.build!.items));
     expect(new Set(used).size).toBe(used.length);
   }, 120000);

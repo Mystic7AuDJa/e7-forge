@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { HeroRoster } from "../HeroRoster";
 import { useForge } from "../state";
-import { SET_TOLERANCE } from "../../engine/account";
 import { Busy, fmt, HeroName, HeroSelect, ItemSummary, NoAccount, Num, Section, Toggle, SlotLabel, SetIcons } from "../components";
 import { baseRequest } from "../../engine/recommend";
 import type { OptimizeRequest } from "../../engine/types";
@@ -133,8 +132,8 @@ export default function AccountOptPage() {
               </select>
             </label>
             <label className="field">Gear-move penalty (per item pulled from another hero)<Num value={penalty} step={0.01} onChange={(v) => setPenalty(v ?? 0)} /></label>
-            <span title={`Each hero gets full sets (4+2 or 2+2+2) unless that leaves one of its target stats more than ${Math.round(SET_TOLERANCE * 100)}% lower than the best mixed-set build.`}>
-              <Toggle on={useSets} onChange={(v) => setSettings({ accountUseSets: v })} label={`Use sets (full sets unless a target stat drops over ${Math.round(SET_TOLERANCE * 100)}%)`} />
+            <span title="Each hero gets full sets only: one 4-piece plus one 2-piece set, or three 2-piece bonuses. Part of a 4-piece set is never used. A hero gets mixed sets only if its gear can't make any full-set build.">
+              <Toggle on={useSets} onChange={(v) => setSettings({ accountUseSets: v })} label="Use sets (full sets only: 4+2 or 2+2+2)" />
             </span>
             <span title="Each hero gets one of the top 5 artifacts for it (Champion+ RTA picks, then the community's top builds) that you own, or the nearest one you own. Its Attack/Health/Defense count toward the build; no artifact goes to two heroes.">
               <Toggle on={useArts} onChange={(v) => setSettings({ useRecArtifacts: v })} label="Use recommended artifacts" />
