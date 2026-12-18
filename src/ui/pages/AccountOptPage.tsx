@@ -10,14 +10,16 @@ import { artifactsByCode, loadRecs, planArtifacts } from "../artifactPlan";
 import { ArtifactResult } from "../ArtifactResult";
 
 /** Per-hero stat bounds shown in the Selected heroes table (ER = Effect Resistance). */
-const BOUNDS: { k: "spd" | "hp" | "def" | "cr" | "cd" | "eff" | "res"; max: boolean; label: string; title: string }[] = [
+const BOUNDS: { k: "spd" | "atk" | "hp" | "def" | "cr" | "cd" | "eff" | "res"; max: boolean; label: string; title: string }[] = [
   { k: "spd", max: false, label: "Min Spd", title: "Minimum Speed" },
   { k: "spd", max: true, label: "Max Spd", title: "Maximum Speed" },
+  { k: "atk", max: false, label: "Min Atk", title: "Minimum Attack" },
   { k: "hp", max: false, label: "Min HP", title: "Minimum Health" },
   { k: "def", max: false, label: "Min Def", title: "Minimum Defense" },
   { k: "cr", max: false, label: "Min CR", title: "Minimum Critical Hit Chance" },
   { k: "cr", max: true, label: "Max CR", title: "Maximum Critical Hit Chance (e.g. to stay under 100% on a hero that doesn't need more)" },
   { k: "eff", max: false, label: "Min Eff", title: "Minimum Effectiveness" },
+  { k: "eff", max: true, label: "Max Eff", title: "Maximum Effectiveness" },
   { k: "res", max: false, label: "Min ER", title: "Minimum Effect Resistance" },
   { k: "cd", max: false, label: "Min CD", title: "Minimum Critical Hit Damage" },
 ];
@@ -104,15 +106,15 @@ export default function AccountOptPage() {
       <div><h1>Account-Wide Optimizer</h1><p className="sub">Gear multiple heroes at once so they don't fight over the same gear. Higher priority wins conflicts; speed rules keep your tuning intact.</p></div>
       <Section title="Selected heroes" right={<span className="muted">Priority decides who wins shared gear</span>}>
         {!rows.length ? <span className="muted">Select heroes on the left to gear them together (e.g. your RTA roster). PvP and PvE pages can pre-select heroes here.</span> : (
-          <table>
+          <table className="bounds-table">
             <thead><tr><th>Hero</th><th className="num">Priority</th>{BOUNDS.map((c) => <th key={c.label} className="num" title={c.title}>{c.label}</th>)}<th className="profile-col">Profile</th><th /></tr></thead>
             <tbody>{rows.map((r, i) => (
               <tr key={r.heroId}>
-                <td title={r.note}><HeroName hero={heroById.get(r.heroId)!} /></td>
+                <td title={r.note}><span className="row" style={{ gap: 6, flexWrap: "nowrap" }}><HeroName hero={heroById.get(r.heroId)!} /><span className="profile-tip muted">ⓘ</span></span></td>
                 <td className="num"><Num value={r.priority} width={60} onChange={(v) => upd(i, (x) => ({ ...x, priority: v ?? 1 }))} /></td>
                 {BOUNDS.map(({ k, max: isMax, label }) => {
                   const bag = isMax ? r.request.max ?? {} : r.request.min ?? {};
-                  return <td key={label} className="num compact"><Num value={bag[k]} width={k === "hp" ? 64 : 50} onChange={(v) => upd(i, (x) => ({ ...x, request: { ...x.request, [isMax ? "max" : "min"]: { ...(isMax ? x.request.max : x.request.min), [k]: v } } }))} /></td>;
+                  return <td key={label} className={"num compact" + (k === "hp" || k === "atk" ? " wide" : "")}><Num value={bag[k]} width={k === "hp" || k === "atk" ? 64 : 50} onChange={(v) => upd(i, (x) => ({ ...x, request: { ...x.request, [isMax ? "max" : "min"]: { ...(isMax ? x.request.max : x.request.min), [k]: v } } }))} /></td>;
                 })}
                 <td className="muted profile-col" style={{ whiteSpace: "normal", maxWidth: 240, fontSize: 12 }}>{r.note}</td>
                 <td><a onClick={() => setChecked(checked.filter((x) => x !== r.heroId))}>Remove</a></td>

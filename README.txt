@@ -5,7 +5,7 @@ Gear optimizer for Epic Seven on Windows, built because Fribbels stopped
 getting updates. It reads gear and heroes from game traffic, so there's no
 export/import step.
 
-Version 0.1.12.
+Version 0.1.13.
 
 Install (portable build)
 ------------------------
@@ -218,6 +218,10 @@ Node 20+. The first run downloads the Electron runtime (~120 MB).
 
 Changelog
 ---------
+
+0.1.13
+- Account-Wide Optimizer, Selected heroes: Min Atk and Max Eff added (13 bounds in all). An empty box is no limit.
+- The Profile column now only shows in windows 2150 px wide or more; otherwise hover the ⓘ beside a hero's name to read it. Narrow windows (under 1800 px) use slimmer boxes so every bound still fits.
 
 0.1.12
 - Account-Wide Optimizer, "Use sets": the 15% rule is gone. With it on, every hero gets full sets only: one 4-piece plus one 2-piece set, or three 2-piece bonuses. Part of a 4-piece set is never used (e.g. 2 Injury pieces beside two 2-piece sets). A hero gets mixed sets only if its gear can't make any full-set build, and its result says so. Runs are also quicker, since each hero is no longer solved twice.

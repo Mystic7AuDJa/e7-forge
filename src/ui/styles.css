@@ -278,8 +278,15 @@ td.compact input { padding-top: 3px; padding-bottom: 3px; }
 .artifact-result { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 2px; font-size: 13px; }
 .artifact-result .artifact-note { flex-basis: 100%; font-size: 12px; }
 td.ellip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Account-Wide Optimizer: narrow windows drop the Profile column (it stays as the hero name's tooltip). */
-@media (max-width: 1800px) { .profile-col { display: none; } }
+/* Account-Wide Optimizer: below 2150 px the Profile column gives way to the bounds; an ⓘ by the hero name shows it on hover. */
+.profile-tip { display: none; cursor: help; font-size: 12px; }
+@media (max-width: 2150px) { .profile-col { display: none; } .profile-tip { display: inline; } }
 /* Bounds inputs: tight padding and no spinner, so 3-5 digit values fit narrow boxes. */
 td.compact.num input[type="number"] { padding-left: 6px; padding-right: 6px; -moz-appearance: textfield; }
 td.compact.num input[type="number"]::-webkit-inner-spin-button, td.compact.num input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+@media (max-width: 1800px) {
+  .bounds-table td, .bounds-table th { padding-left: 4px; padding-right: 4px; }
+  .bounds-table th.num { font-size: 11px; }
+  .bounds-table td.compact.num input[type="number"] { width: 44px !important; padding-left: 4px; padding-right: 4px; }
+  .bounds-table td.compact.num.wide input[type="number"] { width: 56px !important; }
+}
