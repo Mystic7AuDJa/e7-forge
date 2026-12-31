@@ -27,7 +27,9 @@ const state = {
 vi.mock("../src/ui/state", () => ({ useForge: () => state }));
 
 const { HuntsPage, huntTabs, huntTiers, guideWhen } = await import("../src/ui/pages/PvePages");
-const render = (initialHunt?: string) => renderToStaticMarkup(React.createElement(HuntsPage as React.FC<{ initialHunt?: string }>, { initialHunt }));
+// The page is split into tabs (Fight / Recommended teams / Your teams) so it fits the window; pick the one under test.
+type Tab = "boss" | "presets" | "roster";
+const render = (initialHunt?: string, initialTab?: Tab) => renderToStaticMarkup(React.createElement(HuntsPage as React.FC<{ initialHunt?: string; initialTab?: Tab }>, { initialHunt, initialTab }));
 const hunts: any[] = presets.hunts;
 
 describe("Hunts page", () => {
@@ -42,7 +44,7 @@ describe("Hunts page", () => {
     const html = render(id);
     expect(html).toContain(name);
     const h = hunts.find((x) => x.id === id);
-    if (h.teams?.length) expect(html).toContain("Recommended teams vs. what you own");
+    if (h.teams?.length) expect(render(id, "presets")).toContain("Recommended teams vs. what you own");
   });
 
   it("shows Ogre as Otherworld only, with its boss and drops", () => {
@@ -64,7 +66,7 @@ describe("Hunts page", () => {
       // Every classic hunt has current Hell and Otherworld guides, and its old stage 13 teams stay visible.
       expect(h.teams.some((t: any) => t.tiers?.includes("hell")), h.id).toBe(true);
       expect(h.teams.some((t: any) => t.tiers?.includes("otherworld")), h.id).toBe(true);
-      expect(html).toContain("Older stage 13 guides");
+      expect(render(h.id, "presets")).toContain("Older stage 13 guides");
     }
   });
 
@@ -72,8 +74,8 @@ describe("Hunts page", () => {
     expect(guideWhen({ tiers: ["hell", "otherworld"], date: "2026-10-19" })).toBe("For Hell and Otherworld · guide from Oct 2026");
     expect(guideWhen({ date: "2020-08-28" })).toBe("Guide from Aug 2020");
     expect(guideWhen({ date: "undated" })).toBe("");
-    expect(render("wyvern")).toContain("For Hell and Otherworld · guide from Oct 2026");
-    expect(render("ogre")).toContain("For Otherworld · guide from Nov 2026");
+    expect(render("wyvern", "presets")).toContain("For Hell and Otherworld · guide from Oct 2026");
+    expect(render("ogre", "presets")).toContain("For Otherworld · guide from Nov 2026");
   });
 
   it("checks one-shot crit only on the teams that need it", () => {
@@ -98,7 +100,7 @@ describe("Hunts page", () => {
 
   it("keeps PvE speed tuning on the Ogre hunt", () => {
     // Roster teams always get the PvE turn order, with the default 15% gap.
-    const html = render("ogre");
+    const html = render("ogre", "roster");
     expect(html).toContain("Teams built from your roster");
     expect(html).toMatch(/Turn order: .*each step 15% faster than the next/);
   });

@@ -227,6 +227,12 @@
     "type": "debuff",
     "icon": "stic_death_0_keep.png"
   },
+  "stic_debt_keep": {
+    "name": "Determination (Undispellable)",
+    "description": "Increases max Health by 30%. Dispelled when using Settlement.",
+    "type": "buff",
+    "icon": "stic_debt_keep.png"
+  },
   "stic_debuf_impossible": {
     "name": "Immunity",
     "description": "Cannot be affected by any debuffs or some harmful effects.",
@@ -316,6 +322,12 @@
     "description": "Increases Evasion by 50%.",
     "type": "buff",
     "icon": "stic_dodge_up.png"
+  },
+  "stic_dodge_up2": {
+    "name": "Increase Evasion (Greater)",
+    "description": "Increases Evasion by 75%.",
+    "type": "buff",
+    "icon": "stic_dodge_up2.png"
   },
   "stic_dot": {
     "name": "Poison",
@@ -545,6 +557,18 @@
     "type": "buff",
     "icon": "stic_passion_keep_1.png"
   },
+  "stic_pen_up": {
+    "name": "Increase Penetration",
+    "description": "When attacking, penetrates the target's Defense by 25%. This effect is doubled when attacking with a Single Target attack. Dispelled after attacking.",
+    "type": "buff",
+    "icon": "stic_pen_up.png"
+  },
+  "stic_pen_up2": {
+    "name": "Increase Penetration (Greater)",
+    "description": "When attacking, penetrates the target's Defense by 35%. This effect is doubled when attacking with a Single Target attack. Dispelled after attacking.",
+    "type": "buff",
+    "icon": "stic_pen_up2.png"
+  },
   "stic_penres_up.png": {
     "name": "Increase Penetration Resistance",
     "description": "Increases Penetration Resistance by 50%.",
@@ -685,9 +709,15 @@
   },
   "stic_rush": {
     "name": "Swift Attack",
-    "description": "At the end of the turn, increases Combat Readiness by 50%. It is dispelled once the effect is activated.",
+    "description": "At the end of the turn, increases Combat Readiness by 50%. Dispelled when the effect is activated.",
     "type": "buff",
     "icon": "stic_rush.png"
+  },
+  "stic_rush2": {
+    "name": "Swift Attack (Greater)",
+    "description": "At the end of the turn, increases Combat Readiness by 75%. Dispelled when the effect is activated.",
+    "type": "buff",
+    "icon": "stic_rush2.png"
   },
   "stic_sacrifice_aura": {
     "name": "Offering (Unique Effect)",

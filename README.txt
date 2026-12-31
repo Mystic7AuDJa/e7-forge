@@ -226,12 +226,13 @@ Known issues
 
 - Hero level only shows when the capture includes it; otherwise you see stars
   and awakening.
-- Skill catalogue gaps: 11 heroes have no skill text upstream (ae-GISELLE,
-  ae-KARINA, ae-NINGNING, ae-WINTER, All-Rounder Wanda, the three Bunny Girl
-  heroes, Jack-O, Mighty Scout, Wild Angara) and use effect codes only.
-  About 370 sentences describe one-off mechanics the parser doesn't model.
-  Cooldowns are known for 45 skills only. Texts are fully enhanced and dated
-  Nov 5, 2026, so a later balance patch can make some stale.
+- Skill catalogue gaps: 5 heroes have no skill text upstream (Azure Blood
+  Ravi, Nil, Psyche, Mighty Scout, Wild Angara) and use effect codes or
+  hand-entered tags only. Ravi and Nil have no role tags yet; try Settings ->
+  Fetch missing role tags. About 380 sentences describe one-off mechanics the
+  parser doesn't model. Cooldowns are known for 45 skills only. Texts are
+  fully enhanced and dated Dec 16, 2026, so a later balance patch can make
+  some stale.
 - Enemy artifacts come from the community builds' artifact field; a hero with
   few builds in the band may show none.
 - The first-rotation damage check uses each hero's best opener once against

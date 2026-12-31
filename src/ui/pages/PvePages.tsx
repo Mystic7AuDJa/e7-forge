@@ -215,7 +215,7 @@ function EncounterBody({ e, cands, owned, must, extraNote, tab, speedTune, tier 
         <table><thead><tr><th>Who</th><th>Stat</th><th className="num">Target</th><th>Required?</th><th>Why</th></tr></thead>
           <tbody>{bps.map((b, i) => <tr key={i}><td>{b.appliesTo.charAt(0).toUpperCase() + b.appliesTo.slice(1)}</td><td>{STAT_LABEL[b.stat] ?? b.stat}</td><td className="num">{b.op === ">=" ? "≥" : b.op} {b.value}</td><td>{b.required ? "Yes" : <span className="muted">Optional</span>}</td><td className="muted" style={{ whiteSpace: "normal" }}>{clean(b.note?.replace(/^OPTIONAL:\s*/i, ""))}</td></tr>)}</tbody></table>
       </>}
-      {!!e.relative?.length && <ul className="mech">{e.relative.map((r: any, i: number) => <li key={i}>{clean(r.text)}</li>)}</ul>}
+      {!!e.relative?.some((r: any) => clean(r.text)) && <ul className="mech">{e.relative.map((r: any) => clean(r.text)).filter(Boolean).map((t: string, i: number) => <li key={i}>{t}</li>)}</ul>}
     </Section>}
     {show === "presets" && (
       <Section title="Recommended teams vs. what you own" right={<span className="row" style={{ gap: 10 }}><Pager paged={presets} noun="teams" /><span className="muted" style={{ fontSize: 12 }}>Your best owned copy fills each slot; alternatives are used when you lack the main pick</span></span>}>

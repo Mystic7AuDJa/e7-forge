@@ -27,7 +27,8 @@ const state = {
 vi.mock("../src/ui/state", () => ({ useForge: () => state }));
 
 const { ExpeditionPage, huntTabs } = await import("../src/ui/pages/PvePages");
-const render = (initialBoss?: string) => renderToStaticMarkup(React.createElement(ExpeditionPage as React.FC<{ initialBoss?: string }>, { initialBoss }));
+type Tab = "boss" | "presets" | "roster";
+const render = (initialBoss?: string, initialTab?: Tab) => renderToStaticMarkup(React.createElement(ExpeditionPage as React.FC<{ initialBoss?: string; initialTab?: Tab }>, { initialBoss, initialTab }));
 const bosses: any[] = presets.expedition.bosses;
 
 describe("Expedition page", () => {
@@ -42,12 +43,12 @@ describe("Expedition page", () => {
   it.each(bosses.map((b) => [b.id, b.name]))("shows the %s boss with guide teams and roster teams", (id, name) => {
     const html = render(id);
     expect(html).toContain(name);
-    expect(html).toContain("Recommended teams vs. what you own");
-    expect(html).toContain("Teams built from your roster");
+    expect(render(id, "presets")).toContain("Recommended teams vs. what you own");
+    expect(render(id, "roster")).toContain("Teams built from your roster");
   });
 
   it("keeps PvE speed tuning on Expedition teams, with the 15% default gap", () => {
-    expect(render("pherus")).toMatch(/Turn order: .*each step 15% faster than the next/);
+    expect(render("pherus", "roster")).toMatch(/Turn order: .*each step 15% faster than the next/);
   });
 
   it("names only heroes that exist in the game data", () => {

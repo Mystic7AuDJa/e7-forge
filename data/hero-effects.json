@@ -1067,6 +1067,49 @@
       ]
     }
   },
+  "Bunny Girl Great Detective Moro": {
+    "S1": {
+      "buffs": [
+        "stic_hide"
+      ],
+      "debuffs": []
+    },
+    "S2": {
+      "buffs": [
+        "stic_dodge_up",
+        "stic_dodge_up2",
+        "stic_rush",
+        "stic_rush2",
+        "stic_pen_up",
+        "stic_pen_up2",
+        "stic_debuf_impossible"
+      ],
+      "debuffs": []
+    },
+    "S3": {
+      "buffs": [],
+      "debuffs": [
+        "stic_ab_up_block",
+        "stic_restrict",
+        "stic_silence"
+      ]
+    }
+  },
+  "Bunny Girl Mafia Yufine": {
+    "S2": {
+      "buffs": [
+        "stic_debt_keep"
+      ],
+      "debuffs": []
+    },
+    "S3": {
+      "buffs": [
+        "stic_att_up",
+        "stic_def_up"
+      ],
+      "debuffs": []
+    }
+  },
   "Byblis": {
     "S1": {
       "buffs": [],
@@ -1617,8 +1660,8 @@
     "S3": {
       "buffs": [],
       "debuffs": [
-        "stic_sleep",
-        "stic_venom"
+        "stic_venom",
+        "stic_sleep"
       ]
     }
   },
@@ -2625,6 +2668,7 @@
         "stic_def_up"
       ],
       "debuffs": [
+        "stic_att_dn",
         "stic_provoke"
       ]
     }
@@ -5429,7 +5473,8 @@
         "stic_speed_up"
       ],
       "debuffs": [
-        "stic_att_dn"
+        "stic_att_dn",
+        "stic_def_dn"
       ]
     }
   },
@@ -5845,6 +5890,7 @@
     },
     "S2": {
       "buffs": [
+        "stic_protect",
         "stic_counter"
       ],
       "debuffs": []

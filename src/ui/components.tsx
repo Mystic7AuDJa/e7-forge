@@ -40,10 +40,12 @@ export function SlotLabel({ slot }: { slot: string }) {
  * have yet. Cropped from game art the user supplied; see THIRD_PARTY_NOTICES.txt.
  */
 const LOCAL_PORTRAITS: Record<string, string> = { Psyche: "./portraits/Psyche.png" };
+/** Portraits Fribbels' cache doesn't have yet but the RexQian fork does (loaded at runtime, not shipped). */
+const FORK_PORTRAITS: Record<string, string> = { "Azure Blood Ravi": "https://raw.githubusercontent.com/RexQian/Fribbels-Epic-7-Optimizer/v1.12.12-offline/data/cachedimages/c5019_s.png" };
 
 export function HeroIcon({ name }: { name: string }) {
   const { init } = useForge();
-  const src = LOCAL_PORTRAITS[name] ?? init.gameData.herodata[name]?.assets?.icon;
+  const src = LOCAL_PORTRAITS[name] ?? FORK_PORTRAITS[name] ?? init.gameData.herodata[name]?.assets?.icon;
   return src ? <img src={src} alt="" loading="lazy" onError={(e) => ((e.target as HTMLImageElement).style.visibility = "hidden")} /> : <img alt="" />;
 }
 
