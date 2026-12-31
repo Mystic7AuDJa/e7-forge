@@ -2,8 +2,10 @@
 // Browser preview backend: same engine, no Electron. Live capture is simulated
 // (it can't sniff from a browser), everything else runs for real on the sample export.
 import herodata from "../../data/herodata.json";
+import gameDataInfo from "../../data/game-data.json";
 import heroTags from "../../data/hero-tags.json";
 import imprintsJson from "../../data/imprints.json";
+import skillCatalog from "../../data/skill-catalog.json";
 import artifactJson from "../../data/artifactdata.json";
 import artifactDict from "../../data/artifact-dictionary.json";
 import sample from "../../data/sample-fribbels-export.json";
@@ -13,9 +15,10 @@ import { currentBuildStats, optimizeHero } from "../engine/optimizer";
 import { optimizeAccount } from "../engine/account";
 import { applyBuildArtifact } from "../engine/artifact";
 import { recommend } from "../engine/recommend";
-import { buildTeams, candidatesFrom, planTeam } from "../engine/teams";
+import { buildTeams, candidatesFrom, planTeam, planWarGear } from "../engine/teams";
+import { planWar } from "../engine/warPlanner";
 import { editItem, upgradeQueue } from "../engine/roi";
-import { counterTeams, estimateEnemy } from "../engine/counters";
+import { artifactTraits, counterTeams, estimateEnemy } from "../engine/counters";
 import { parseRtaMeta } from "../engine/meta";
 import { mapCamping } from "../engine/camping";
 import tiersJson from "../../data/epic7db-tiers.json";
@@ -30,23 +33,24 @@ import type { Account, Hero } from "../engine/types";
 import type { ForgeApi, Settings } from "./api";
 
 export function createMockApi(): ForgeApi {
-  const db = buildHeroDb(herodata as any, heroTags as any, imprintsJson as any);
+  const db = buildHeroDb(herodata as any, heroTags as any, imprintsJson as any, (skillCatalog as any).heroes);
   const hdOf = (h: Hero) => findHeroData(db, h.dataKey || h.name);
   let account: Account | null = importFribbels(sample, "sample-fribbels-export.json").account;
   let settings: Settings = {
     capture: { pythonPath: "", ports: DEFAULT_CAPTURE_PORTS, decoderUrl: DEFAULT_DECODER_URL, autoSync: true, minBytes: 100000, idleMs: 4000, iface: "", minEnhance: 0, minStars: 5, autoOffMinutes: 10, minAutoIntervalSec: 20 },
-    penDefense: 1500, enemySpeed: [220, 290], speedRng: 0.05,
+    penDefense: 1500, enemySpeed: [220, 290], speedRng: 0.05, pveSpeedGap: 0.15,
   };
   const listeners = new Map<string, Set<(p: any) => void>>();
   const emit = (c: string, p: any) => listeners.get(c)?.forEach((f) => f(p));
   const need = () => { if (!account) throw new Error("No account loaded"); return account; };
   const later = <T,>(f: () => T) => new Promise<T>((res, rej) => setTimeout(() => { try { res(f()); } catch (e) { rej(e); } }, 10));
   let captureOn = false;
+  const gwLog: any[] = [];
 
   return {
     init: async () => ({
       version: "0.1.0-preview", workers: 1, runtime: { electron: "preview", chrome: navigator.userAgent.match(/Chrome\/([\d.]+)/)?.[1] ?? "?", node: "n/a" }, platform: "browser", settings, account,
-      gameData: { herodata: herodata as any, tags: heroTags as any, imprints: imprintsJson as any, artifacts: artifactJson as any, artifactInfo: artifactDict.artifacts as any, source: "bundled (Fribbels game data, 2026-12-11)", heroCount: Object.keys(herodata).length },
+      gameData: { herodata: herodata as any, tags: heroTags as any, imprints: imprintsJson as any, artifacts: artifactJson as any, artifactInfo: artifactDict.artifacts as any, source: `bundled (${gameDataInfo.source})`, heroCount: Object.keys(herodata).length },
       capture: { state: "off", error: null },
     }),
     setSettings: async (s) => (settings = { ...settings, ...s, capture: { ...settings.capture, ...(s.capture ?? {}) } }),
@@ -107,12 +111,24 @@ export function createMockApi(): ForgeApi {
     teams: (p) => later(() => buildTeams(candidatesFrom(need().heroes, hdOf, need().items), p.content, p.options).map((t) => ({ heroIds: t.members.map((m) => m.hero.id), archetypes: t.members.map((m) => m.archetype), report: t.report }))),
     planTeam: (p) => later(() => {
       const c = candidatesFrom(need().heroes.filter((h) => p.heroIds.includes(h.id)), hdOf, need().items);
-      return planTeam(p.heroIds.map((id: string) => c.find((x) => x.hero.id === id)!), need().items, hdOf, { timeLimitMs: 4000 }, p.allowEquipped ?? true, p.minSpeed ?? {});
+      return planTeam(p.heroIds.map((id: string) => c.find((x) => x.hero.id === id)!), need().items, hdOf, { timeLimitMs: 4000 }, p.allowEquipped ?? true, p.minSpeed ?? {}, p.community ?? {});
     }),
     counters: (p) => later(() => {
-      const estimates = p.enemies.map((e: any) => estimateEnemy(e.name, findHeroData(db, e.name), e.builds ?? [], e.band));
-      const { threats, teams } = counterTeams(candidatesFrom(need().heroes, hdOf, need().items), estimates, p.mode, { top: 5, mustInclude: p.mustInclude });
+      const traits = artifactTraits(artifactJson as any, artifactDict.artifacts as any);
+      const estimates = p.enemies.map((e: any) => estimateEnemy(e.name, findHeroData(db, e.name), e.builds ?? [], e.band, traits));
+      const { threats, teams } = counterTeams(candidatesFrom(need().heroes, hdOf, need().items), estimates, p.mode, { top: 5, mustInclude: p.mustInclude, pairs: p.pairs });
       return { estimates: estimates.map(({ hd, ...e }: any) => ({ ...e, tags: hd?.tags ?? [], attribute: hd?.attribute, role: hd?.role })), threats, teams };
+    }),
+    gwResults: async () => gwLog,
+    gwLog: async (r) => { gwLog.push(r); return [...gwLog]; },
+    warPlan: (p) => later(() => {
+      const traits = artifactTraits(artifactJson as any, artifactDict.artifacts as any);
+      const defenses = p.defenses.map((d: any) => ({ label: d.label, enemies: d.enemies.map((e: any) => estimateEnemy(e.name, findHeroData(db, e.name), e.builds ?? [], e.band, traits)) }));
+      return planWar(candidatesFrom(need().heroes, hdOf, need().items), defenses, { locked: p.locked, exclude: p.exclude, pairs: p.pairs });
+    }),
+    warGear: (p) => later(() => {
+      const c = candidatesFrom(need().heroes.filter((h) => p.teams.flat().includes(h.id)), hdOf, need().items);
+      return planWarGear(p.teams.map((ids: string[]) => ids.map((id) => c.find((x) => x.hero.id === id)!)), need().items, hdOf, { timeLimitMs: 6000 }, true, {}, p.community ?? {});
     }),
     upgradeQueue: (p) => later(() => upgradeQueue(need().items, p.options ?? {}, p.max ?? 150).map((x) => ({ itemId: x.item.id, f: x.f }))),
     community: async ({ hero }) => {
@@ -140,7 +156,7 @@ export function createMockApi(): ForgeApi {
       try { const r = await fetch("https://www.epic7rtastats.com/meta"); rta = parseRtaMeta(await r.text()); } catch (e: any) { errors.push(`RTA stats: ${e.message}`); }
       try {
         const [c, h] = await Promise.all([fetch("https://ceciliabot.github.io/data/CampingData.json").then((r) => r.json()), fetch("https://ceciliabot.github.io/data/HeroDatabase.json").then((r) => r.json())]);
-        camping = { fetchedAt: new Date().toISOString(), heroes: mapCamping(c, h, [...db.keys()]) };
+        camping = { fetchedAt: new Date().toISOString(), heroes: mapCamping(c, h, [...db.entries()].map(([name, d]) => ({ name, code: d.code }))) };
       } catch (e: any) { errors.push(`Camping data: ${e.message}`); }
       const analyzerFiles = import.meta.glob("../../data/meta-history/e7analyzer/20*.json", { eager: true, import: "default" });
       const weekFiles = import.meta.glob("../../data/meta-history/20*.json", { eager: true, import: "default" });

@@ -68,10 +68,50 @@ describe("PvP suggestions", () => {
       for (const t of r.teams) expect(new Set(t.heroIds).size).toBe(size);
     });
   }
+  it("keeps variety: no core of two heroes in more than two GW teams", () => {
+    const r = suggestPvp(cands, meta, "gw_off", { top: 8 });
+    const count = new Map<string, number>();
+    for (const t of r.teams) {
+      const s = [...t.heroIds].sort();
+      for (const core of [s[0] + s[1], s[0] + s[2], s[1] + s[2]]) count.set(core, (count.get(core) ?? 0) + 1);
+    }
+    expect(Math.max(...count.values())).toBeLessThanOrEqual(2);
+  });
   it("cleave GW offense leaves out pure sustain healers", () => {
     const r = suggestPvp(cands, meta, "gw_off", { style: "cleave" });
     const names = r.teams.flatMap((t) => t.names);
     expect(names).not.toContain("Tamarinne");
     expect(typeof cleaveViable(cands)).toBe("boolean");
+  });
+});
+
+describe("camping lookups", () => {
+  it("matches heroes by code when CeciliaBot gives another hero's name", () => {
+    const db = {
+      "uncharted-pioneer-politis": { id: "c5112", name: "Uncharted Pioneer Politis" },
+      "bunny-girl-mafia-yufine": { id: "c7016", name: "Uncharted Pioneer Politis" },
+      "bunny-girl-maid-cecilia": { id: "c5002", name: "Uncharted Pioneer Politis" },
+    };
+    const data = {
+      "uncharted-pioneer-politis": { camping: { topics: ["Politis"], personalities: [1, 2] } },
+      "bunny-girl-maid-cecilia": { camping: { topics: ["Cecilia"], personalities: [3, 4] } },
+    };
+    const m = mapCamping(data, db, [{ name: "Uncharted Pioneer Politis", code: "c5112" }, { name: "Bunny Girl Maid Cecilia", code: "c5002" }]);
+    expect(m["Uncharted Pioneer Politis"].topics).toEqual(["Politis"]);
+    expect(m["Bunny Girl Maid Cecilia"].topics).toEqual(["Cecilia"]);
+    // Without codes, the name still lands on the slug that spells it.
+    expect(mapCamping(data, db, ["Uncharted Pioneer Politis"])["Uncharted Pioneer Politis"].topics).toEqual(["Politis"]);
+  });
+});
+
+import { tierWeight } from "../src/engine/meta";
+
+describe("stale tier list", () => {
+  it("loses weight after six months and a year", () => {
+    const now = new Date("2026-11-26");
+    expect(tierWeight("Nov 21, 2023", now).weight).toBe(0.4);
+    expect(tierWeight("May 1, 2026", now).weight).toBe(0.7);
+    expect(tierWeight("Nov 1, 2026", now).weight).toBe(1);
+    expect(tierWeight(null, now).weight).toBe(1);
   });
 });

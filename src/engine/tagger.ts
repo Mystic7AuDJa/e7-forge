@@ -17,7 +17,7 @@ export const TAG_LABELS: Record<string, string> = {
   extinction: "Extinction", stealth: "Stealth", evasion: "Evasion",
 };
 
-const EFFECT_CODE_TAG: Record<string, string> = {
+export const EFFECT_CODE_TAG: Record<string, string> = {
   stic_def_dn: "def_break", stic_att_up: "atk_buff", stic_att_up2: "atk_buff", stic_speed_up: "speed_buff",
   stic_cri_up: "crit_buff", stic_cridmg_up: "crit_buff", stic_def_up: "def_buff", stic_att_dn: "atk_down",
   stic_dodge_dn: "speed_down", stic_speed_dn: "speed_down", stic_blind: "hit_down", stic_stun: "stun",

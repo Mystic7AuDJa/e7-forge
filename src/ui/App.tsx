@@ -9,10 +9,11 @@ import GearPage from "./pages/GearPage";
 import BenchmarkPage from "./pages/BenchmarkPage";
 import RecommendPage from "./pages/RecommendPage";
 import { ArenaDefensePage, GwDefensePage, GwOffensePage, RtaDraftPage } from "./pages/PvpPages";
-import { AbyssPage, DimensionalPage, HuntsPage, LabyrinthPage } from "./pages/PvePages";
+import { AbyssPage, DimensionalPage, ExpeditionPage, HuntsPage, LabyrinthPage } from "./pages/PvePages";
 import SettingsPage from "./pages/SettingsPage";
 import AppInfoPage from "./pages/AppInfoPage";
 import CountersPage from "./pages/CountersPage";
+import WarPlannerPage from "./pages/WarPlannerPage";
 
 const NAV: { id: string; label: string; group: string }[] = [
   { id: "account", label: "Account & Live Sync", group: "Data" },
@@ -23,11 +24,13 @@ const NAV: { id: string; label: string; group: string }[] = [
   { id: "bench", label: "Compare Builds Against Community", group: "Analyze" },
   { id: "recommend", label: "Stat Recommendations", group: "Analyze" },
   { id: "counters", label: "Offense (Counter Planner)", group: "PvP" },
+  { id: "war", label: "Guild War Planner", group: "PvP" },
   { id: "arenadef", label: "Arena Defense", group: "PvP" },
   { id: "rta", label: "RTA Draft", group: "PvP" },
   { id: "gwoff", label: "Guild War Offense", group: "PvP" },
   { id: "gwdef", label: "Guild War Defense", group: "PvP" },
   { id: "hunts", label: "Hunts", group: "PvE" },
+  { id: "expedition", label: "Expedition", group: "PvE" },
   { id: "labyrinth", label: "Labyrinth & Azmakalis Raid", group: "PvE" },
   { id: "dimensional", label: "Dimensional Exploration", group: "PvE" },
   { id: "abyss", label: "Abyss", group: "PvE" },
@@ -84,9 +87,9 @@ export default function App() {
   const groups = [...new Set(NAV.map((n) => n.group))];
   const Page = {
     account: AccountPage, heroes: OptimizerPage, optimizer: OptimizerPage, accountopt: AccountOptPage, speed: SpeedTunePage,
-    gear: GearPage, bench: BenchmarkPage, recommend: RecommendPage, settings: SettingsPage, info: AppInfoPage, counters: CountersPage,
+    gear: GearPage, bench: BenchmarkPage, recommend: RecommendPage, settings: SettingsPage, info: AppInfoPage, counters: CountersPage, war: WarPlannerPage,
     arenadef: ArenaDefensePage, rta: RtaDraftPage, gwoff: GwOffensePage, gwdef: GwDefensePage, teams: ArenaDefensePage,
-    hunts: HuntsPage, labyrinth: LabyrinthPage, dimensional: DimensionalPage, abyss: AbyssPage,
+    hunts: HuntsPage, expedition: ExpeditionPage, labyrinth: LabyrinthPage, dimensional: DimensionalPage, abyss: AbyssPage,
   }[page] ?? AccountPage;
   return (
     <div className="shell">

@@ -5,7 +5,18 @@ import { ARENA_BANDS, bandForPoints, COUNTER_TEAM_SIZE, GW_BANDS, type Band, typ
 import { TAG_LABELS } from "../../engine/tagger";
 import { GEAR_SLOTS } from "../../engine/types";
 import { classLabel, elementLabel } from "../../engine/labels";
-import { ImprintAuras } from "./metaShared";
+import { ImprintAuras, useMeta } from "./metaShared";
+import { buildDraftData, pairPrior } from "../../engine/draft";
+import { GwLogButtons } from "./GwLog";
+
+/** Community builds for your heroes, keyed by hero id; PvP gear plans aim at their top 1%. */
+export async function communityFor(api: { community(p: { hero: string }): Promise<{ builds: any[] }> }, heroes: { id: string; name: string }[]) {
+  const out: Record<string, any[]> = {};
+  await Promise.all(heroes.map(async (h) => {
+    try { out[h.id] = (await api.community({ hero: h.name })).builds; } catch { /* no community data: falls back to archetype weights */ }
+  }));
+  return out;
+}
 
 export default function CountersPage() {
   const { account, api, toast, init, heroById, itemById } = useForge();
@@ -20,6 +31,8 @@ export default function CountersPage() {
   const [plan, setPlan] = useState<{ teamIdx: number; data: any } | null>(null);
   const names = useMemo(() => Object.keys(init.gameData.herodata).sort(), [init.gameData.herodata]);
   const nameSet = useMemo(() => new Set(names), [names]);
+  const { meta } = useMeta();
+  const pairs = useMemo(() => (meta?.analyzer ? pairPrior(buildDraftData(meta.analyzer, meta.week, meta.tiers)) : undefined), [meta]);
   if (!account) return <NoAccount />;
 
   const size = COUNTER_TEAM_SIZE[mode];
@@ -40,7 +53,7 @@ export default function CountersPage() {
     const missing = enemies.filter((e) => !e.builds.length).map((e) => e.name);
     if (missing.length) toast(`No community builds for ${missing.join(", ")}: using base-stat estimates for them.`, true);
     setBusy("Scoring counter teams from your roster…");
-    try { setRes(await api.counters({ mode, enemies, mustInclude: must, rng: 0.05 })); }
+    try { setRes(await api.counters({ mode, enemies, mustInclude: must, rng: 0.05, pairs })); }
     catch (e: any) { toast(e.message, true); }
     finally { setBusy(""); }
   };
@@ -51,12 +64,14 @@ export default function CountersPage() {
     const fastest = t.race.perHero.reduce((a: any, b: any) => (b.spd > a.spd ? b : a), t.race.perHero[0]);
     const idx = t.race.perHero.indexOf(fastest);
     const minSpeed = { [t.heroIds[idx]]: t.race.needed };
-    setBusy("Building gear for the counter team…");
+    setBusy("Pulling community top 1% stat lines for your team…");
     try {
-      let data = await api.planTeam({ heroIds: t.heroIds, allowEquipped: true, minSpeed });
+      const community = await communityFor(api, t.heroIds.map((id: string) => heroById.get(id)!).filter(Boolean));
+      setBusy("Building gear for the counter team…");
+      let data = await api.planTeam({ heroIds: t.heroIds, allowEquipped: true, minSpeed, community });
       if (!data.account.assignments.find((x: any) => x.heroId === t.heroIds[idx])?.build) {
         toast(`No gear gets ${fastest.name} to ${t.race.needed} speed; showing the best build without the speed floor.`, true);
-        data = await api.planTeam({ heroIds: t.heroIds, allowEquipped: true });
+        data = await api.planTeam({ heroIds: t.heroIds, allowEquipped: true, community });
       }
       setPlan({ teamIdx: i, data });
     }
@@ -151,7 +166,7 @@ export default function CountersPage() {
           <div key={i} className="card">
             <div className="row" style={{ justifyContent: "space-between" }}>
               <h2 style={{ margin: 0 }}>#{i + 1}</h2>
-              <span className={"pill " + (t.outlook >= 70 ? "good" : t.outlook >= 50 ? "info" : "warn")} title="Heuristic from threat coverage, first-turn odds, gear readiness and elements. Not a win rate.">Outlook {t.outlook}/100 (estimate)</span>
+              <span className={"pill " + (t.outlook >= 70 ? "good" : t.outlook >= 50 ? "info" : "warn")} title="Heuristic from threat coverage (with hit chance), first-turn odds, gear against the band, elements and first-rotation damage. Not a win rate.">Outlook {t.outlook}/100 (estimate)</span>
             </div>
             <div className="col" style={{ margin: "10px 0" }}>{t.heroIds.map((id: string, k: number) => (
               <div key={id} className="row" style={{ justifyContent: "space-between" }}>
@@ -163,11 +178,14 @@ export default function CountersPage() {
               <span>First turn: <b style={{ color: t.race.firstTurn >= 0.6 ? "var(--good)" : "var(--warn)" }}>{pct(t.race.firstTurn)}</b></span>
               <span>All act before enemy: {pct(t.race.allBeforeEnemy)}</span>
               <span>Elements: +{t.elementAdv} / −{t.elementDisadv}</span>
+              <span title="Share of the enemy team's HP your first rotation removes, against the band's estimated Defense.">First rotation: {pct(t.kill.share)}{t.kill.kills.length ? ` (kills ${t.kill.kills.join(", ")})` : ""}</span>
+              <span title="Your average gear score against the enemy band's.">Gear vs band: {Math.round(t.gearRatio * 100)}%</span>
             </div>
             <div className="timeline" style={{ margin: "8px 0" }}>{t.race.sample.slice(0, 8).map((e: any, k: number) => <div key={k} className={"t" + (e.side === "enemy" ? " enemy" : "")}>{k + 1}. {e.name}</div>)}</div>
             {t.reasons.map((r: string, k: number) => <div key={k} className="reason">{r}</div>)}
             {t.unanswered.length > 0 && <div className="reason" style={{ borderColor: "var(--bad)" }}>Not answered: {t.unanswered.join("; ")}</div>}
             <ImprintAuras ids={t.heroIds} />
+            {mode === "gw" && <div style={{ marginTop: 6 }}>Logged result: <GwLogButtons team={t} enemies={picked} /></div>}
             <button className="small primary" style={{ marginTop: 10 }} disabled={!!busy} onClick={() => planGear(i)}>Plan gear for this team</button>
           </div>
         ))}</div>
@@ -178,6 +196,7 @@ export default function CountersPage() {
           <p className="muted" style={{ marginTop: 0 }}>Your fastest hero was given a speed floor of {res.teams[plan.teamIdx].race.needed} to outspeed {res.teams[plan.teamIdx].race.enemyFastest.name} (est. {res.teams[plan.teamIdx].race.enemyFastest.spd}) through speed RNG. If no gear reaches it, the best available build is used.</p>
           <table><thead><tr><th>#</th><th>Hero</th><th>Biggest gap</th></tr></thead>
             <tbody>{plan.data.upgradePriority.map((p: any, i: number) => <tr key={p.heroId}><td>{i + 1}</td><td>{p.name}</td><td>{p.reason}</td></tr>)}</tbody></table>
+          {plan.data.formation?.length > 0 && <p className="muted">Formation for imprint auras: {plan.data.formation.map((f: any) => `${f.name} ${f.slot}`).join(", ")}. The gear plan assumes this placement.</p>}
           <div className="grid g2" style={{ marginTop: 12 }}>{plan.data.account.assignments.map((a: any) => (
             <div key={a.heroId} className="card" style={{ background: "var(--panel-2)" }}>
               <HeroName hero={heroById.get(a.heroId)!} />

@@ -68,7 +68,10 @@ export default function AccountOptPage() {
     });
     setRes(null);
   }, [checked, heroById, pageArg]);
-  useEffect(() => { if (pageArg?.fromTeam) toast(`Opened with ${pageArg.fromTeam.length} heroes pre-selected`); }, [pageArg]);
+  useEffect(() => {
+    if (pageArg?.speedOrder?.length) setRules(pageArg.speedOrder);
+    if (pageArg?.fromTeam) toast(`Opened with ${pageArg.fromTeam.length} heroes pre-selected${pageArg.speedOrder?.length ? " and their turn order" : ""}`);
+  }, [pageArg]);
   if (!account) return <NoAccount />;
 
   const upd = (i: number, f: (r: Row) => Row) => setRows(rows.map((r, j) => (j === i ? f(r) : r)));

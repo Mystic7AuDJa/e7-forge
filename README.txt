@@ -5,14 +5,25 @@ Gear optimizer for Epic Seven on Windows, built because Fribbels stopped
 getting updates. It reads gear and heroes from game traffic, so there's no
 export/import step.
 
-Version 0.1.14.
+Version 0.1.15.
 
-Install (portable build)
-------------------------
+Install
+-------
+
+Installer: run E7-Forge-Setup-0.1.15.exe. It installs for your Windows user
+only (no admin prompt) into %LOCALAPPDATA%\Programs\E7 Forge, adds Start menu
+and desktop shortcuts, and shows up in Settings -> Apps for uninstalling. To
+upgrade, run the newer setup over the old one; it replaces the app files and
+leaves your data in %APPDATA%\E7 Forge alone, and so does uninstalling. The
+setup isn't code-signed, so Windows SmartScreen may say "Windows protected
+your PC": click More info, then Run anyway.
+
+Portable build
+--------------
 
 1. Extract E7-Forge-win-x64.zip anywhere, e.g. C:\Tools\E7 Forge. For updates,
    delete the old folder and extract fresh. Your data is in
-   %APPDATA%\e7-forge, not the app folder, so nothing is lost.
+   %APPDATA%\E7 Forge, not the app folder, so nothing is lost.
 2. Run E7 Forge.exe.
 3. Live Sync needs three things, once:
    - Python 3 from python.org, with "Add python.exe to PATH" ticked.
@@ -60,7 +71,21 @@ Analyze
 
 PvP
 - Offense (Counter Planner): enter an enemy defense, get estimated enemy
-  builds, the threats in it, and counter teams from your roster.
+  builds, the threats in it, and counter teams from your roster. Each team
+  shows its first-turn odds, how much of the enemy's HP its first rotation
+  takes, and its gear score against the enemy band. Debuff answers are
+  scaled by hit chance (your Effectiveness against their Resistance, with
+  the game's 15% resist floor), and so is the enemy's crowd control against
+  your Resistance. Sets and artifacts that 30% or more of the band wears add
+  threats (Counter set, Immunity set, counterattack artifacts...).
+- Guild War Planner: enter several enemy defenses. Each gets a counter team,
+  no hero is used twice, and you can lock one of your heroes to a defense.
+  Plan gear for all teams solves them from one item pool. Won / Lost buttons
+  log each fight; after 30 logged fights the Outlook also shows how often
+  teams at that Outlook won for you.
+- PvP gear (Counter Planner, War Planner, RTA, Arena, Guild War) aims at the
+  community top 1% stat line for each hero (the RTA stat lines). The PvE 15%
+  turn gap is never applied to PvP gear plans.
 - RTA Draft: a live draft assistant. Set who picks first, enter pre-bans and
   picks as they happen, and it ranks your own heroes for your next pick:
   top-player win rate (shrunk toward the average so small samples don't
@@ -76,18 +101,28 @@ PvP
   teams.
 
 PvE
-- Hunts: stage 13 guide teams matched to what you own, with stat breakpoints
-  checked against your current builds. The Otherworldly / Hell toggle reuses
-  the 13 data.
+- Hunts: Hell and Otherworld guide teams (2026) matched to what you own, with
+  stat breakpoints checked against your current builds. Each team says which
+  difficulty it is for and how old its guide is; the old stage 13 teams are
+  kept under Hell as older guides. Ogre Hunt (Ogre of Hubris) is Otherworld
+  only; no source gives its element or stat numbers.
+- Expedition: the five co-op bosses, each with its levels, mechanics, stat
+  targets, guide teams matched to what you own and teams built from your
+  roster. Every boss hits the front slot hardest, so teams lead with a tank.
 - Labyrinth & Azmakalis Raid, Dimensional Exploration: teams ranked on camp
   morale (CeciliaBot Camp Simulator rules) and sustain.
+- Hunt, Expedition and Labyrinth teams show a turn order: speed pushers, then debuffers,
+  then buffers and healers, damage last (a guide's own speed order wins).
+  Opening a team in the Account-Wide Optimizer keeps each step 15% faster
+  than the next. Settings has 20% or off.
 - Abyss: pick a floor range and floor.
 
 Team suggestions show the Imprint Release each team gives. Auras that cover
-all allies are added to every member when a team is geared together;
-slot-limited ones (e.g. left and right) are listed but not applied, since they
-depend on your formation. Concentration is added to that hero's own stats
-everywhere.
+all allies are added to every member when a team is geared together. For
+slot-limited ones (e.g. left and right), PvP gear plans pick the formation
+that gets the most from them, apply them to whoever stands in those slots,
+and tell you where to stand each hero. Concentration is added to that hero's
+own stats everywhere.
 
 Every suggested team has a button that opens it in the Account-Wide Optimizer
 with those heroes pre-selected. For PvE it also carries the required
@@ -117,12 +152,16 @@ Data sources
 
 App Info in the app lists every source, what it's used for, and its license.
 
-- Hero stats and skill multipliers: Fribbels' game data (bundled as of
-  2026-12-11, with Psyche, Nil and Bunny Girl Maid Cecilia). Settings ->
-  Update hero data checks both Fribbels' data and the RexQian fork and keeps
-  whichever knows more heroes.
+- Hero stats and skill multipliers: RexQian fork v1.12.12-offline, trimmed to
+  the fields E7 Forge uses. Settings -> Update hero data checks the fork's
+  newest version tag and Fribbels' own data, keeps whichever knows more heroes,
+  and won't replace your data with a shorter list.
 - Role tags: EXCOFF E7 Builder hero-effects.json (MIT) plus epic7db skill
   pages.
+- Skill catalogue: data/skill-catalog.json, every hero's S1-S3 with its
+  effects (who it hits, chance, turns, CR amounts, when it triggers), read
+  from EXCOFF's skill text (MIT) and cross-checked against the effect codes.
+  Rebuild with: npx tsx scripts/build-skill-catalog.ts <EXCOFF checkout>.
 - PvP: epic7db RTA tier list (bundled) and epic7rtastats.com Champion+ rates
   (fetched at most once a day). e7rtabot.com isn't used because its terms
   forbid automated access.
@@ -187,6 +226,17 @@ Known issues
 
 - Hero level only shows when the capture includes it; otherwise you see stars
   and awakening.
+- Skill catalogue gaps: 11 heroes have no skill text upstream (ae-GISELLE,
+  ae-KARINA, ae-NINGNING, ae-WINTER, All-Rounder Wanda, the three Bunny Girl
+  heroes, Jack-O, Mighty Scout, Wild Angara) and use effect codes only.
+  About 370 sentences describe one-off mechanics the parser doesn't model.
+  Cooldowns are known for 45 skills only. Texts are fully enhanced and dated
+  Nov 5, 2026, so a later balance patch can make some stale.
+- Enemy artifacts come from the community builds' artifact field; a hero with
+  few builds in the band may show none.
+- The first-rotation damage check uses each hero's best opener once against
+  the band's estimated Defense, with expected crits. It ignores buffs other
+  than Defense Break, counterattacks and passives that fire mid-turn.
 - Not built yet: combat simulator, hero investment planner (needs material
   counts, which capture doesn't decode), history dashboard.
 
@@ -200,6 +250,10 @@ Troubleshooting
 - Nothing decodes: VPNs and Hyper-V virtual switches can hide traffic, so try
   without them. If the decoder is down, use file import until it's back (the
   URL is in Settings).
+- "Couldn't save your E7 Forge data ... in use by another program": something
+  else has the database file (e7forge.sqlite in %APPDATA%\E7 Forge) open, such
+  as antivirus, a backup tool or a cloud sync client. E7 Forge keeps retrying
+  and keeps your changes in memory meanwhile; it says when it has saved again.
 - "Time limit hit" in the optimizer: you're seeing the best found so far.
   Narrow sets or main stats, or add bounds.
 - On start, E7 Forge closes any previous E7 Forge window and leftover sniffer
@@ -210,6 +264,8 @@ Build from source
 -----------------
 
 Node 20+. The first run downloads the Electron runtime (~120 MB).
+npm run dist:win builds release/win-unpacked. npm run dist:setup then wraps it
+in the installer; it needs NSIS 3 (makensis) on PATH.
 
     setup.bat        :: npm install + pip install scapy
     start.bat        :: build and run
@@ -218,6 +274,23 @@ Node 20+. The first run downloads the Electron runtime (~120 MB).
 
 Changelog
 ---------
+
+0.1.15
+This joins two lines of E7 Forge that both grew from 0.1.6 without each other's
+work. Everything in 0.1.14 below is here, plus:
+- Live Sync: fix for "UNIQUE constraint failed: heroes.id". A synced hero is matched to your saved one by its in-game id first (then by name), so a hero whose name changed is updated instead of added twice. A list that repeats a hero id keeps one copy.
+- Saves now land completely or not at all, so a failed save leaves your previous data as it was (fixes "Unable to export: SQLite is busy or locked"). Saving to disk retries when OneDrive or antivirus briefly holds the file.
+- Hunts: the toggle is now Hell / Otherworld (stage 13 is gone from the game), with current guide teams for all five classic hunts and the new Ogre Hunt. Old stage 13 teams stay under Hell, marked as older guides. Ogre's element is still not in any source.
+- Expedition: new PvE page for the five co-op bosses (Pherus, Symaqus, Lich, Moroi, Gigantes).
+- Hunts, Expedition and Labyrinth: PvE speed tuning with a 15% gap between turns (20% or off in Settings). RTA, Arena and Guild War are not affected.
+- Skill catalogue for heroes' S1-S3, used by role tags, openers and hit chances.
+- Counter Planner: hit chance with the 15% resist floor, set and artifact threats, first-rotation kill check, gear score against the enemy band, turn timing. Aether's element match-ups apply.
+- Guild War Planner: one counter team per defense, no hero reused, locked heroes, gear solved together. Won / Lost logging.
+- PvP gear plans aim at each hero's community top 1% stat line. An old tier list counts for less and the PvP pages say how old it is.
+- Camping: CeciliaBot heroes are matched by game code before name.
+- Update hero data now takes the RexQian fork's newest version tag (not GitHub's "Latest" release), also reads Fribbels' data, keeps whichever knows more heroes and never swaps in a shorter list.
+- Game data: RexQian v1.12.12-offline. Adds Azure Blood Ravi and the artifact Cold Blood That Swallowed the Sun, and the damage numbers for Psyche's transformed S2.
+- Windows installer (E7-Forge-Setup-0.1.15.exe): per-user, upgrades in place, never touches your data.
 
 0.1.14
 - Live Sync: after 2 auto-syncs in a row where the decoder finds no gear or heroes, Auto-sync turns itself off, so the log no longer fills with those misses and no more traffic is sent to the decoder. A notification says it was turned off for inactivity, and Account & Live Sync shows when. Live Sync keeps listening, and Sync now still works.

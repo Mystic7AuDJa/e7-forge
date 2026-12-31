@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { useForge } from "../state";
 import { Busy, fmt, HeroIcon, HeroSelect, NoAccount, Pager, Section, Tabs, Toggle, usePaged, useTab } from "../components";
 import { dissolveDefenseTeam, lockedHeroIds, removeDefenseHero, setDefenseTeam, type DefenseTeam } from "../../engine/defenseTeams";
-import { buildMeta, PVP_SIZE, suggestPvp, type PvpMode, type PvpTeam, type TeamStyle } from "../../engine/meta";
+import { buildMeta, PVP_SIZE, suggestPvp, tierWeight, type PvpMode, type PvpTeam, type TeamStyle } from "../../engine/meta";
 import { ImprintAuras, OpenInAccountOpt, TeamHeroes, useCandidates, useMeta, useOwnedByName } from "./metaShared";
 import { buildDraftData } from "../../engine/draft";
 import { DraftAssistant } from "./DraftAssistant";
@@ -85,6 +85,12 @@ function PvpPage({ mode }: { mode: PvpMode }) {
           <span className="muted">You own {ownedPool.length} of {pool.length} heroes in the top-player pool</span>
           {metaBusy ? <Busy label="Refreshing…" /> : <button className="small" onClick={() => loadMeta(true)}>Refresh</button>}
         </div>
+
+        {(() => {
+          const created = meta.tiers?.rta?.created;
+          const { weight } = tierWeight(created);
+          return weight < 1 ? <div className="reason" style={{ borderColor: "var(--warn)" }}>The bundled tier list is from {created} (epic7db), so heroes released or rebalanced since are missing or out of date. It counts at {Math.round(weight * 100)}% weight; top-player RTA data, when loaded, takes over.</div> : null;
+        })()}
 
         {mode === "gw_off" && tab === "teams" && result && (
           <div className="muted">

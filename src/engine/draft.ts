@@ -99,6 +99,13 @@ export function pairBonus(d: DraftData, a: string, b: string): { pts: number; co
   return { pts: Math.round((c.win - d.mean) * conf * 100) / 100, combo: c };
 }
 
+/** Every Analyzer pair's bonus by "A + B" (sorted names), for planners that can't import the draft data. */
+export function pairPrior(d: DraftData): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [k, c] of d.pairs) out[k] = Math.round((c.win - d.mean) * (c.games / (c.games + 200)) * 100) / 100;
+  return out;
+}
+
 export function trioBonus(d: DraftData, hero: string, team: string[]): { pts: number; combo?: Combo } {
   let best: { pts: number; combo?: Combo } = { pts: 0 };
   for (const t of d.trios) {

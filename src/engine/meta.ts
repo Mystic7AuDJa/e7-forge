@@ -52,7 +52,19 @@ export interface MetaInfo {
   meta: boolean;
 }
 
-export function buildMeta(tiers: TierFile | null, list: "rta" | "pve", rta: RtaMeta | null, db: HeroDb, draft?: DraftData | null): Map<string, MetaInfo> {
+/**
+ * How much the bundled tier list still counts. The epic7db lists are from
+ * Nov 2023, so heroes released since have no tier and balance changes since
+ * aren't in it. After a year the list keeps 40% of its weight.
+ */
+export function tierWeight(created: string | null | undefined, now = new Date()): { weight: number; ageDays: number | null } {
+  const t = created ? Date.parse(created) : NaN;
+  if (!Number.isFinite(t)) return { weight: 1, ageDays: null };
+  const ageDays = Math.floor((now.getTime() - t) / 86400_000);
+  return { weight: ageDays > 365 ? 0.4 : ageDays > 180 ? 0.7 : 1, ageDays };
+}
+
+export function buildMeta(tiers: TierFile | null, list: "rta" | "pve", rta: RtaMeta | null, db: HeroDb, draft?: DraftData | null, now = new Date()): Map<string, MetaInfo> {
   const out = new Map<string, MetaInfo>();
   const codeToName = new Map<string, string>();
   for (const [name, h] of db) codeToName.set(h.code, name);
@@ -62,7 +74,8 @@ export function buildMeta(tiers: TierFile | null, list: "rta" | "pve", rta: RtaM
     return m;
   };
   const t = tiers?.[list]?.tiers ?? {};
-  for (const [tier, names] of Object.entries(t)) for (const n of names) { const m = get(n); m.tier = tier; m.tierScore = TIER_SCORE[tier] ?? 0; }
+  const { weight } = tierWeight(tiers?.[list]?.created, now);
+  for (const [tier, names] of Object.entries(t)) for (const n of names) { const m = get(n); m.tier = tier; m.tierScore = (TIER_SCORE[tier] ?? 0) * weight; }
   if (rta && list === "rta") {
     const nameOf = (r: RtaHeroStat) => codeToName.get(r.code) ?? r.name;
     for (const r of rta.picked) { const m = get(nameOf(r)); m.rtaPick = r.pct; m.rtaWin = r.winRate; }
@@ -85,7 +98,7 @@ export function buildMeta(tiers: TierFile | null, list: "rta" | "pve", rta: RtaM
     // each point of win edge is worth 0.6, and presence (pick/ban) adds up to ~2.
     const base = m.topEdge != null ? 2.5 + m.topEdge * 0.6 + Math.log1p(m.topPickBan ?? 0) * 0.45 : m.tierScore;
     m.score = Math.round((base + pick + win + preban) * 100) / 100;
-    m.meta = m.tierScore >= TIER_SCORE.A || (m.rtaPick ?? 0) >= 5 || (m.topPickBan ?? 0) >= 5;
+    m.meta = (TIER_SCORE[m.tier ?? ""] ?? 0) >= TIER_SCORE.A || (m.rtaPick ?? 0) >= 5 || (m.topPickBan ?? 0) >= 5;
   }
   return out;
 }
@@ -204,7 +217,7 @@ export function suggestPvp(cands: TeamCandidate[], meta: Map<string, MetaInfo>, 
       const banned = team.filter((m, i) => (metas[i]?.rtaPreban ?? 0) >= 30);
       if (banned.length) warnings.push(`Often pre-banned at Champion+: ${banned.map((m) => m.hero.name).join(", ")}. Have a backup.`);
     }
-    const strong = team.filter((_, i) => (metas[i]?.tierScore ?? 0) >= TIER_SCORE.A);
+    const strong = team.filter((_, i) => (TIER_SCORE[metas[i]?.tier ?? ""] ?? 0) >= TIER_SCORE.A);
     if (strong.length) reasons.push(`${strong.length} of ${team.length} rated A–SS in the tier list (${strong.map((m) => `${m.hero.name} ${mi(m)?.tier}`).join(", ")}).`);
     const popular = team.filter((_, i) => (metas[i]?.rtaPick ?? 0) >= 5);
     if (popular.length) reasons.push(`Picked often by Champion+ RTA players: ${popular.map((m) => `${m.hero.name} ${mi(m)?.rtaPick?.toFixed(1)}%`).join(", ")}.`);
@@ -217,13 +230,14 @@ export function suggestPvp(cands: TeamCandidate[], meta: Map<string, MetaInfo>, 
     });
   }
   scored.sort((a, b) => b.score - a.score);
-  // Keep variety: at most two teams sharing the same core of size-1 heroes.
+  // Keep variety: at most two teams share any core of size-1 heroes.
   const out: PvpTeam[] = [];
   const seen = new Map<string, number>();
+  const cores = (ids: string[]) => { const s = [...ids].sort(); return s.map((_, i) => s.filter((__, j) => j !== i).join("|")); };
   for (const t of scored) {
-    const core = [...t.heroIds].sort().slice(0, Math.max(2, t.heroIds.length - 1)).join("|");
-    if ((seen.get(core) ?? 0) >= 1) continue;
-    seen.set(core, (seen.get(core) ?? 0) + 1);
+    const cs = cores(t.heroIds);
+    if (cs.some((c) => (seen.get(c) ?? 0) >= 2)) continue;
+    for (const c of cs) seen.set(c, (seen.get(c) ?? 0) + 1);
     out.push(t);
     if (out.length >= (o.top ?? 6)) break;
   }

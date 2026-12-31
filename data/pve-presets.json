@@ -1,22 +1,25 @@
 {
- "generated": "2026-11-01",
+ "generated": "2026-11-26",
  "notes": [
   "Built only from research notes (hunts.md, raids_abyss.md) dated 2026-11-01; no web browsing.",
   "epic7db guides are undated and probably 2019-2021-era; hero pools are old meta.",
   "ludo.guide 2026 pages look auto-generated and unreliable; used only as conflict notes.",
   "Numeric breakpoints are sourced only for Wyvern 13 and Azimanak 13 (65% Eff rule applies to those two only).",
   "200% Effect Resistance is optional (resists CR pushback / debuffs), not a team requirement.",
-  "Raid and Abyss 101-110 data are legacy-2020."
+  "Raid and Abyss 101-110 data are legacy-2020.",
+  "Ogre Hunt (Ogre of Hubris, added 2026-08-27) is from the 8/27 update notes, GameDaily (2026-08-24), one Vortex Gaming guide (2026-08-29) and one YouTube video (2026-08-27). Element, boss stats and breakpoints are not published in any source read.",
+  "Nov 2026 hunt update: Hell and Otherworld teams, mechanics, drop sets and the 85% Crit rule from Game8 Japan's hunt pages (2026-10-19) and its PvE one-shot page (2026-11-24), plus e7baron's Otherworld guides (2026-06-01, heroes only). Each is one guide, so teams are marked single-guide. Older stage 13 teams stay, shown as older guides.",
+  "Expedition: five bosses from Game8 Japan's Expedition pages (2026-10-19) and PvE team page (2026-11-24). Each is one guide, so teams are single-guide. ルリ in the Japanese guides is Tamarinne. A few limited heroes whose Japanese names couldn't be matched are left out."
  ],
  "hunts": [
   {
    "id": "wyvern",
    "name": "Wyvern Hunt",
-   "stage": "13",
+   "stage": "Hell / Otherworld",
    "element": {
     "value": "fire",
-    "confidence": "inferred",
-    "note": "Only weak source: ludo.guide (2026, low reliability) says Fire; all epic7db W13 teams are mono-Ice, which is consistent."
+    "confidence": "single-guide",
+    "note": "Game8 Japan says Ice attackers hit it hardest, which makes it Fire."
    },
    "advantage": "ice",
    "needTags": [
@@ -24,6 +27,18 @@
    ],
    "avoidTags": [],
    "mechanics": [
+    {
+     "text": "On Hell, its normal attacks go to your front unit only while it carries 2 or more debuffs, and with fewer debuffs they also hit harder, so keep 2 or more debuffs up.",
+     "source": "https://game8.jp/epic-seven/328629",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
+    {
+     "text": "Very high HP, and the shield after its charge skill takes a long time to break. Defense Break and Target speed that up.",
+     "source": "https://game8.jp/epic-seven/328629",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
     {
      "text": "Boss has 80 Effect Resistance and 100 Effectiveness. Debuffers need 65% Effectiveness; 200% Effect Resistance fully resists its Combat Readiness pushback (optional).",
      "source": "https://epic7db.com/guides/setting-up-your-first-wyvern-13-auto-team",
@@ -116,6 +131,49 @@
      "source": "https://epic7db.com/guides/setting-up-your-first-wyvern-13-auto-team",
      "date": "undated",
      "confidence": "sourced"
+    },
+    {
+     "stat": "cr",
+     "op": ">=",
+     "value": 85,
+     "appliesTo": "Karin",
+     "required": true,
+     "onlyTeams": [
+      "Hell one-shot",
+      "Otherworld one-shot"
+     ],
+     "note": "One-shot teams need at least 85% Crit Chance on the Ice attackers.",
+     "source": "https://game8.jp/epic-seven/328629",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
+    {
+     "stat": "cr",
+     "op": ">=",
+     "value": 85,
+     "appliesTo": "Seaside Bellona",
+     "required": true,
+     "onlyTeams": [
+      "Hell one-shot"
+     ],
+     "note": "One-shot teams need at least 85% Crit Chance on the Ice attackers.",
+     "source": "https://game8.jp/epic-seven/328629",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
+    {
+     "stat": "cr",
+     "op": ">=",
+     "value": 85,
+     "appliesTo": "Chloe",
+     "required": true,
+     "onlyTeams": [
+      "Otherworld one-shot"
+     ],
+     "note": "One-shot teams need at least 85% Crit Chance on the Ice attackers.",
+     "source": "https://game8.jp/epic-seven/328629",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
     }
    ],
    "relative": [
@@ -126,9 +184,219 @@
      "delta": 13,
      "source": "https://epic7db.com/guides/setting-up-your-first-wyvern-13-auto-team",
      "confidence": "sourced"
+    },
+    {
+     "text": "Straze speed >= Aram speed + 20 (Straze acts first, then Aram, then Straze again)",
+     "a": "Straze",
+     "b": "Aram",
+     "delta": 20,
+     "source": "https://game8.jp/epic-seven/560259",
+     "confidence": "single-guide"
     }
    ],
    "teams": [
+    {
+     "name": "Stable auto farm",
+     "heroes": [
+      {
+       "name": "Brieg",
+       "role": "tank, front"
+      },
+      {
+       "name": "Sigret",
+       "role": "DPS"
+      },
+      {
+       "name": "Muwi",
+       "role": "debuffer"
+      },
+      {
+       "name": "Angelica",
+       "role": "healer, back"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/328629",
+     "date": "2026-10-19",
+     "confidence": "single-guide",
+     "notes": "Daydream Joker is the one item you must have; swap the rest freely. If it fails to clear, raise Effectiveness to 65%."
+    },
+    {
+     "name": "Hell one-shot",
+     "heroes": [
+      {
+       "name": "Sinful Angelica",
+       "role": "support, front"
+      },
+      {
+       "name": "Sigret",
+       "role": "DPS"
+      },
+      {
+       "name": "Seaside Bellona",
+       "role": "AoE DPS"
+      },
+      {
+       "name": "Karin",
+       "role": "DPS, back"
+      }
+     ],
+     "tiers": [
+      "hell"
+     ],
+     "source": "https://game8.jp/epic-seven/328629",
+     "date": "2026-10-19",
+     "confidence": "single-guide",
+     "notes": "The turn order is fixed and one hero out of place breaks it, so fine-tune speeds on your own gear. Ice attackers need at least 85% Crit Chance; Karin's formation slot or artifact makes up the rest. It won't one-shot Otherworld but still clears it."
+    },
+    {
+     "name": "Otherworld one-shot",
+     "heroes": [
+      {
+       "name": "Sinful Angelica",
+       "role": "support, front"
+      },
+      {
+       "name": "Sigret",
+       "role": "DPS"
+      },
+      {
+       "name": "Chloe",
+       "role": "DPS"
+      },
+      {
+       "name": "Karin",
+       "role": "DPS, back"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/328629",
+     "date": "2026-10-19",
+     "confidence": "single-guide",
+     "notes": "Close to the Hell one-shot with Chloe in place of Seaside Bellona. Everyone except Sinful Angelica needs some stat changes. At least 85% Crit Chance."
+    },
+    {
+     "name": "Otherworld one-shot with Conqueror Lilias",
+     "heroes": [
+      {
+       "name": "Conqueror Lilias",
+       "role": "support, front"
+      },
+      {
+       "name": "Ken",
+       "role": "DPS"
+      },
+      {
+       "name": "Watcher Schuri",
+       "role": "DPS, Daydream Joker"
+      },
+      {
+       "name": "Straze",
+       "role": "DPS finisher, Daydream Joker"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Auto one-shot on Hell and Otherworld, tested without seal circuits (they lower the gear needed). Some exclusive equipment changes speed, so skip it if you don't need it."
+    },
+    {
+     "name": "Otherworld one-shot with Yuna",
+     "heroes": [
+      {
+       "name": "Yuna",
+       "role": "speed order 1, speed buff, front"
+      },
+      {
+       "name": "Argent Waves Hwayoung",
+       "role": "speed order 2, AoE DPS"
+      },
+      {
+       "name": "Sez",
+       "role": "speed order 3, AoE DPS, Daydream Joker"
+      },
+      {
+       "name": "Straze",
+       "role": "speed order 4, DPS finisher, Daydream Joker"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Yuna's skill 2 speed buff lets the whole team move before the Wyvern, so it never gets a turn. Wave 1: Yuna S2, Hwayoung S2, Sez S2, Yuna S1. Wave 2: Yuna S1, Hwayoung S3, Straze S3. Works on Otherworld too."
+    },
+    {
+     "name": "One team for every Otherworld hunt",
+     "heroes": [
+      {
+       "name": "Flan",
+       "role": "speed order 1, opener (turn her skills off on auto)"
+      },
+      {
+       "name": "Straze",
+       "role": "speed order 2, DPS, highest Attack on the team, Daydream Joker"
+      },
+      {
+       "name": "Aram",
+       "role": "speed order 3, support, Queen's Whistle",
+       "alternatives": [
+        "Watcher Schuri"
+       ]
+      },
+      {
+       "name": "Leah",
+       "role": "speed order 4, battle-start Attack buff, needs no gear"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Auto one-shot. Order: Flan S1, Straze S3, Aram S2, Straze S3. Keep Aram about 20 speed below Straze so Aram's skill lands on Straze. Leah's passive buffs Attack at the start, so she needs no gear. Swap Aram for Watcher Schuri if you lack Aram."
+    },
+    {
+     "name": "Otherworld team with Sea Phantom Politis",
+     "heroes": [
+      {
+       "name": "Sinful Angelica",
+       "role": "support"
+      },
+      {
+       "name": "Sea Phantom Politis",
+       "role": "support"
+      },
+      {
+       "name": "Straze",
+       "role": "DPS"
+      },
+      {
+       "name": "Watcher Schuri",
+       "role": "DPS"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://e7baron.com/guides/otherworldly-wyvern-hunts",
+     "date": "2026-06-01",
+     "confidence": "single-guide",
+     "notes": "The guide gives the heroes only; its gear and order are in images. Same team as its Golem guide."
+    },
     {
      "name": "Standard",
      "heroes": [
@@ -294,16 +562,25 @@
      "date": "2024-09-11 (page metadata says updated 2021-10-04)",
      "confidence": "undated-guide"
     }
+   ],
+   "tiers": [
+    "hell",
+    "otherworld"
+   ],
+   "drops": [
+    "Speed",
+    "Critical",
+    "Resist"
    ]
   },
   {
    "id": "golem",
    "name": "Golem Hunt",
-   "stage": "13",
+   "stage": "Hell / Otherworld",
    "element": {
     "value": "earth",
-    "confidence": "undated-guide",
-    "note": "BlueStacks and ludo.guide hunts page say Earth (Fire preferred). ludo.guide Golem 13 page contradicts itself (\"weak to Ice\"); ignored as unreliable."
+    "confidence": "single-guide",
+    "note": "Game8 Japan says Fire attackers hit it hardest, which matches Earth."
    },
    "advantage": "fire",
    "needTags": [
@@ -313,6 +590,30 @@
    ],
    "avoidTags": [],
    "mechanics": [
+    {
+     "text": "Its charge skill is a counter that also pushes its adds' Combat Readiness.",
+     "source": "https://game8.jp/epic-seven/328630",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
+    {
+     "text": "The lower add buffs the Golem's Attack, removes its debuffs and heals it often. Answer with Unhealable, Unbuffable and buff removal, and kill that add first if you struggle.",
+     "source": "https://game8.jp/epic-seven/328630",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
+    {
+     "text": "The Golem and its other add apply Defense Break, so bring debuff protection for longer fights. Speed Down and Attack Down blunt its hits; Defense Break and Target raise your damage.",
+     "source": "https://game8.jp/epic-seven/328630",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
+    {
+     "text": "Drops Attack and Health sets among others; a low farming priority.",
+     "source": "https://game8.jp/epic-seven/328630",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
     {
      "text": "Mainly attacks the front line: needs a durable tank. Applies a healing-reduction debuff, so mitigation (shields, Defense buffs) and lifesteal beat pure healers. Adds: Cyllid (Water, inflicts debuffs) and Flower (buffs Golem Attack, heals it).",
      "source": "https://www.bluestacks.com/blog/game-guides/epic-seven/es-hunt-guide-en.html",
@@ -339,8 +640,182 @@
     }
    ],
    "breakpoints": [],
-   "relative": [],
+   "relative": [
+    {
+     "text": "Straze speed >= Aram speed + 20 (Straze acts first, then Aram, then Straze again)",
+     "a": "Straze",
+     "b": "Aram",
+     "delta": 20,
+     "source": "https://game8.jp/epic-seven/560259",
+     "confidence": "single-guide"
+    }
+   ],
    "teams": [
+    {
+     "name": "Stable auto farm",
+     "heroes": [
+      {
+       "name": "Adventurer Ras",
+       "role": "tank, front"
+      },
+      {
+       "name": "Vivian",
+       "role": "AoE DPS"
+      },
+      {
+       "name": "Cermia",
+       "role": "DPS"
+      },
+      {
+       "name": "Leo",
+       "role": "DPS, back"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/328630",
+     "date": "2026-10-19",
+     "confidence": "single-guide",
+     "notes": "Free and easy-to-get heroes only."
+    },
+    {
+     "name": "Otherworld one-shot",
+     "heroes": [
+      {
+       "name": "Ken",
+       "role": "DPS, front"
+      },
+      {
+       "name": "Vivian",
+       "role": "AoE DPS"
+      },
+      {
+       "name": "Cermia",
+       "role": "DPS"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/328630",
+     "date": "2026-10-19",
+     "confidence": "single-guide",
+     "notes": "Fourth slot is open. It is a boss-only fight, so add another attacker there if you lack damage."
+    },
+    {
+     "name": "Otherworld one-shot with Sinful Angelica",
+     "heroes": [
+      {
+       "name": "Sinful Angelica",
+       "role": "support, front"
+      },
+      {
+       "name": "Watcher Schuri",
+       "role": "DPS, Daydream Joker"
+      },
+      {
+       "name": "Straze",
+       "role": "DPS finisher, Daydream Joker"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Three heroes, auto one-shot on Hell and Otherworld, tested without seal circuits."
+    },
+    {
+     "name": "Otherworld one-shot with Yuna",
+     "heroes": [
+      {
+       "name": "Yuna",
+       "role": "speed order 1, speed buff, front"
+      },
+      {
+       "name": "Argent Waves Hwayoung",
+       "role": "speed order 2, AoE DPS, Daydream Joker",
+       "alternatives": [
+        "Afternoon Soak Flan"
+       ]
+      },
+      {
+       "name": "Straze",
+       "role": "speed order 3, DPS finisher, Daydream Joker"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Three heroes, and the Golem never gets a turn. Wave 1: Yuna S2, Hwayoung S2, Yuna S1, Hwayoung S3. Wave 2: Yuna S1, Hwayoung S1, Straze S3. Setting Hwayoung's exclusive equipment to option 1 keeps it steady against the Earth adds."
+    },
+    {
+     "name": "One team for every Otherworld hunt",
+     "heroes": [
+      {
+       "name": "Flan",
+       "role": "speed order 1, opener (turn her skills off on auto)"
+      },
+      {
+       "name": "Straze",
+       "role": "speed order 2, DPS, highest Attack on the team, Daydream Joker"
+      },
+      {
+       "name": "Aram",
+       "role": "speed order 3, support, Queen's Whistle",
+       "alternatives": [
+        "Watcher Schuri"
+       ]
+      },
+      {
+       "name": "Leah",
+       "role": "speed order 4, battle-start Attack buff, needs no gear"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Auto one-shot. Order: Flan S1, Straze S3, Aram S2, Straze S3. Keep Aram about 20 speed below Straze so Aram's skill lands on Straze. Leah's passive buffs Attack at the start, so she needs no gear. Swap Aram for Watcher Schuri if you lack Aram."
+    },
+    {
+     "name": "Otherworld team with Sea Phantom Politis",
+     "heroes": [
+      {
+       "name": "Sinful Angelica",
+       "role": "support"
+      },
+      {
+       "name": "Sea Phantom Politis",
+       "role": "support"
+      },
+      {
+       "name": "Straze",
+       "role": "DPS"
+      },
+      {
+       "name": "Watcher Schuri",
+       "role": "DPS"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://e7baron.com/guides/otherworldly-golem-hunts",
+     "date": "2026-06-01",
+     "confidence": "single-guide",
+     "notes": "The guide gives the heroes only; its gear and order are in images."
+    },
     {
      "name": "BlueStacks A",
      "heroes": [
@@ -488,18 +963,22 @@
      "date": "undated",
      "confidence": "sourced"
     }
+   ],
+   "tiers": [
+    "hell",
+    "otherworld"
    ]
   },
   {
    "id": "banshee",
    "name": "Banshee Hunt",
-   "stage": "13",
+   "stage": "Hell / Otherworld",
    "element": {
-    "value": null,
-    "confidence": "undated-guide",
-    "note": "Unsourced. BlueStacks/ludo.guide hint at Dark (low reliability, wording unclear); Earth-heavy 3-star teams hint Ice. Neither confirmed; not encoded."
+    "value": "ice",
+    "confidence": "single-guide",
+    "note": "Game8 Japan says Earth attackers hit it hardest, which makes it Ice."
    },
-   "advantage": null,
+   "advantage": "earth",
    "needTags": [
     "cleanse",
     "immunity",
@@ -507,6 +986,18 @@
    ],
    "avoidTags": [],
    "mechanics": [
+    {
+     "text": "Its HP is lower than the other hunts, so one strong Earth single-target hitter can finish it.",
+     "source": "https://game8.jp/epic-seven/328631",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
+    {
+     "text": "Adds appear at about 70% and 40% HP and gain Combat Readiness when one of your heroes is stunned, while the boss stacks Attack and Defense. Kill the adds together with AoE.",
+     "source": "https://game8.jp/epic-seven/328631",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
     {
      "text": "At about 50% HP she splits into 4 minions that must be killed within a turn limit or they reform into a stronger Banshee. Often cleanses, high counter chance, reflects damage while in Stealth, inflicts Poison (cleanse or Immunity recommended).",
      "source": "https://www.bluestacks.com/blog/game-guides/epic-seven/es-hunt-guide-en.html",
@@ -545,8 +1036,194 @@
      "confidence": "undated-guide"
     }
    ],
-   "relative": [],
+   "relative": [
+    {
+     "text": "Straze speed >= Aram speed + 20 (Straze acts first, then Aram, then Straze again)",
+     "a": "Straze",
+     "b": "Aram",
+     "delta": 20,
+     "source": "https://game8.jp/epic-seven/560259",
+     "confidence": "single-guide"
+    }
+   ],
    "teams": [
+    {
+     "name": "Stable auto farm",
+     "heroes": [
+      {
+       "name": "Angelica",
+       "role": "healer, front"
+      },
+      {
+       "name": "Furious",
+       "role": "debuffer"
+      },
+      {
+       "name": "Vildred",
+       "role": "AoE DPS"
+      },
+      {
+       "name": "Vivian",
+       "role": "AoE DPS, back"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/328631",
+     "date": "2026-10-19",
+     "confidence": "single-guide",
+     "notes": "Free and easy-to-get heroes. Safe on auto, not a one-shot."
+    },
+    {
+     "name": "Otherworld one-shot",
+     "heroes": [
+      {
+       "name": "Sinful Angelica",
+       "role": "support, front"
+      },
+      {
+       "name": "Furious",
+       "role": "debuffer"
+      },
+      {
+       "name": "Lilibet",
+       "role": "DPS"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/328631",
+     "date": "2026-10-19",
+     "confidence": "single-guide",
+     "notes": "Fourth slot is open."
+    },
+    {
+     "name": "Two-hero one-shot with Challenger Dominiel",
+     "heroes": [
+      {
+       "name": "Challenger Dominiel",
+       "role": "speed order 1, team Attack, Crit Damage and CR buff",
+       "alternatives": [
+        "Leah"
+       ]
+      },
+      {
+       "name": "Straze",
+       "role": "speed order 2, DPS finisher, Daydream Joker"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Challenger Dominiel's team buffs make it steady on auto. Leah works too but pushes the Banshee back instead, and with only 15% Resist the Banshee can still slip a turn in, so the run may slow down."
+    },
+    {
+     "name": "Two-hero one-shot with Vivian",
+     "heroes": [
+      {
+       "name": "Vivian",
+       "role": "AoE DPS, front"
+      },
+      {
+       "name": "Straze",
+       "role": "DPS finisher, Daydream Joker"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "With Time Matter (our reading of the guide's artifact name), Vivian's skill 2 reaches the wave 2 Banshee, so Straze's follow-up doesn't overkill and set off the split."
+    },
+    {
+     "name": "One team for every Otherworld hunt",
+     "heroes": [
+      {
+       "name": "Flan",
+       "role": "speed order 1, opener (turn her skills off on auto)"
+      },
+      {
+       "name": "Straze",
+       "role": "speed order 2, DPS, highest Attack on the team, Daydream Joker"
+      },
+      {
+       "name": "Aram",
+       "role": "speed order 3, support, Queen's Whistle",
+       "alternatives": [
+        "Watcher Schuri"
+       ]
+      },
+      {
+       "name": "Leah",
+       "role": "speed order 4, battle-start Attack buff, needs no gear"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Auto one-shot. Order: Flan S1, then Straze S3 clears it. Keep Aram about 20 speed below Straze so Aram's skill lands on Straze. Leah's passive buffs Attack at the start, so she needs no gear. Swap Aram for Watcher Schuri if you lack Aram."
+    },
+    {
+     "name": "Otherworld team with Sea Phantom Politis",
+     "heroes": [
+      {
+       "name": "Sinful Angelica",
+       "role": "support"
+      },
+      {
+       "name": "Straze",
+       "role": "DPS"
+      },
+      {
+       "name": "Sea Phantom Politis",
+       "role": "support"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://e7baron.com/guides/otherworldly-banshee-hunts",
+     "date": "2026-06-01",
+     "confidence": "single-guide",
+     "notes": "Three heroes. The guide gives the heroes only."
+    },
+    {
+     "name": "Otherworld team with Conqueror Lilias and Leah",
+     "heroes": [
+      {
+       "name": "Straze",
+       "role": "DPS"
+      },
+      {
+       "name": "Conqueror Lilias",
+       "role": "support"
+      },
+      {
+       "name": "Leah",
+       "role": "support"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://e7baron.com/guides/otherworldly-banshee-hunts",
+     "date": "2026-06-01",
+     "confidence": "single-guide",
+     "notes": "Three heroes. The guide gives the heroes only."
+    },
     {
      "name": "BlueStacks A",
      "heroes": [
@@ -730,12 +1407,22 @@
      "confidence": "undated-guide",
      "notes": "Banshee 11 template; example 40s clear. 2-healer variant: Jecht / Angelic Montmorancy / Angelica / Tamarinne / Diene with >=170 Speed."
     }
+   ],
+   "tiers": [
+    "hell",
+    "otherworld"
+   ],
+   "drops": [
+    "Resist",
+    "Destruction",
+    "Lifesteal",
+    "Counter"
    ]
   },
   {
    "id": "azimanak",
    "name": "Azimanak Hunt",
-   "stage": "13",
+   "stage": "Hell / Otherworld",
    "element": {
     "value": "light",
     "confidence": "undated-guide",
@@ -752,6 +1439,18 @@
     "burn"
    ],
    "mechanics": [
+    {
+     "text": "The Observers cut the damage of single-target attacks, so clear them with AoE.",
+     "source": "https://game8.jp/epic-seven/338796",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
+    {
+     "text": "Keep at most 2 debuffs on the boss, and at most 2 buffs on each of your heroes: it charges a hero carrying 3 or more buffs.",
+     "source": "https://game8.jp/epic-seven/338796",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
     {
      "text": "Boss has 80 Effect Resistance and 100 Effectiveness. Debuffers need 65% Effectiveness; 200% Effect Resistance fully resists its debuffs (optional).",
      "source": "https://epic7db.com/guides/setting-up-your-first-azimanak-13-auto-team",
@@ -837,8 +1536,158 @@
      "confidence": "sourced"
     }
    ],
-   "relative": [],
+   "relative": [
+    {
+     "text": "Straze speed >= Aram speed + 20 (Straze acts first, then Aram, then Straze again)",
+     "a": "Straze",
+     "b": "Aram",
+     "delta": 20,
+     "source": "https://game8.jp/epic-seven/560259",
+     "confidence": "single-guide"
+    }
+   ],
    "teams": [
+    {
+     "name": "Stable auto farm",
+     "heroes": [
+      {
+       "name": "Brieg",
+       "role": "tank, front"
+      },
+      {
+       "name": "Vildred",
+       "role": "AoE DPS"
+      },
+      {
+       "name": "Tamarinne",
+       "role": "healer"
+      },
+      {
+       "name": "Mercedes",
+       "role": "AoE DPS, back"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/338796",
+     "date": "2026-10-19",
+     "confidence": "single-guide",
+     "notes": "Mostly free and easy-to-get heroes."
+    },
+    {
+     "name": "Otherworld one-shot",
+     "heroes": [
+      {
+       "name": "Sinful Angelica",
+       "role": "support, front"
+      },
+      {
+       "name": "Vildred",
+       "role": "AoE DPS"
+      },
+      {
+       "name": "Ken",
+       "role": "DPS"
+      },
+      {
+       "name": "Sigret",
+       "role": "DPS, back"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/338796",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
+    {
+     "name": "Otherworld one-shot with Blood Blade Karin",
+     "heroes": [
+      {
+       "name": "Sinful Angelica",
+       "role": "support, front"
+      },
+      {
+       "name": "Blood Blade Karin",
+       "role": "AoE DPS, Elyha's Knife"
+      },
+      {
+       "name": "Watcher Schuri",
+       "role": "DPS, Daydream Joker"
+      },
+      {
+       "name": "Straze",
+       "role": "DPS finisher, Daydream Joker"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Auto one-shot on Hell and Otherworld, tested without seal circuits."
+    },
+    {
+     "name": "Otherworld one-shot with Yuna",
+     "heroes": [
+      {
+       "name": "Yuna",
+       "role": "speed order 1, speed buff, front"
+      },
+      {
+       "name": "Argent Waves Hwayoung",
+       "role": "speed order 2, AoE DPS, Daydream Joker"
+      },
+      {
+       "name": "Straze",
+       "role": "speed order 3, DPS finisher, Daydream Joker"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Three heroes, and the boss never gets a turn. Wave 1: Yuna S2, Hwayoung S2, Yuna S1, Hwayoung S3. Wave 2: Yuna S1, Hwayoung S1, Straze S3. If Hwayoung's S3 clears wave 1, Yuna needs no Crit Chance. Short on stats? Add a fast attacker in the back slot who moves before Straze."
+    },
+    {
+     "name": "One team for every Otherworld hunt",
+     "heroes": [
+      {
+       "name": "Flan",
+       "role": "speed order 1, opener (turn her skills off on auto)"
+      },
+      {
+       "name": "Straze",
+       "role": "speed order 2, DPS, highest Attack on the team, Daydream Joker"
+      },
+      {
+       "name": "Aram",
+       "role": "speed order 3, support, Queen's Whistle",
+       "alternatives": [
+        "Watcher Schuri"
+       ]
+      },
+      {
+       "name": "Leah",
+       "role": "speed order 4, battle-start Attack buff, needs no gear"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Auto one-shot. Order: Flan S1, Straze S3, Aram S2, Straze S3. Keep Aram about 20 speed below Straze so Aram's skill lands on Straze. Leah's passive buffs Attack at the start, so she needs no gear. Swap Aram for Watcher Schuri if you lack Aram."
+    },
     {
      "name": "Budget",
      "heroes": [
@@ -1043,12 +1892,21 @@
      "date": "2024-09-11 (page metadata says updated 2021-10-04)",
      "confidence": "undated-guide"
     }
+   ],
+   "tiers": [
+    "hell",
+    "otherworld"
+   ],
+   "drops": [
+    "Unity",
+    "Immunity",
+    "Rage"
    ]
   },
   {
    "id": "caides",
    "name": "Caides Hunt",
-   "stage": "13",
+   "stage": "Hell / Otherworld",
    "element": {
     "value": null,
     "confidence": "undated-guide",
@@ -1060,6 +1918,18 @@
    ],
    "avoidTags": [],
    "mechanics": [
+    {
+     "text": "Caides builds a threat level on your heroes. A non-attack skill clears it, and at higher difficulties a threat of 3 or more adds damage based on max HP.",
+     "source": "https://game8.jp/epic-seven/362544",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
+    {
+     "text": "Its attacks apply Laceration, so bring cleanses or kill fast.",
+     "source": "https://game8.jp/epic-seven/362544",
+     "date": "2026-10-19",
+     "confidence": "single-guide"
+    },
     {
      "text": "Need non-attack skills for long-term survival and Restrict is important. Runs take about 60-75s (about 50s at best).",
      "source": "https://epic7db.com/guides/3-only-guide-to-hunts",
@@ -1080,8 +1950,163 @@
     }
    ],
    "breakpoints": [],
-   "relative": [],
+   "relative": [
+    {
+     "text": "Straze speed >= Aram speed + 20 (Straze acts first, then Aram, then Straze again)",
+     "a": "Straze",
+     "b": "Aram",
+     "delta": 20,
+     "source": "https://game8.jp/epic-seven/560259",
+     "confidence": "single-guide"
+    }
+   ],
    "teams": [
+    {
+     "name": "Stable auto farm",
+     "heroes": [
+      {
+       "name": "Roana",
+       "role": "support, front"
+      },
+      {
+       "name": "Commander Lorina",
+       "role": "DPS"
+      },
+      {
+       "name": "Cermia",
+       "role": "DPS"
+      },
+      {
+       "name": "Furious",
+       "role": "debuffer, back"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/362544",
+     "date": "2026-10-19",
+     "confidence": "single-guide",
+     "notes": "Roana is our reading of the Japanese name in the guide; check the in-game name if she doesn't match."
+    },
+    {
+     "name": "Otherworld one-shot",
+     "heroes": [
+      {
+       "name": "Sinful Angelica",
+       "role": "support, front"
+      },
+      {
+       "name": "Commander Lorina",
+       "role": "DPS"
+      },
+      {
+       "name": "Ken",
+       "role": "DPS"
+      },
+      {
+       "name": "Fenris",
+       "role": "DPS, back"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/362544",
+     "date": "2026-10-19",
+     "confidence": "single-guide",
+     "notes": "Needs precise speed tuning on your own gear."
+    },
+    {
+     "name": "Otherworld one-shot with Conqueror Lilias",
+     "heroes": [
+      {
+       "name": "Conqueror Lilias",
+       "role": "support, front"
+      },
+      {
+       "name": "Ken",
+       "role": "DPS"
+      },
+      {
+       "name": "Straze",
+       "role": "DPS, Daydream Joker"
+      },
+      {
+       "name": "Commander Lorina",
+       "role": "DPS, back, Daydream Joker"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Auto one-shot on Hell and Otherworld, tested without seal circuits."
+    },
+    {
+     "name": "Otherworld one-shot with Yuna",
+     "heroes": [
+      {
+       "name": "Yuna",
+       "role": "speed buff, front"
+      },
+      {
+       "name": "Argent Waves Hwayoung",
+       "role": "AoE DPS"
+      },
+      {
+       "name": "Straze",
+       "role": "DPS, Daydream Joker"
+      },
+      {
+       "name": "Commander Lorina",
+       "role": "DPS, back, Daydream Joker"
+      }
+     ],
+     "tiers": [
+      "hell",
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Commander Lorina has to sit in the back slot."
+    },
+    {
+     "name": "One team for every Otherworld hunt",
+     "heroes": [
+      {
+       "name": "Flan",
+       "role": "speed order 1, opener (turn her skills off on auto)"
+      },
+      {
+       "name": "Straze",
+       "role": "speed order 2, DPS, highest Attack on the team, Daydream Joker"
+      },
+      {
+       "name": "Aram",
+       "role": "speed order 3, support, Queen's Whistle",
+       "alternatives": [
+        "Watcher Schuri"
+       ]
+      },
+      {
+       "name": "Leah",
+       "role": "speed order 4, battle-start Attack buff, needs no gear"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Auto one-shot. Order: Flan S1, Straze S3, Aram S2, Straze S3. Keep Aram about 20 speed below Straze so Aram's skill lands on Straze. Leah's passive buffs Attack at the start, so she needs no gear. Swap Aram for Watcher Schuri if you lack Aram."
+    },
     {
      "name": "Safe",
      "heroes": [
@@ -1134,6 +2159,251 @@
      "date": "undated",
      "confidence": "sourced"
     }
+   ],
+   "tiers": [
+    "hell",
+    "otherworld"
+   ],
+   "drops": [
+    "Revenge",
+    "Injury",
+    "Penetration",
+    "Torrent"
+   ]
+  },
+  {
+   "id": "ogre",
+   "name": "Ogre Hunt",
+   "boss": "Ogre of Hubris",
+   "stage": "Otherworld",
+   "tiers": [
+    "otherworld"
+   ],
+   "added": "2026-08-27",
+   "element": {
+    "value": null,
+    "confidence": "unknown",
+    "note": "No source read gives the Ogre's element. Check the in-game Hunt screen."
+   },
+   "advantage": null,
+   "needTags": [],
+   "avoidTags": [],
+   "drops": [
+    "Reversal",
+    "Riposte",
+    "Warfare",
+    "Pursuit"
+   ],
+   "mechanics": [
+    {
+     "text": "Otherworld difficulty only: there is no stage 13 for this hunt. It costs Spectral Cores like other Otherworld hunts.",
+     "source": "https://epic7db.com/news/827-thu-update-content",
+     "date": "2026-08-26",
+     "confidence": "sourced"
+    },
+    {
+     "text": "Drops the Reversal, Riposte, Warfare and Pursuit sets, which used to come only from Rift.",
+     "source": "https://epic7db.com/news/827-thu-update-content",
+     "date": "2026-08-26",
+     "confidence": "sourced"
+    },
+    {
+     "text": "The Ogre takes almost no damage on turns when it is not attacking. Land the big hits while it attacks: counters, follow-up and extra attacks that fire off its moves do the work.",
+     "source": "https://vortexgaming.io/en/postdetail/1254282",
+     "date": "2026-08-29",
+     "confidence": "single-guide"
+    },
+    {
+     "text": "Fast clears chain triggers: a hero that fires on the Ogre's non-attack skill, a hero that fires off an ally's hit, a front-line kill that sets off the next hero, then the finisher.",
+     "source": "https://vortexgaming.io/en/postdetail/1254282",
+     "date": "2026-08-29",
+     "confidence": "single-guide"
+    },
+    {
+     "text": "Since a September 2026 patch the enrage comes one turn earlier, so a stalled run fails. Build for damage, not for a long fight.",
+     "source": "https://epic-seven.wiki/updates/patch-1-0-951/",
+     "date": "2026-09-02",
+     "confidence": "undated-guide"
+    }
+   ],
+   "breakpoints": [],
+   "relative": [
+    {
+     "text": "Straze speed >= Aram speed + 20 for the Game8 team (Straze, then Aram, then Straze)",
+     "a": "Straze",
+     "b": "Aram",
+     "delta": 20,
+     "source": "https://game8.jp/epic-seven/560259",
+     "confidence": "single-guide"
+    }
+   ],
+   "teams": [
+    {
+     "name": "Auto one-shot with Argent Waves Hwayoung",
+     "heroes": [
+      {
+       "name": "Straze",
+       "role": "speed order 1, DPS finisher, highest Attack on the team, Daydream Joker"
+      },
+      {
+       "name": "Aram",
+       "role": "speed order 2, support, Queen's Whistle"
+      },
+      {
+       "name": "Argent Waves Hwayoung",
+       "role": "speed order 3, AoE DPS, Daydream Joker"
+      },
+      {
+       "name": "Leah",
+       "role": "speed order 4, front, battle-start Attack buff, needs no gear"
+      }
+     ],
+     "tiers": [
+      "otherworld"
+     ],
+     "source": "https://game8.jp/epic-seven/560259",
+     "date": "2026-11-24",
+     "confidence": "single-guide",
+     "notes": "Straze, then Aram, then Straze again clears it. Queen's Whistle pushes the highest-Attack hero, so make Straze the highest. Leah needs no gear. With Hwayoung it clears faster. The guide doesn't say where Hwayoung acts, so the order after Aram is our guess."
+    },
+    {
+     "name": "Trigger chain (about 22 s)",
+     "heroes": [
+      {
+       "name": "Celine",
+       "role": "DPS, fires on the Ogre's non-attack skill"
+      },
+      {
+       "name": "Politis",
+       "role": "DPS, fires off Celine's hit",
+       "alternatives": [
+        "Uncharted Pioneer Politis",
+        "Sea Phantom Politis"
+       ]
+      },
+      {
+       "name": "Vildred",
+       "role": "AoE DPS, fires on the front-line kill"
+      },
+      {
+       "name": "Eligos",
+       "role": "DPS finisher, max Attack"
+      }
+     ],
+     "source": "https://vortexgaming.io/en/postdetail/1254282",
+     "date": "2026-08-29",
+     "confidence": "single-guide",
+     "notes": "Celine on Destruction plus Speed with Dreaming Joker or Summer Sword. Politis on Speed with Eternal Light (else Dreaming Joker). Vildred on Speed with Dreaming Joker or Summer Sword. Eligos all-out Attack with Dreaming Joker. Hero names translated from Korean; which Politis is not stated.",
+     "tiers": [
+      "otherworld"
+     ]
+    },
+    {
+     "name": "Counter team",
+     "heroes": [
+      {
+       "name": "Setsuka",
+       "role": "Counter DPS",
+       "alternatives": [
+        "Mercedes",
+        "Charles"
+       ]
+      },
+      {
+       "name": "Flan",
+       "role": "Counter DPS"
+      },
+      {
+       "name": "Aramintha",
+       "role": "dps"
+      },
+      {
+       "name": "Hwayoung",
+       "role": "dps"
+      }
+     ],
+     "source": "https://vortexgaming.io/en/postdetail/1254282",
+     "date": "2026-08-29",
+     "confidence": "single-guide",
+     "notes": "Slower than the trigger chain. Setsuka and Flan on Counter or Pursuit with Penetration; Aramintha with Queen's Trumpet or Abyss Imprint; Hwayoung on Speed with Dreaming Joker.",
+     "tiers": [
+      "otherworld"
+     ]
+    },
+    {
+     "name": "Celine core (about 20 s)",
+     "heroes": [
+      {
+       "name": "Celine",
+       "role": "dps",
+       "alternatives": [
+        "Spirit Eye Celine"
+       ]
+      },
+      {
+       "name": "Hwayoung",
+       "role": "dps",
+       "alternatives": [
+        "Argent Waves Hwayoung"
+       ]
+      }
+     ],
+     "source": "https://www.youtube.com/watch?v=_G1OU1oZgrU",
+     "date": "2026-08-27",
+     "confidence": "single-guide",
+     "notes": "The video names only these two heroes; fill the other slots with damage or support you trust.",
+     "tiers": [
+      "otherworld"
+     ]
+    },
+    {
+     "name": "Requiemroar + Charles (about 31 s)",
+     "heroes": [
+      {
+       "name": "Requiemroar",
+       "role": "dps"
+      },
+      {
+       "name": "Charles",
+       "role": "dps"
+      }
+     ],
+     "source": "https://www.youtube.com/watch?v=_G1OU1oZgrU",
+     "date": "2026-08-27",
+     "confidence": "single-guide",
+     "notes": "The video names only these two heroes; fill the other slots with damage or support you trust.",
+     "tiers": [
+      "otherworld"
+     ]
+    },
+    {
+     "name": "Brieg + Charles (about 35 s)",
+     "heroes": [
+      {
+       "name": "Brieg",
+       "role": "dps"
+      },
+      {
+       "name": "Charles",
+       "role": "dps"
+      }
+     ],
+     "source": "https://www.youtube.com/watch?v=_G1OU1oZgrU",
+     "date": "2026-08-27",
+     "confidence": "single-guide",
+     "notes": "The video names only these two heroes; fill the other slots with damage or support you trust.",
+     "tiers": [
+      "otherworld"
+     ]
+    }
+   ],
+   "sources": [
+    "https://epic7db.com/news/827-thu-update-content",
+    "https://gamedaily.com/games/epic-seven-8th-anniversary-update-everything-revealed",
+    "https://vortexgaming.io/en/postdetail/1254282",
+    "https://www.youtube.com/watch?v=_G1OU1oZgrU",
+    "https://www.youtube.com/watch?v=Yjet07fym_M",
+    "https://epic-seven.wiki/updates/patch-1-0-951/"
    ]
   }
  ],
@@ -2555,7 +3825,7 @@
   ]
  },
  "otherworldly": {
-  "note": "No Hell/Otherworldly-specific guide found; app uses the stage-13 data for each hunt."
+  "note": "Since the April 2025 update the five classic hunts run at Hell and Otherworld instead of stage 13. Teams for Hell and Otherworld come from Game8 Japan (Oct and Nov 2026) and e7baron (June 2026); older stage 13 teams are kept and shown as older guides. Ogre is Otherworld only."
  },
  "dimensionalExploration": {
   "note": "Roguelike mode added at the 8th anniversary (2026) with permanent and seasonal versions, optional challenge with runs of about 30 minutes; Offline Battle Delegation (farming) added in the Aug 27 update. No team or stat data found.",
@@ -2596,5 +3866,812 @@
    "text": "Celestine (abbreviation/name not resolvable to a herodata key)",
    "where": "raids_abyss.md abyss 101-110 team lists"
   }
- ]
+ ],
+ "notCovered": {
+  "note": "Epic Seven PvE content with no page or data in E7 Forge yet (as of 2026-11-26). No guide read gives team or stat data for these.",
+  "items": [
+   "Spirit Altar",
+   "Hall of Trials",
+   "Automaton Tower",
+   "World Boss",
+   "Trial of the Constellations",
+   "Strategic Archive",
+   "Goblomu's Treasure Storage",
+   "Otherworld Breach",
+   "Rift (suspended since 2026-08-27)"
+  ],
+  "sources": [
+   "https://www.gacha.gg/epic-seven/modes",
+   "https://epic7tools.dev/unlocks/",
+   "https://epic7db.com/news/827-thu-update-content"
+  ]
+ },
+ "expedition": {
+  "note": "Expedition bosses, mechanics and teams from Game8 Japan (boss pages 2026-10-19, auto teams 2026-11-24, how-to page 2026-05-25), with the older BWIKI guide (2023) and GameSkinny guide for the rotation. Japanese hero names matched to herodata.json.",
+  "howItWorks": [
+   {
+    "text": "Opens once you clear Wyvern, Golem, Banshee or Azimanak at Hell.",
+    "source": "https://game8.jp/epic-seven/359777",
+    "date": "2026-05-25",
+    "confidence": "single-guide"
+   },
+   {
+    "text": "Each Expedition starts from a wanted poster; you can hold up to 5. Its level is fixed when you open it, and a higher level needs the one below cleared.",
+    "source": "https://game8.jp/epic-seven/359777",
+    "date": "2026-05-25",
+    "confidence": "single-guide"
+   },
+   {
+    "text": "Up to 6 players fight the same boss and share its HP. Invite up to 20 friends or guild members per boss, and each player can enter an Expedition up to 3 times a day.",
+    "source": "https://game8.jp/epic-seven/359777",
+    "date": "2026-05-25",
+    "confidence": "single-guide"
+   },
+   {
+    "text": "No support heroes or pets. Stamina isn't refunded if you lose or retreat, and a fight left idle for 10 minutes ends.",
+    "source": "https://game8.jp/epic-seven/359777",
+    "date": "2026-05-25",
+    "confidence": "single-guide"
+   },
+   {
+    "text": "Rewards are reforge materials, gold and conversion stones.",
+    "source": "https://game8.jp/epic-seven/359777",
+    "date": "2026-05-25",
+    "confidence": "single-guide"
+   },
+   {
+    "text": "Five bosses, one per element: Brutal Pherus (fire), Hopeless Symaqus (ice), Blooming Snag Lich (earth), Pain Pursuer Moroi (light) and Destructive Gigantes (dark). Older guides say three are up each month; check the current rotation in game.",
+    "source": "https://wiki.biligame.com/epic7/%E7%BB%99%E5%9B%BD%E6%9C%8D%E7%9A%84%E8%BF%9C%E5%BE%81%E6%94%BB%E7%95%A5",
+    "date": "2023-07-06",
+    "confidence": "undated-guide"
+   },
+   {
+    "text": "Every boss goes for your front unit first and enrages late in the fight, so a tank in front and a team that wins before the enrage turn is the core of every clear.",
+    "source": "https://game8.jp/epic-seven/363671",
+    "date": "2026-10-19",
+    "confidence": "single-guide"
+   }
+  ],
+  "bosses": [
+   {
+    "id": "pherus",
+    "name": "Brutal Pherus",
+    "boss": "Brutal Pherus (fire)",
+    "stage": "Level 1-3",
+    "element": {
+     "value": "fire",
+     "confidence": "single-guide",
+     "note": "Fire Expedition; Ice is recommended."
+    },
+    "advantage": "ice",
+    "needTags": [
+     "cr_push"
+    ],
+    "mechanics": [
+     {
+      "text": "Levels 1 to 3: 500,000, 1,100,000 and 1,800,000 HP, with 50%, 70% and 100% Effect Resistance.",
+      "source": "https://game8.jp/epic-seven/363671",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "text": "Its single-target skill goes for your front unit first and hits non-Knights much harder, so put a Knight in front.",
+      "source": "https://game8.jp/epic-seven/363671",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "text": "Its ambush ignores 60% of Defense. On level 3 it deals 80% more damage to heroes that aren't Ice, and takes 50% more from Ice attackers.",
+      "source": "https://game8.jp/epic-seven/363671",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "text": "Its 4-turn skill silences your whole team (it can't be cleansed) and puts it in an attack stance. Six hits on it end the stance and the silence, and while silenced your Combat Readiness pushes are 300% stronger, so use skill 1s that push CR.",
+      "source": "https://game8.jp/epic-seven/363671",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "text": "Its 2-turn skill hits everyone, shortens your buffs by a turn and slows you for 2 turns on level 3.",
+      "source": "https://game8.jp/epic-seven/363671",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "text": "On turn 7 it enrages: every skill comes off cooldown and its attacks always stun, so plan to win before then.",
+      "source": "https://game8.jp/epic-seven/363671",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     }
+    ],
+    "breakpoints": [
+     {
+      "stat": "def",
+      "op": ">=",
+      "value": 1300,
+      "appliesTo": "Brieg",
+      "required": true,
+      "note": "Front tank Defense.",
+      "source": "https://game8.jp/epic-seven/363671",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "stat": "hp",
+      "op": ">=",
+      "value": 20000,
+      "appliesTo": "Brieg",
+      "required": true,
+      "note": "Front tank Health.",
+      "source": "https://game8.jp/epic-seven/363671",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "stat": "spd",
+      "op": ">=",
+      "value": 230,
+      "appliesTo": "Brieg",
+      "required": false,
+      "note": "Guide speed for the tank.",
+      "source": "https://game8.jp/epic-seven/363671",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "stat": "eff",
+      "op": ">=",
+      "value": 85,
+      "appliesTo": "debuffers",
+      "required": true,
+      "note": "Effectiveness 85% lands debuffs against 100% Effect Resistance (level 3); 105% against 120%.",
+      "source": "https://game8.jp/epic-seven/560259",
+      "date": "2026-11-24",
+      "confidence": "single-guide"
+     }
+    ],
+    "teams": [
+     {
+      "name": "Auto, level 3",
+      "heroes": [
+       {
+        "name": "Summer Break Charlotte",
+        "role": "tank, front, Elbris Ritual Sword"
+       },
+       {
+        "name": "Taranor Guard",
+        "role": "debuffer, CR push"
+       },
+       {
+        "name": "Yuna",
+        "role": "DPS"
+       },
+       {
+        "name": "Fenne",
+        "role": "DPS, back, Victorious Flag",
+        "alternatives": [
+         "Fern"
+        ]
+       }
+      ],
+      "source": "https://game8.jp/epic-seven/560259",
+      "date": "2026-11-24",
+      "confidence": "single-guide",
+      "notes": "Give Charlotte just enough to survive and put everything else into damage. Fern may be faster than Fenne."
+     },
+     {
+      "name": "Free-to-play auto",
+      "heroes": [
+       {
+        "name": "Brieg",
+        "role": "tank, front, Aurius"
+       },
+       {
+        "name": "Taranor Guard",
+        "role": "debuffer, CR push"
+       },
+       {
+        "name": "Tamarinne",
+        "role": "healer"
+       },
+       {
+        "name": "Commander Lorina",
+        "role": "DPS, back",
+        "alternatives": [
+         "Yuna"
+        ]
+       }
+      ],
+      "source": "https://game8.jp/epic-seven/363671",
+      "date": "2026-10-19",
+      "confidence": "single-guide",
+      "notes": "Built from heroes everyone can get."
+     }
+    ]
+   },
+   {
+    "id": "symaqus",
+    "name": "Hopeless Symaqus",
+    "boss": "Hopeless Symaqus (ice)",
+    "stage": "Level 1-3",
+    "element": {
+     "value": "ice",
+     "confidence": "single-guide",
+     "note": "Ice Expedition; Earth is recommended."
+    },
+    "advantage": "earth",
+    "needTags": [
+     "heal",
+     "cr_push"
+    ],
+    "mechanics": [
+     {
+      "text": "Levels 1 to 3: 900,000, 1,650,000 and 2,300,000 HP, with 70%, 100% and 130% Effect Resistance.",
+      "source": "https://game8.jp/epic-seven/360576",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "text": "Its single-target skill goes for your front unit first and hits non-Knights much harder, so put a Knight or Roana in front.",
+      "source": "https://game8.jp/epic-seven/360576",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "text": "Its single-target hit scales with the target's HP. Its AoE shortens its own debuffs.",
+      "source": "https://game8.jp/epic-seven/360576",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "text": "Its big AoE removes your buffs, adds 3 Bleeds and makes the highest-Attack hero unable to act. From level 2 it also drops your Combat Readiness by 80%. Keep your main attacker's Attack the highest so the right hero takes it, and bring a hero who pushes Combat Readiness to get them moving again.",
+      "source": "https://game8.jp/epic-seven/360576",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "text": "It starts the fight with 50% Combat Readiness.",
+      "source": "https://game8.jp/epic-seven/360576",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "text": "On turn 11 it enrages: every skill comes off cooldown, so plan to win before then.",
+      "source": "https://game8.jp/epic-seven/360576",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     }
+    ],
+    "breakpoints": [
+     {
+      "stat": "def",
+      "op": ">=",
+      "value": 1600,
+      "appliesTo": "Roana",
+      "required": true,
+      "note": "Front Defense when Roana tanks.",
+      "source": "https://game8.jp/epic-seven/360576",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "stat": "hp",
+      "op": ">=",
+      "value": 20000,
+      "appliesTo": "Roana",
+      "required": true,
+      "note": "Front Health when Roana tanks.",
+      "source": "https://game8.jp/epic-seven/360576",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "stat": "spd",
+      "op": ">=",
+      "value": 200,
+      "appliesTo": "Lilka",
+      "required": false,
+      "note": "Guide speed.",
+      "source": "https://game8.jp/epic-seven/360576",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     }
+    ],
+    "teams": [
+     {
+      "name": "Auto, level 3",
+      "heroes": [
+       {
+        "name": "Roana",
+        "role": "tank, healer, front, Touch of Rekos"
+       },
+       {
+        "name": "Mercenary Helga",
+        "role": "DPS, Super Duper Water Gun Shooter"
+       },
+       {
+        "name": "Lilka",
+        "role": "DPS, Song of Stars"
+       },
+       {
+        "name": "Fenris",
+        "role": "DPS, back"
+       }
+      ],
+      "source": "https://game8.jp/epic-seven/560259",
+      "date": "2026-11-24",
+      "confidence": "single-guide",
+      "notes": "It hits hard when the front slot isn't a tank. If the team can't survive, put a tank in front and add a healer."
+     }
+    ]
+   },
+   {
+    "id": "lich",
+    "name": "Blooming Snag Lich",
+    "boss": "Blooming Snag Lich (earth)",
+    "stage": "Level 1-3",
+    "element": {
+     "value": "earth",
+     "confidence": "single-guide",
+     "note": "Earth Expedition; Fire is recommended."
+    },
+    "advantage": "fire",
+    "needTags": [
+     "aoe"
+    ],
+    "mechanics": [
+     {
+      "text": "Levels 1 to 3: 500,000, 1,100,000 and 1,800,000 HP, with 50%, 70% and 100% Effect Resistance.",
+      "source": "https://game8.jp/epic-seven/366750",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "text": "Its single-target skill goes for your front unit first and hits non-Knights much harder, so put a Knight in front.",
+      "source": "https://game8.jp/epic-seven/366750",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "text": "Its single-target hit strikes again if the target is at 50% HP or less.",
+      "source": "https://game8.jp/epic-seven/366750",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "text": "Its big AoE applies Neurotoxin for a turn, which takes 90% of current HP. Hit the adds 6 times to make your team immune to it, so bring AoE or multi-hit attackers.",
+      "source": "https://game8.jp/epic-seven/366750",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "text": "Its adds take 70% less from single-target hits and 70% more from AoE. A killing blow on the boss gives it an extra turn, a full heal and makes your team immune to Neurotoxin for 2 turns.",
+      "source": "https://game8.jp/epic-seven/366750",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "text": "On turn 7 it enrages: every skill comes off cooldown and its attacks always stun, so plan to win before then.",
+      "source": "https://game8.jp/epic-seven/366750",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     }
+    ],
+    "breakpoints": [
+     {
+      "stat": "def",
+      "op": ">=",
+      "value": 1300,
+      "appliesTo": "Adventurer Ras",
+      "required": true,
+      "note": "Front tank Defense.",
+      "source": "https://game8.jp/epic-seven/366750",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "stat": "hp",
+      "op": ">=",
+      "value": 20000,
+      "appliesTo": "Adventurer Ras",
+      "required": true,
+      "note": "Front tank Health.",
+      "source": "https://game8.jp/epic-seven/366750",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "stat": "eff",
+      "op": ">=",
+      "value": 85,
+      "appliesTo": "Adventurer Ras",
+      "required": false,
+      "note": "Guide Effectiveness.",
+      "source": "https://game8.jp/epic-seven/366750",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     }
+    ],
+    "teams": [
+     {
+      "name": "Auto one-shot, level 3",
+      "heroes": [
+       {
+        "name": "Cecilia",
+        "role": "tank, front"
+       },
+       {
+        "name": "Bomb Model Kanna",
+        "role": "AoE DPS"
+       },
+       {
+        "name": "Baal & Sezan",
+        "role": "AoE DPS, Etica's Scepter"
+       },
+       {
+        "name": "Mercedes",
+        "role": "AoE DPS, back, Magic for Friends"
+       }
+      ],
+      "source": "https://game8.jp/epic-seven/560259",
+      "date": "2026-11-24",
+      "confidence": "single-guide",
+      "notes": "No healer. The adds take several hits, so it runs on AoE and multi-hit attackers."
+     },
+     {
+      "name": "Free-to-play auto",
+      "heroes": [
+       {
+        "name": "Adventurer Ras",
+        "role": "tank, front, Aurius"
+       },
+       {
+        "name": "Tamarinne",
+        "role": "healer, Touch of Rekos"
+       },
+       {
+        "name": "Mercedes",
+        "role": "AoE DPS, Magic for Friends"
+       },
+       {
+        "name": "Bomb Model Kanna",
+        "role": "AoE DPS, back",
+        "alternatives": [
+         "Afternoon Soak Flan",
+         "Haste"
+        ]
+       }
+      ],
+      "source": "https://game8.jp/epic-seven/366750",
+      "date": "2026-10-19",
+      "confidence": "single-guide",
+      "notes": "Built from heroes everyone can get. Tamarinne wants about 200 speed and 100% Effect Resistance."
+     }
+    ]
+   },
+   {
+    "id": "moroi",
+    "name": "Pain Pursuer Moroi",
+    "boss": "Pain Pursuer Moroi (light)",
+    "stage": "Level 1-3",
+    "element": {
+     "value": "light",
+     "confidence": "single-guide",
+     "note": "Light Expedition; no element is recommended."
+    },
+    "advantage": null,
+    "needTags": [
+     "dual_attack"
+    ],
+    "mechanics": [
+     {
+      "text": "Levels 1 to 3: 500,000, 1,100,000 and 1,800,000 HP, with 50%, 70% and 100% Effect Resistance.",
+      "source": "https://game8.jp/epic-seven/410112",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "text": "Its single-target skill goes for your front unit first and hits non-Knights much harder, so put a Knight in front.",
+      "source": "https://game8.jp/epic-seven/410112",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "text": "On level 3 it deals 80% more damage to Dark heroes. It ignores stun, sleep, poison, provoke and silence.",
+      "source": "https://game8.jp/epic-seven/410112",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "text": "At the start it cuts your team off from buffs and drains you; on level 3 it also seals passives. Buffers, healers and passive-based heroes suffer, while heroes who grant dual attacks still work.",
+      "source": "https://game8.jp/epic-seven/410112",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "text": "Its 2-turn skill binds your team for 2 turns, shields it and slows it. Its 3-turn skill hits everyone, removes your buffs and clears its own shield and debuffs.",
+      "source": "https://game8.jp/epic-seven/410112",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "text": "On turn 7 it enrages: every skill comes off cooldown and its attacks always stun, so plan to win before then.",
+      "source": "https://game8.jp/epic-seven/410112",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     }
+    ],
+    "breakpoints": [
+     {
+      "stat": "def",
+      "op": ">=",
+      "value": 1300,
+      "appliesTo": "Brieg",
+      "required": true,
+      "note": "Front tank Defense.",
+      "source": "https://game8.jp/epic-seven/410112",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "stat": "hp",
+      "op": ">=",
+      "value": 20000,
+      "appliesTo": "Brieg",
+      "required": true,
+      "note": "Front tank Health.",
+      "source": "https://game8.jp/epic-seven/410112",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "stat": "spd",
+      "op": ">=",
+      "value": 230,
+      "appliesTo": "Brieg",
+      "required": false,
+      "note": "Guide speed for the tank.",
+      "source": "https://game8.jp/epic-seven/410112",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "stat": "eff",
+      "op": ">=",
+      "value": 85,
+      "appliesTo": "Verdant Adin",
+      "required": false,
+      "note": "Guide Effectiveness.",
+      "source": "https://game8.jp/epic-seven/410112",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "stat": "spd",
+      "op": ">=",
+      "value": 180,
+      "appliesTo": "Cermia",
+      "required": false,
+      "note": "Guide speed.",
+      "source": "https://game8.jp/epic-seven/410112",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     }
+    ],
+    "teams": [
+     {
+      "name": "Free-to-play auto",
+      "heroes": [
+       {
+        "name": "Brieg",
+        "role": "tank, front, Aurius"
+       },
+       {
+        "name": "Cermia",
+        "role": "DPS"
+       },
+       {
+        "name": "Zealot Carmainerose",
+        "role": "DPS, Bloody Rose"
+       },
+       {
+        "name": "Verdant Adin",
+        "role": "DPS, back",
+        "alternatives": [
+         "Camilla",
+         "Iseria"
+        ]
+       }
+      ],
+      "source": "https://game8.jp/epic-seven/410112",
+      "date": "2026-10-19",
+      "confidence": "single-guide",
+      "notes": "Built from heroes everyone can get."
+     },
+     {
+      "name": "Auto, level 3",
+      "heroes": [
+       {
+        "name": "Brieg",
+        "role": "tank, front"
+       },
+       {
+        "name": "Zealot Carmainerose",
+        "role": "DPS"
+       },
+       {
+        "name": "Rhianna and Luciella",
+        "role": "DPS, back",
+        "alternatives": [
+         "Fenris",
+         "Cermia"
+        ]
+       }
+      ],
+      "source": "https://game8.jp/epic-seven/560259",
+      "date": "2026-11-24",
+      "confidence": "single-guide",
+      "notes": "The guide adds a limited speed attacker with Song of Stars at about 250 speed in the fourth slot. Speed doesn't need to reach 300, but faster is better."
+     }
+    ]
+   },
+   {
+    "id": "gigantes",
+    "name": "Destructive Gigantes",
+    "boss": "Destructive Gigantes (dark)",
+    "stage": "Level 1-3",
+    "element": {
+     "value": "dark",
+     "confidence": "single-guide",
+     "note": "Dark Expedition; no element is recommended."
+    },
+    "advantage": null,
+    "needTags": [],
+    "mechanics": [
+     {
+      "text": "Levels 1 to 3: 900,000, 1,650,000 and 1,800,000 HP.",
+      "source": "https://game8.jp/epic-seven/379648",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "text": "Its single-target skill goes for your front unit first and hits non-Knights much harder, so put a Knight in front.",
+      "source": "https://game8.jp/epic-seven/379648",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "text": "Its single-target hit strikes twice if the target has 4 or more buffs. It ignores stun, sleep, poison, provoke, silence and bind.",
+      "source": "https://game8.jp/epic-seven/379648",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "text": "Every 4 turns it hits everyone, removes your buffs and adds a current that deals about 8% of max HP at each turn end. Any non-attack skill removes the current, so bring heroes with one.",
+      "source": "https://game8.jp/epic-seven/379648",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "text": "It starts the fight invincible, and its other skills add turns to your cooldowns, so 100% Effect Resistance or more keeps the run steady.",
+      "source": "https://game8.jp/epic-seven/379648",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "text": "On turn 7 it enrages: every skill comes off cooldown and its attacks always stun, so plan to win before then.",
+      "source": "https://game8.jp/epic-seven/379648",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     }
+    ],
+    "breakpoints": [
+     {
+      "stat": "def",
+      "op": ">=",
+      "value": 1300,
+      "appliesTo": "Brieg",
+      "required": true,
+      "note": "Front tank Defense.",
+      "source": "https://game8.jp/epic-seven/379648",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "stat": "hp",
+      "op": ">=",
+      "value": 20000,
+      "appliesTo": "Brieg",
+      "required": true,
+      "note": "Front tank Health.",
+      "source": "https://game8.jp/epic-seven/379648",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "stat": "spd",
+      "op": ">=",
+      "value": 230,
+      "appliesTo": "Brieg",
+      "required": false,
+      "note": "Guide speed for the tank.",
+      "source": "https://game8.jp/epic-seven/379648",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     },
+     {
+      "stat": "res",
+      "op": ">=",
+      "value": 100,
+      "appliesTo": "team",
+      "required": false,
+      "note": "Resists the cooldown increases.",
+      "source": "https://game8.jp/epic-seven/379648",
+      "date": "2026-10-19",
+      "confidence": "single-guide"
+     }
+    ],
+    "teams": [
+     {
+      "name": "Auto, level 3",
+      "heroes": [
+       {
+        "name": "Brieg",
+        "role": "tank, front"
+       },
+       {
+        "name": "Yuna",
+        "role": "DPS"
+       },
+       {
+        "name": "Tamarinne",
+        "role": "healer"
+       },
+       {
+        "name": "Fenne",
+        "role": "DPS, back, Victorious Flag",
+        "alternatives": [
+         "Fern"
+        ]
+       }
+      ],
+      "source": "https://game8.jp/epic-seven/560259",
+      "date": "2026-11-24",
+      "confidence": "single-guide",
+      "notes": "Bring a hero with a non-attack skill to clear the current."
+     },
+     {
+      "name": "Free-to-play auto",
+      "heroes": [
+       {
+        "name": "Brieg",
+        "role": "tank, front, Aurius"
+       },
+       {
+        "name": "Yuna",
+        "role": "DPS, Infinity Basket"
+       },
+       {
+        "name": "Tamarinne",
+        "role": "healer"
+       },
+       {
+        "name": "Cermia",
+        "role": "DPS, back",
+        "alternatives": [
+         "Landy",
+         "Great Chief Khawana"
+        ]
+       }
+      ],
+      "source": "https://game8.jp/epic-seven/379648",
+      "date": "2026-10-19",
+      "confidence": "single-guide",
+      "notes": "A good first team, built from heroes everyone can get."
+     }
+    ]
+   }
+  ]
+ }
 }

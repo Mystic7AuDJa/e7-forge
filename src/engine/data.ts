@@ -1,5 +1,6 @@
 import type { HeroData, Stats } from "./types";
 import type { ImprintData } from "./imprint";
+import { catalogTags, type Kit } from "./skills";
 
 export type HeroDb = Map<string, HeroData>;
 
@@ -20,7 +21,7 @@ export function toStats(raw: Record<string, number> | undefined): Stats {
   };
 }
 
-export function buildHeroDb(herodata: Record<string, RawHero>, tags: Record<string, string[]> = {}, imprints: Record<string, ImprintData> = {}): HeroDb {
+export function buildHeroDb(herodata: Record<string, RawHero>, tags: Record<string, string[]> = {}, imprints: Record<string, ImprintData> = {}, kits: Record<string, Kit> = {}): HeroDb {
   const db: HeroDb = new Map();
   for (const [key, h] of Object.entries(herodata)) {
     if (!h || !h.calculatedStatus) continue;
@@ -36,7 +37,15 @@ export function buildHeroDb(herodata: Record<string, RawHero>, tags: Record<stri
       exEquip: (h.ex_equip ?? []).map((e) => ({ type: e.stat.type, value: e.stat.value })),
       skills: (h.skills ?? {}) as HeroData["skills"],
       tags: tags[key] ?? [],
+      kit: kits[key],
     });
+    const hd = db.get(key)!;
+    // The text-scraped "aoe" tag also fired on skills that only mention all enemies
+    // (buffs, passives). Damage that hits all enemies is what the counter rules mean.
+    if (hd.kit || Object.keys(hd.skills).length) {
+      const merged = new Set([...hd.tags.filter((t) => t !== "aoe"), ...catalogTags(hd)]);
+      hd.tags = [...merged];
+    }
   }
   return db;
 }

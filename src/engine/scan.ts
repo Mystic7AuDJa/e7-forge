@@ -3,7 +3,7 @@
 // merges it into the current account. Field mapping follows Fribbels'
 // scanner.js (RexQian fork v1.12.9).
 import { importFribbels } from "./importer";
-import { keepManualFixes } from "./inventory";
+import { dedupeHeroes, keepManualFixes } from "./inventory";
 import { applyScannedArtifacts, type ArtifactBase, type ScannedArtifact } from "./artifact";
 import type { OwnedArtifact } from "./artifactPick";
 import type { Account, Hero, Item } from "./types";
@@ -197,23 +197,41 @@ export function mergeScan(existing: Account | null, scan: { items: any[]; heroes
     if (partial) report.partial = true;
     else report.removed = existing.items.filter((i) => !freshIds.has(i.id)).length;
   }
-  const heroes: Hero[] = existing.heroes.map((h) => ({ ...h, equipment: { ...h.equipment } }));
-  const byName = new Map(heroes.map((h) => [h.name, h]));
+  const { heroes } = dedupeHeroes(existing.heroes.map((h) => ({ ...h, equipment: { ...h.equipment } })));
+  const byId = new Map(heroes.map((h) => [h.id, h]));
+  const byName = new Map<string, Hero>();
+  for (const h of heroes) if (!byName.has(h.name)) byName.set(h.name, h);
   const idRemap = new Map<string, string>(); // in-game hero id -> local hero id
+  const claimed = new Set<string>(); // existing heroes already updated by this scan
   for (const nh of incoming.heroes) {
-    const old = byName.get(nh.name);
-    if (old) {
+    // Same in-game id first (the unit itself, even if its name changed), then the same name.
+    let old = byId.get(nh.id);
+    if (!old) { const n = byName.get(nh.name); if (n && !claimed.has(n.id) && !incoming.heroes.some((x) => x.id === n.id)) old = n; }
+    if (old && !claimed.has(old.id)) {
+      // Only what the game reports changes; bonuses, imprint, artifact and team setup stay as entered.
       old.stars = nh.stars ?? old.stars;
       old.level = nh.level ?? old.level;
       old.awaken = nh.awaken ?? old.awaken;
       old.gameCp = nh.gameCp ?? old.gameCp;
+      if (nh.name && nh.name !== old.name && byId.get(nh.id) === old) {
+        if (!old.dataKey || old.dataKey === old.name) old.dataKey = nh.name;
+        if (byName.get(old.name) === old) byName.delete(old.name);
+        old.name = nh.name;
+        if (!byName.has(nh.name)) byName.set(nh.name, old);
+      }
+      claimed.add(old.id);
       idRemap.set(nh.id, old.id);
       report.heroesUpdated++;
-    } else {
+    } else if (!byId.has(nh.id)) {
       heroes.push(nh);
-      byName.set(nh.name, nh);
+      byId.set(nh.id, nh);
+      if (!byName.has(nh.name)) byName.set(nh.name, nh);
+      claimed.add(nh.id);
       idRemap.set(nh.id, nh.id);
       report.heroesAdded++;
+    } else {
+      // A second entry for a hero this scan already handled: keep the first.
+      idRemap.set(nh.id, old?.id ?? nh.id);
     }
   }
   if (artifactsByCode) report.artifacts = applyScannedArtifacts(heroes, worn, artifactsByCode);

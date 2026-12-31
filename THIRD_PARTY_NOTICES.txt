@@ -16,11 +16,11 @@ Hero portraits are loaded from their URLs at runtime, not shipped.
 data/herodata.json, data/artifactdata.json
 ------------------------------------------
 
-From Fribbels Epic 7 Optimizer's game data (the same files its app
-downloads), as of 2026-12-11, which adds Psyche (the first Aether hero), Nil
-and Bunny Girl Maid Cecilia. Earlier versions came from the RexQian fork
+From the RexQian fork of Fribbels Epic 7 Optimizer, v1.12.12-offline
 (https://github.com/RexQian/Fribbels-Epic-7-Optimizer). No license declared
-upstream, so all rights stay with the authors.
+upstream, so all rights stay with the authors. scripts/refresh-game-data.mts
+downloads them and keeps only the fields E7 Forge reads; data/game-data.json
+records which version is bundled.
 
 src/ui/public/portraits/Psyche.png
 ----------------------------------
@@ -78,6 +78,16 @@ Role tags derived from the EXCOFF files above and from epic7db.com skill
 pages.
 epic7db content has no open license; only the derived tags are included.
 
+data/skill-catalog.json
+-----------------------
+
+Skill text and soulburn text from EXCOFF E7 Builder and Guides,
+web/messages/skills/en.json, and a few cooldowns from its
+api/database/data/custom_heroes.json (MIT, same notice as above). EXCOFF
+credits CeciliaBot for the text. The parsed effects are E7 Forge's own,
+built by scripts/build-skill-catalog.ts. Skill text is game content
+(c) Smilegate.
+
 data/epic7db-tiers.json
 -----------------------
 
@@ -102,6 +112,26 @@ data/pve-presets.json
 
 Short summaries of community guides (epic7db, game8, Reddit r/EpicSeven,
 BlueStacks). Each entry links its source. The guides keep their own terms.
+The Ogre Hunt entry is written in E7 Forge's own words from: the 8/27/2026
+update notes as posted on epic7db.com, GameDaily's 8th anniversary article,
+a Vortex Gaming Ogre guide (2026-08-29), Moriyaism's Otherworldly Ogre Hunt
+video chapters on YouTube, and epic-seven.wiki's patch 1.0.951 page. Epic
+Seven content belongs to Smilegate.
+
+The Hell and Otherworld hunt teams and notes (0.1.10) are E7 Forge's own
+summaries of Game8 Japan's hunt pages (game8.jp/epic-seven/328629, 328630,
+328631, 338796 and 362544, updated 2026-10-19) and its PvE one-shot team page
+(game8.jp/epic-seven/560259, updated 2026-11-24), and of e7baron's
+Otherworldly hunt guides (e7baron.com/guides, 2026-06-01). Japanese hero
+names were matched to the English names in data/herodata.json. Game8 and
+e7baron keep their own terms.
+
+The Expedition page (0.1.10) is E7 Forge's own summary of Game8 Japan's
+Expedition pages (game8.jp/epic-seven/359777, updated 2026-05-25; 363671,
+360576, 366750, 379648 and 410112, updated 2026-10-19; and 560259, updated
+2026-11-24), with the boss rotation from the BWIKI Epic Seven guide (2023)
+and GameSkinny's Expedition guide. Game8, BWIKI and GameSkinny keep their
+own terms.
 
 data/meta-history/e7analyzer/
 -----------------------------

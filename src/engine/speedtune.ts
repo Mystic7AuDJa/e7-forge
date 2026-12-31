@@ -172,3 +172,50 @@ export function winSpeedRace(spd: number, enemyMin: number, enemyMax: number, rn
 }
 
 const pct = (x: number) => `${Math.round(x * 1000) / 10}%`;
+
+/** Turn-order gap used for Hunts and Labyrinth unless changed in Settings. */
+export const DEFAULT_PVE_SPEED_GAP = 0.15;
+
+export interface PveMember { id: string; name: string; tags: string[]; archetype?: string; /** Slot role from a guide team ("debuffer", "speed order 2 ..."). */ role?: string }
+export interface PveSpeedPlan { groups: PveMember[][]; rules: { faster: string; slower: string; margin: number }[] }
+
+const DPS_ARCHETYPES = new Set(["crit_dps", "speed_dps", "hp_bruiser", "def_bruiser"]);
+
+/**
+ * Where a unit belongs in a PvE turn order, 0 first: speed / CR pushers, then
+ * debuffers (so the hits land on broken targets), buffers and sustain, damage
+ * last. Buffers and healers share a slot: their order rarely matters, and each
+ * extra step costs another 15% of speed down the chain.
+ */
+export function pveTurnRank(m: PveMember): number {
+  const role = (m.role ?? "").toLowerCase();
+  const has = (...t: string[]) => t.some((x) => m.tags.includes(x));
+  if (has("cr_push", "speed_buff")) return 0;
+  if (/debuff|def.?break|dispel|\bcc\b/.test(role) || has("def_break")) return 1;
+  if (/buff|support|heal|tank/.test(role)) return 2;
+  if (/dps|nuker|cleaver/.test(role) || DPS_ARCHETYPES.has(m.archetype ?? "")) return 3;
+  if (has("atk_buff", "crit_buff")) return 2;
+  if (has("heal", "barrier", "cleanse", "provoke") || m.archetype === "tank" || m.archetype === "support") return 2;
+  return m.archetype === "debuffer" ? 1 : 3;
+}
+
+/**
+ * Speed-order rules for a PvE team: each turn-order group has to outspeed the
+ * next by `gap` (0.15 = 15%), which holds the order through the random start
+ * of battle with room to spare. A guide's "speed order 2" / "turn order 2" wins
+ * over the guess from the kit. Units in the same group aren't ordered.
+ */
+export function pveSpeedPlan(members: PveMember[], gap = DEFAULT_PVE_SPEED_GAP): PveSpeedPlan {
+  if (gap <= 0 || members.length < 2) return { groups: [members], rules: [] };
+  const explicit = (m: PveMember) => Number(/(?:speed|turn) order (\d)/i.exec(m.role ?? "")?.[1] ?? NaN);
+  const useGuide = members.every((m) => Number.isFinite(explicit(m)));
+  const rank = (m: PveMember) => (useGuide ? explicit(m) : pveTurnRank(m));
+  const byRank = new Map<number, PveMember[]>();
+  for (const m of members) byRank.set(rank(m), [...(byRank.get(rank(m)) ?? []), m]);
+  const groups = [...byRank.entries()].sort((a, b) => a[0] - b[0]).map(([, g]) => g);
+  const rules: PveSpeedPlan["rules"] = [];
+  for (let i = 0; i + 1 < groups.length; i++) {
+    for (const a of groups[i]) for (const b of groups[i + 1]) rules.push({ faster: a.id, slower: b.id, margin: gap });
+  }
+  return { groups, rules };
+}

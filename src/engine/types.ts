@@ -104,6 +104,8 @@ export interface HeroData {
   exEquip?: { type: string; value: number }[];
   skills: { S1?: SkillData; S2?: SkillData; S3?: SkillData };
   tags: string[]; // functional tags (strip, cleanse, cr_push, def_break...)
+  /** Parsed skills from data/skill-catalog.json, when the hero is in it. */
+  kit?: import("./skills").Kit;
 }
 
 export interface Account {

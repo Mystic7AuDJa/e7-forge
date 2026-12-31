@@ -3,11 +3,12 @@ import { hasAdvantage, normElement } from "./elements";
 // + how geared each hero already is. Weights below are hand-tuned, not fitted.
 import { optimizeAccount, type AccountResult } from "./account";
 import { currentBuildStats, type OptimizeOptions, type StatKey } from "./optimizer";
-import { baseRequest, detectArchetype, type Archetype } from "./recommend";
+import { applyTopTargets, baseRequest, detectArchetype, type Archetype } from "./recommend";
+import { eliteProfile, type CommunityBuild } from "./benchmark";
 import { TAG_LABELS } from "./tagger";
 import type { DerivedStats, Hero, HeroData, Item } from "./types";
 import { elementLabel } from "./labels";
-import { auraBonuses, fmtImprint, teamAuras } from "./imprint";
+import { bestFormation, fmtImprint, positionLabel, teamAuras } from "./imprint";
 
 export type Content = "arena" | "rta" | "gw_offense" | "gw_defense" | "pve";
 
@@ -156,19 +157,33 @@ export interface TeamPlan {
   account: AccountResult;
   perHero: { heroId: string; name: string; archetype: Archetype; missing: { stat: StatKey; target: number; current: number }[] }[];
   upgradePriority: { heroId: string; name: string; reason: string; gapScore: number }[];
+  /** Where to stand each hero so slot-limited imprint auras land; empty when no aura cares. */
+  formation: { heroId: string; name: string; slot: string }[];
 }
 
-/** Recommended builds for a team, solved together so heroes don't fight over gear. */
-export function planTeam(team: TeamCandidate[], items: Item[], heroData: (h: Hero) => HeroData | undefined, opts: OptimizeOptions = {}, allowEquipped = true, minSpeed: Record<string, number> = {}): TeamPlan {
-  const extra = auraBonuses(teamAuras(team));
-  const hasAura = Object.keys(extra).length > 0;
-  const reqs = team.map((m, i) => {
-    const request = baseRequest(m.hero, m.hd, m.current, undefined, allowEquipped).request;
-    if (hasAura) request.extraBonuses = extra;
+/**
+ * Per-hero optimizer requests for a team. With community builds (keyed by hero
+ * id) each hero aims at its community top 1% stat line, which is what PvP
+ * gearing (RTA, Arena, Guild War) uses. Speed rules here only order pushers
+ * before DPS; the PvE turn-order gap is applied by the PvE pages alone.
+ */
+export function teamRequests(team: TeamCandidate[], allowEquipped = true, minSpeed: Record<string, number> = {}, community: Record<string, CommunityBuild[]> = {}) {
+  const formation = bestFormation(team);
+  return team.map((m, i) => {
+    const extra = formation.bonuses[i];
+    const { request, min, reasons, info } = baseRequest(m.hero, m.hd, m.current, community[m.hero.id], allowEquipped);
+    const builds = community[m.hero.id];
+    if (builds?.length) applyTopTargets(request, min, reasons, info.archetype, eliteProfile(builds, 0.01));
+    if (extra && Object.keys(extra).length) request.extraBonuses = extra;
     if (minSpeed[m.hero.id]) request.min = { ...(request.min ?? {}), spd: Math.max(request.min?.spd ?? 0, minSpeed[m.hero.id]) };
     return { request, priority: team.length - i };
   });
-  const account = optimizeAccount(team.map((m) => m.hero), heroData, items, { heroes: reqs, objective: "balanced", speedOrder: speedRules(team) }, opts);
+}
+
+/** Recommended builds for a team, solved together so heroes don't fight over gear. */
+export function planTeam(team: TeamCandidate[], items: Item[], heroData: (h: Hero) => HeroData | undefined, opts: OptimizeOptions = {}, allowEquipped = true, minSpeed: Record<string, number> = {}, community: Record<string, CommunityBuild[]> = {}): TeamPlan {
+  const reqs = teamRequests(team, allowEquipped, minSpeed, community);
+  const account = optimizeAccount(team.map((m) => m.hero), heroData, items, { heroes: reqs, objective: "balanced", speedOrder: teamSpeedRules(team) }, opts);
   const perHero = team.map((m) => {
     const a = account.assignments.find((x) => x.heroId === m.hero.id);
     const target = a?.build?.stats;
@@ -186,11 +201,28 @@ export function planTeam(team: TeamCandidate[], items: Item[], heroData: (h: Her
       return { heroId: p.heroId, name: p.name, gapScore: Math.round(gap * 100) / 100, reason: top ? `${STAT_SHORT[top.stat] ?? top.stat} ${top.current} → ${top.target}` : "Already at target" };
     })
     .sort((a, b) => b.gapScore - a.gapScore);
-  return { account, perHero, upgradePriority };
+  const f = bestFormation(team);
+  const formation = f.placed.length ? team.map((m, i) => ({ heroId: m.hero.id, name: m.hero.name, slot: positionLabel(f.slots[i]).replace(/^allies in the | slots?$/g, "") })) : [];
+  return { account, perHero, upgradePriority, formation };
+}
+
+/**
+ * Gear for several teams at once (a Guild War plan): every hero draws from one
+ * pool, so two teams never count on the same item. Earlier teams get priority.
+ */
+export function planWarGear(teams: TeamCandidate[][], items: Item[], heroData: (h: Hero) => HeroData | undefined, opts: OptimizeOptions = {}, allowEquipped = true, minSpeed: Record<string, number> = {}, community: Record<string, CommunityBuild[]> = {}) {
+  const reqs = teams.flatMap((t, ti) => teamRequests(t, allowEquipped, minSpeed, community).map((r) => ({ ...r, priority: (teams.length - ti) * 10 + r.priority })));
+  const heroes = teams.flat().map((m) => m.hero);
+  const account = optimizeAccount(heroes, heroData, items, { heroes: reqs, objective: "balanced", speedOrder: teams.flatMap(teamSpeedRules) }, opts);
+  const formations = teams.map((t) => {
+    const f = bestFormation(t);
+    return f.placed.length ? t.map((m, i) => ({ heroId: m.hero.id, name: m.hero.name, slot: positionLabel(f.slots[i]).replace(/^allies in the | slots?$/g, "") })) : [];
+  });
+  return { account, formations };
 }
 
 /** Pushers/buffers should act before the DPS they enable (5% margin for speed RNG). */
-function speedRules(team: TeamCandidate[]) {
+export function teamSpeedRules(team: TeamCandidate[]) {
   const rules: { faster: string; slower: string; margin: number }[] = [];
   const pushers = team.filter((m) => m.hd.tags.includes("cr_push") || m.hd.tags.includes("speed_buff") || m.hd.tags.includes("def_break") && m.archetype !== "crit_dps");
   const dps = team.filter((m) => m.archetype === "crit_dps" || m.archetype === "speed_dps");

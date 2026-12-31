@@ -9,15 +9,17 @@ import { parseRtaMeta } from "../src/engine/meta";
 import { parseMetaSnapshot } from "../src/engine/metaHistory";
 import { preferredSnapshot } from "../src/engine/e7analyzer";
 import { editItem } from "../src/engine/roi";
-import { keepManualFixes, removeItem } from "../src/engine/inventory";
+import { dedupeHeroes, dedupeItems, keepManualFixes, removeItem } from "../src/engine/inventory";
 import { mergeGameData, pickGameData } from "../src/engine/data";
 import { applyBuildArtifact } from "../src/engine/artifact";
 import { mapCamping } from "../src/engine/camping";
+import { checkUpdate, dataFileUrl, DATA_REPO, looksLikeHerodata, newestTags, S3_DATA_URL, slimArtifacts, slimHerodata } from "../src/engine/gameData";
 import { deriveTags, epic7dbSlug, parseEpic7dbHeroPage } from "../src/engine/tagger";
 import type { Account, Build, GearSlot } from "../src/engine/types";
 import { CaptureService, type CaptureSettings } from "./capture";
 import { Store } from "./store";
 import { SessionGuard } from "./singleton";
+import { artifactTraits } from "../src/engine/counters";
 
 const isDev = !!process.env.VITE_DEV;
 // Smoke-test mode (CI/dev only): isolated profile, scripted run, screenshot, exit.
@@ -39,6 +41,7 @@ interface Settings {
   penDefense: number;
   enemySpeed: [number, number];
   speedRng: number;
+  pveSpeedGap?: number;
   roiTiers?: { S: number; A: number; B: number };
   roiFocus?: string;
   gwDefTeams?: { id: string; heroIds: string[]; setAt: string }[];
@@ -51,20 +54,23 @@ const DEFAULT_SETTINGS: Settings = {
     pythonPath: "", ports: DEFAULT_CAPTURE_PORTS, decoderUrl: DEFAULT_DECODER_URL, autoSync: true,
     minBytes: 100_000, idleMs: 4000, iface: "", minEnhance: 0, minStars: 5, autoOffMinutes: 10, minAutoIntervalSec: 20,
   },
-  penDefense: 1500, enemySpeed: [220, 290], speedRng: 0.05,
+  penDefense: 1500, enemySpeed: [220, 290], speedRng: 0.05, pveSpeedGap: 0.15,
 };
 
 let win: BrowserWindow | null = null;
 let store: Store;
 let account: Account | null = null;
 let settings: Settings = DEFAULT_SETTINGS;
-let gameData: { herodata: Record<string, any>; tags: Record<string, string[]>; imprints: Record<string, any>; artifacts: Record<string, any>; artifactInfo: Record<string, any>; source: string; heroCount: number };
+let gameData: { herodata: Record<string, any>; tags: Record<string, string[]>; imprints: Record<string, any>; kits: Record<string, any>; artifacts: Record<string, any>; artifactInfo: Record<string, any>; source: string; heroCount: number };
 let capture: CaptureService;
 
 function readJson(file: string) { return JSON.parse(fs.readFileSync(file, "utf8")); }
 function dataFile(name: string) {
   const user = path.join(userDataDir, name);
   return fs.existsSync(user) ? user : path.join(bundledData, name);
+}
+function bundledSource() {
+  try { return readJson(path.join(bundledData, "game-data.json")).source as string; } catch { return "RexQian fork"; }
 }
 /** Hero and artifact data: "Update hero data" saves a copy in userData, merged with the bundled one (see mergeGameData). */
 function gameDataFile(name: string) {
@@ -78,11 +84,25 @@ function loadGameData() {
   const tags = { ...readJson(dataFile("hero-tags.json")), ...store.heroTags() };
   const artifacts = gameDataFile("artifactdata.json");
   const imprints = readJson(dataFile("imprints.json"));
+  // Bundled only, rebuilt with scripts/build-skill-catalog.ts.
+  let kits = {};
+  try { kits = readJson(path.join(bundledData, "skill-catalog.json")).heroes; } catch { /* catalogue is optional; tags still work */ }
   // Bundled only: "Update hero data" refreshes artifact stats, not this effect text.
   let artifactInfo = {};
   try { artifactInfo = readJson(path.join(bundledData, "artifact-dictionary.json")).artifacts; } catch { /* effect text is optional */ }
-  const source = fs.existsSync(path.join(userDataDir, "herodata.json")) ? store.get("data_source", "updated") : "bundled (Fribbels game data, 2026-12-11)";
-  gameData = { herodata, tags, imprints, artifacts, artifactInfo, source, heroCount: Object.keys(herodata).length };
+  const source = fs.existsSync(path.join(userDataDir, "herodata.json")) ? store.get("data_source", "updated") : `bundled (${bundledSource()})`;
+  gameData = { herodata, tags, imprints, kits, artifacts, artifactInfo, source, heroCount: Object.keys(herodata).length };
+}
+
+function readGwResults(): any[] {
+  const file = path.join(userData, "gw-results.json");
+  if (!fs.existsSync(file)) return [];
+  try { return JSON.parse(fs.readFileSync(file, "utf8")); }
+  catch {
+    // Keep the unreadable file for a look later instead of overwriting it.
+    fs.renameSync(file, `${file}.bad-${Date.now()}`);
+    return [];
+  }
 }
 
 const POOL = Math.max(1, Math.min(os.cpus().length - 2, 12));
@@ -94,7 +114,7 @@ function startWorkers() {
   // worker_threads and sql.js need real files, so these live outside the asar archive when packaged.
   const file = path.join(__dirname, "worker.js").replace("app.asar" + path.sep, "app.asar.unpacked" + path.sep);
   for (let i = 0; i < POOL; i++) {
-    const w = new Worker(file, { workerData: { herodata: gameData.herodata, tags: gameData.tags, imprints: gameData.imprints } });
+    const w = new Worker(file, { workerData: { herodata: gameData.herodata, tags: gameData.tags, imprints: gameData.imprints, kits: gameData.kits, artTraits: artifactTraits(gameData.artifacts, gameData.artifactInfo) } });
     w.on("message", (m) => {
       const p = pending.get(m.id);
       if (!p) return;
@@ -115,8 +135,17 @@ const any = (type: string, payload: unknown) => run(workers[rr++ % workers.lengt
 const broadcast = (type: string, payload: unknown) => Promise.all(workers.map((w) => run(w, type, payload)));
 
 function setAccount(acc: Account | null, persist = true) {
-  account = acc;
+  if (acc) {
+    // One hero / item per id, in memory and on disk alike.
+    const h = dedupeHeroes(acc.heroes), i = dedupeItems(acc.items);
+    if (h.dropped || i.dropped) {
+      console.warn(`E7 Forge: dropped ${h.dropped} duplicate heroes and ${i.dropped} duplicate items before saving`);
+      acc = { ...acc, heroes: h.heroes, items: i.items };
+    }
+  }
+  // Save first: if it fails, nothing was written (the save rolls back) and the previous data stays loaded.
   if (acc && persist) store.saveAccount(acc);
+  account = acc;
   broadcast("setAccount", acc).catch(() => undefined);
   send("account:changed", summary());
 }
@@ -180,8 +209,19 @@ async function runSmoke(w: BrowserWindow, dir: string) {
   console.log("SMOKE account", JSON.stringify({ assigned: acc.assignments.filter((a: any) => a.build).length, moved: acc.movedItems, ms: acc.ms }));
   const teams = await js(`window.forge.teams({ content: "rta", options: { top: 2 } })`);
   console.log("SMOKE teams", teams.length, teams[0]?.report.score);
+  // Live Sync merge: a captured hero that keeps its id under a new name must update, not duplicate.
+  const before = account!.heroes.length;
+  const target = account!.heroes[0];
+  capture.emit("scan", { scan: { items: [], heroes: [{ id: target.id, name: target.name + " (renamed)", stars: 6, equipment: {} }] }, trigger: "smoke", raw: {}, buffers: 0, kb: 0 });
+  const heroIds = account!.heroes.map((h) => h.id);
+  console.log("SMOKE sync merge", JSON.stringify({ before, after: heroIds.length, unique: new Set(heroIds).size === heroIds.length, renamed: account!.heroes.find((h) => h.id === target.id)?.name }));
+  store.set("smoke", Date.now());
+  await wait(600); // the save timer runs; any export error would surface here
   await js(`[...document.querySelectorAll(".nav")].find(n => n.textContent.startsWith("Heroes"))?.click()`);
   await wait(1200); await shot("smoke-heroes");
+  await js(`[...document.querySelectorAll(".nav")].find(n => n.textContent.startsWith("Hunts")).click()`);
+  await wait(4000); await shot("smoke-hunts");
+  console.log("SMOKE hunts turn order", await js(`[...document.querySelectorAll("div")].filter(d => d.textContent.startsWith("Turn order:")).length`));
   console.log("SMOKE snapshots", (await js("window.forge.snapshots()")).length);
   // Account-Wide Optimizer through the real UI: every result should carry an artifact line.
   await js(`[...document.querySelectorAll(".nav")].find(n => n.textContent.includes("Account-Wide"))?.click()`);
@@ -204,6 +244,7 @@ if (process.platform === "win32") app.setAppUserModelId("app.e7forge.desktop");
 
 app.whenReady().then(async () => {
   store = new Store(userData);
+  store.onStatus = (s) => send("store:status", s);
   await store.open(path.join(__dirname, "sql-wasm.wasm").replace("app.asar" + path.sep, "app.asar.unpacked" + path.sep));
   settings = deepMerge(DEFAULT_SETTINGS, store.get("settings", {}));
   loadGameData();
@@ -226,7 +267,7 @@ app.whenReady().then(async () => {
     saveSyncSample(raw);
     const byCode = Object.fromEntries(Object.values(gameData.artifacts ?? {}).map((x: any) => [x.code, x]));
     const { account: merged, report } = mergeScan(account, scan, byCode);
-    setAccount(merged);
+    try { setAccount(merged); } catch (e: any) { throw new Error(`Captured the data but couldn't save it: ${e?.message ?? e}`); }
     send("capture:synced", { trigger, report, buffers, kb, items: scan.items.length, heroes: scan.heroes.length, skipped: scan.skipped, at: new Date().toISOString() });
   });
   registerIpc();
@@ -262,7 +303,7 @@ function shutdown() {
   shuttingDown = true;
   capture?.removeAllListeners(); // no UI to notify any more
   try { capture?.stop(); } catch (e) { console.error("capture stop", e); }
-  try { store?.flush(); } catch (e) { console.error("store flush", e); }
+  try { store?.flush({ sync: true }); } catch (e) { console.error("store flush", e); }
   guard.release();
   for (const w of workers) w.terminate().catch(() => undefined);
 }
@@ -422,6 +463,20 @@ function registerIpc() {
   ipcMain.handle("job:planTeam", (_e, payload) => any("planTeam", payload));
   ipcMain.handle("job:upgradeQueue", (_e, payload) => any("upgradeQueue", payload));
   ipcMain.handle("job:counters", (_e, payload) => any("counters", payload));
+  ipcMain.handle("gw:results", () => readGwResults());
+  ipcMain.handle("gw:log", (_e, r) => {
+    const all = [...readGwResults(), r].slice(-2000);
+    const file = path.join(userData, "gw-results.json");
+    try {
+      fs.writeFileSync(file + ".tmp", JSON.stringify(all));
+      fs.renameSync(file + ".tmp", file);
+    } catch (e: any) {
+      throw new Error(`Couldn't save the result to ${file} (${e.code ?? e.message}). If the folder syncs with OneDrive, pause syncing or move E7 Forge outside it.`);
+    }
+    return all;
+  });
+  ipcMain.handle("job:warPlan", (_e, payload) => any("warPlan", payload));
+  ipcMain.handle("job:warGear", (_e, payload) => any("warGear", payload));
 
   // community benchmark data (Fribbels hero library)
   ipcMain.handle("community:get", async (_e, { hero, refresh }) => {
@@ -471,7 +526,7 @@ function registerIpc() {
           fetch("https://ceciliabot.github.io/data/HeroDatabase.json", { headers: ua }),
         ]);
         if (!c.ok || !h.ok) throw new Error(`HTTP ${c.status}/${h.status}`);
-        camping = { fetchedAt: new Date().toISOString(), heroes: mapCamping(await c.json(), await h.json(), Object.keys(gameData.herodata)) };
+        camping = { fetchedAt: new Date().toISOString(), heroes: mapCamping(await c.json(), await h.json(), Object.entries(gameData.herodata).map(([name, h]) => ({ name, code: h?.code }))) };
         if (Object.keys(camping.heroes).length < 100) throw new Error("too few heroes matched");
         store.set("meta_camping", camping);
       } catch (e: any) { errors.push(`Camping data: ${e.message}${camping ? " (showing last good copy)" : ""}`); }
@@ -492,38 +547,54 @@ function registerIpc() {
   // game data updates
   ipcMain.handle("data:update", async () => {
     const tried: string[] = [];
-    // Both Fribbels' own data and the RexQian fork are tried; whichever knows more
-    // heroes wins, so a source that stopped updating can't hide new heroes.
-    const sources: { name: string; load: () => Promise<{ herodata: any; artifacts: any }> }[] = [
-      { name: "Fribbels game data", load: async () => {
-        const s3 = "https://e7-optimizer-game-data.s3-accelerate.amazonaws.com/";
-        const [h, a] = await Promise.all([fetch(s3 + "herodata.json"), fetch(s3 + "artifactdata.json")]);
-        return { herodata: h.ok ? await h.json() : null, artifacts: a.ok ? await a.json() : null };
-      } },
+    // The RexQian fork's newest version tag and Fribbels' own data are both read;
+    // whichever knows more heroes wins (the fork on a tie, it carries later fixes).
+    const sources: { name: string; load: () => Promise<{ herodata: any; artifacts: any; source: string }> }[] = [
       { name: "RexQian fork", load: async () => {
-        const rel = await (await fetch("https://api.github.com/repos/RexQian/Fribbels-Epic-7-Optimizer/releases/latest", { headers: { "User-Agent": "e7-forge" } })).json() as { tag_name?: string };
-        if (!rel.tag_name) return { herodata: null, artifacts: null };
-        const base = `https://raw.githubusercontent.com/RexQian/Fribbels-Epic-7-Optimizer/${rel.tag_name}/data/cache/`;
-        const [h, a] = await Promise.all([fetch(base + "herodata.json"), fetch(base + "artifactdata.json")]);
-        return { herodata: h.ok ? await h.json() : null, artifacts: a.ok ? await a.json() : null };
+        const res = await fetch(`https://api.github.com/repos/${DATA_REPO}/tags?per_page=100`, { headers: { "User-Agent": "e7-forge" } });
+        if (!res.ok) throw new Error(res.status === 403 ? "GitHub rate limit, try again in an hour" : `HTTP ${res.status}`);
+        const tags = newestTags(((await res.json()) as { name: string }[]).map((t) => t.name));
+        // Newest first; an older tag is only tried when the newer one has no data files.
+        for (const tag of tags) {
+          const [h, a] = await Promise.all([fetch(dataFileUrl(tag, "herodata.json")), fetch(dataFileUrl(tag, "artifactdata.json"))]);
+          if (!h.ok) continue;
+          const json = await h.json();
+          if (!looksLikeHerodata(json)) continue;
+          return { herodata: slimHerodata(json), artifacts: a.ok ? slimArtifacts(await a.json()) : null, source: `RexQian fork ${tag}` };
+        }
+        return { herodata: null, artifacts: null, source: "RexQian fork" };
+      } },
+      { name: "Fribbels game data", load: async () => {
+        const [h, a] = await Promise.all([fetch(S3_DATA_URL + "herodata.json"), fetch(S3_DATA_URL + "artifactdata.json")]);
+        const json = h.ok ? await h.json() : null;
+        const ok = looksLikeHerodata(json);
+        return { herodata: ok ? slimHerodata(json) : null, artifacts: ok && a.ok ? slimArtifacts(await a.json()) : null, source: "Fribbels game data" };
       } },
     ];
     const results = await Promise.all(sources.map(async (s) => {
-      try { const r = await s.load(); if (!r.herodata) tried.push(`${s.name}: no hero data`); return { ...r, source: s.name }; }
+      try { const r = await s.load(); if (!r.herodata) tried.push(`${s.name}: no hero data`); return r; }
       catch (e) { tried.push(`${s.name}: ${(e as Error).message}`); return { herodata: null, artifacts: null, source: s.name }; }
     }));
     const best = pickGameData(results);
     if (!best) throw new Error(`No valid hero data found (${tried.join("; ")})`);
-    const { herodata, artifacts, source } = best;
+    const { herodata, source } = best;
+    let { artifacts } = best;
+    const check = checkUpdate(slimHerodata(gameData.herodata), herodata, `${source}'s data`);
+    if (!check.ok) {
+      if (check.same) return { source: gameData.source, heroes: gameData.heroCount, added: 0, untagged: [], upToDate: true };
+      throw new Error(check.message);
+    }
+    // Same rule for artifacts: never trade the current list for a shorter one.
+    if (artifacts && Object.keys(artifacts).length < Object.keys(gameData.artifacts).length) artifacts = null;
     const before = gameData.heroCount;
     fs.mkdirSync(userDataDir, { recursive: true });
     fs.writeFileSync(path.join(userDataDir, "herodata.json"), JSON.stringify(herodata));
     if (artifacts) fs.writeFileSync(path.join(userDataDir, "artifactdata.json"), JSON.stringify(artifacts));
     store.set("data_source", `${source} (${new Date().toISOString().slice(0, 10)})`);
     loadGameData();
-    await broadcast("setData", { herodata: gameData.herodata, tags: gameData.tags, imprints: gameData.imprints });
+    await broadcast("setData", { herodata: gameData.herodata, tags: gameData.tags, imprints: gameData.imprints, kits: gameData.kits, artTraits: artifactTraits(gameData.artifacts, gameData.artifactInfo) });
     const newHeroes = Object.keys(herodata).filter((k) => !gameData.tags[k] || !gameData.tags[k].length);
-    return { source, heroes: gameData.heroCount, added: gameData.heroCount - before, untagged: newHeroes };
+    return { source, heroes: gameData.heroCount, added: gameData.heroCount - before, newHeroes: check.added, untagged: newHeroes };
   });
 
   ipcMain.handle("data:refreshTags", async (_e, names: string[]) => {
@@ -539,7 +610,7 @@ function registerIpc() {
       await new Promise((r) => setTimeout(r, 1200)); // be polite to epic7db
     }
     loadGameData();
-    await broadcast("setData", { herodata: gameData.herodata, tags: gameData.tags, imprints: gameData.imprints });
+    await broadcast("setData", { herodata: gameData.herodata, tags: gameData.tags, imprints: gameData.imprints, kits: gameData.kits, artTraits: artifactTraits(gameData.artifacts, gameData.artifactInfo) });
     return done;
   });
 
