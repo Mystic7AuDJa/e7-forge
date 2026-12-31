@@ -220,9 +220,22 @@ async function runSmoke(w: BrowserWindow, dir: string) {
   await js(`[...document.querySelectorAll(".nav")].find(n => n.textContent.startsWith("Heroes"))?.click()`);
   await wait(1200); await shot("smoke-heroes");
   await js(`[...document.querySelectorAll(".nav")].find(n => n.textContent.startsWith("Hunts")).click()`);
-  await wait(4000); await shot("smoke-hunts");
+  await wait(4000);
+  await js(`[...document.querySelectorAll(".page-tabs button")].find(b => b.textContent === "Your teams")?.click()`);
+  await wait(800); await shot("smoke-hunts");
   console.log("SMOKE hunts turn order", await js(`[...document.querySelectorAll("div")].filter(d => d.textContent.startsWith("Turn order:")).length`));
   console.log("SMOKE snapshots", (await js("window.forge.snapshots()")).length);
+  // Every page in the menu opens and draws something.
+  const pages: string[] = await js(`[...document.querySelectorAll(".nav")].map(n => n.textContent)`);
+  const blank: string[] = [];
+  for (const label of pages) {
+    await js(`[...document.querySelectorAll(".nav")].find(n => n.textContent === ${JSON.stringify(label)}).click()`);
+    await wait(700);
+    if ((await js(`document.querySelector("main")?.innerText.trim().length ?? 0`)) < 20) blank.push(label);
+    await shot("page-" + label.toLowerCase().replace(/[^a-z0-9]+/g, "-"));
+  }
+  console.log("SMOKE pages", JSON.stringify({ opened: pages.length, blank }));
+  if (blank.length) throw new Error("Pages drew nothing: " + blank.join(", "));
   // Account-Wide Optimizer through the real UI: every result should carry an artifact line.
   await js(`[...document.querySelectorAll(".nav")].find(n => n.textContent.includes("Account-Wide"))?.click()`);
   await wait(1200);
